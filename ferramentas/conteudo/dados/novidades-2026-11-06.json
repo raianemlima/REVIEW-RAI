@@ -1,0 +1,241 @@
+[
+  {
+    "id": "nv-2026-11-lei15556",
+    "tipo": "lei",
+    "lei": "Lei 15.556/2026",
+    "pub": "2026-11-27",
+    "titulo": "Campanha Recrutando Anjos e prevenção de acidentes na primeira infância",
+    "resumo": "Autoriza a criação da campanha nacional permanente **Recrutando Anjos**, voltada à prevenção da obstrução de vias aéreas por corpo estranho (OVACE) e à prestação de primeiros socorros. Também altera o ECA para prever ações educativas de prevenção de acidentes na primeira infância em estabelecimentos que prestam assistência pré-natal ou ao parto.",
+    "temas": [
+      "Infância",
+      "Saúde"
+    ],
+    "papeis": [
+      "assistido",
+      "coletivo"
+    ],
+    "mudou": [
+      "Autoriza a criação da campanha nacional permanente **Recrutando Anjos**, para promover a prevenção da OVACE e a prestação de primeiros socorros quando ela ocorrer.",
+      "Incumbe o poder público, dentro das competências de cada esfera de governo, de promover campanhas sobre prevenção da OVACE e primeiros socorros.",
+      "Acrescenta ao ECA ações educativas de prevenção de acidentes na primeira infância, dirigidas a gestantes e acompanhantes nos estabelecimentos de saúde que realizam assistência pré-natal ou ao parto."
+    ],
+    "dpe": [
+      "Pode subsidiar atuação coletiva para que as campanhas e ações educativas alcancem gestantes, acompanhantes e famílias com crianças pequenas, inclusive com informação acessível sobre prevenção e primeiros socorros.",
+      "É referência de proteção integral à primeira infância em demandas relacionadas à prevenção de acidentes e à prestação de serviços de saúde."
+    ],
+    "prova": [
+      "A Lei **autoriza a criação** da campanha Recrutando Anjos; não se deve confundir essa redação com a instituição direta de uma campanha já existente.",
+      "A campanha trata de prevenção da OVACE e primeiros socorros.",
+      "As ações educativas previstas no ECA são dirigidas a gestantes e acompanhantes em estabelecimentos que prestam assistência pré-natal ou ao parto."
+    ],
+    "treino": [
+      {
+        "q": "A Lei 15.556/2026 autoriza a criação da campanha nacional permanente Recrutando Anjos para prevenir a OVACE e promover primeiros socorros.",
+        "a": true,
+        "e": "Certo. Esse é o objetivo previsto na Lei."
+      },
+      {
+        "q": "As ações educativas de prevenção de acidentes na primeira infância previstas na Lei 15.556/2026 são destinadas exclusivamente às crianças já nascidas.",
+        "a": false,
+        "e": "Errado. O ECA passa a prever ações dirigidas às gestantes e a seus acompanhantes nos estabelecimentos que prestam assistência pré-natal ou ao parto."
+      },
+      {
+        "q": "A Lei 15.556/2026 atribui ao poder público, no âmbito de cada esfera de governo, a promoção de campanhas de prevenção da OVACE e de primeiros socorros.",
+        "a": true,
+        "e": "Certo. A promoção das campanhas respeita a competência de cada esfera de governo."
+      }
+    ],
+    "lacunas": [
+      {
+        "f": "A campanha nacional permanente autorizada pela Lei 15.556/2026 chama-se ____.",
+        "v": "Recrutando Anjos",
+        "d": "ec"
+      },
+      {
+        "f": "As ações educativas no ECA são dirigidas a gestantes e acompanhantes em estabelecimentos com assistência ____ ou ao parto.",
+        "v": "pré-natal",
+        "d": "ec"
+      }
+    ],
+    "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15556.htm"
+  },
+  {
+    "id": "nv-2026-11-lei15555",
+    "tipo": "lei",
+    "lei": "Lei 15.555/2026",
+    "pub": "2026-11-26",
+    "titulo": "Obrigatoriedade da educação básica no ECA",
+    "resumo": "Altera o ECA para alinhar a garantia estatal de educação à Constituição: a educação básica obrigatória e gratuita abrange a faixa dos **4 aos 17 anos**, sem excluir a oferta gratuita a quem não teve acesso na idade própria.",
+    "temas": [
+      "Infância",
+      "Educação"
+    ],
+    "papeis": [
+      "assistido",
+      "coletivo"
+    ],
+    "mudou": [
+      "Atualiza o art. 54, I, do ECA para prever educação básica obrigatória e gratuita dos 4 aos 17 anos, assegurada também a oferta gratuita a quem não teve acesso na idade própria.",
+      "Alinha a regra de recenseamento, chamada e acompanhamento da frequência escolar à faixa etária de 4 a 17 anos.",
+      "Atualiza o art. 57 do ECA para tratar da inserção de crianças e adolescentes excluídos da educação básica obrigatória.",
+      "Revoga o inciso II do art. 54 do ECA, que previa progressiva extensão da obrigatoriedade e gratuidade ao ensino médio."
+    ],
+    "dpe": [
+      "A faixa etária expressa no ECA auxilia a identificar a obrigação estatal de garantir acesso à educação básica, inclusive para quem não ingressou na idade regular.",
+      "Pode fundamentar atuação individual ou coletiva sobre oferta de vagas, busca ativa e medidas para assegurar frequência escolar."
+    ],
+    "prova": [
+      "A educação básica obrigatória e gratuita alcança dos **4 aos 17 anos**.",
+      "A oferta gratuita também é assegurada a quem não teve acesso na idade própria.",
+      "A Lei revoga o inciso II do art. 54 do ECA; não se deve confundir a revogação com retirada da garantia constitucional de educação básica obrigatória."
+    ],
+    "treino": [
+      {
+        "q": "A Lei 15.555/2026 prevê no ECA educação básica obrigatória e gratuita dos 4 aos 17 anos.",
+        "a": true,
+        "e": "Certo. A alteração alinha o ECA ao art. 208, I, da Constituição."
+      },
+      {
+        "q": "Quem não teve acesso à educação básica dos 4 aos 17 anos na idade própria deixa de ter direito à oferta gratuita.",
+        "a": false,
+        "e": "Errado. A Lei assegura a oferta gratuita também a quem não teve acesso na idade própria."
+      },
+      {
+        "q": "A Lei 15.555/2026 revogou o inciso II do art. 54 do ECA.",
+        "a": true,
+        "e": "Certo. O dispositivo previa progressiva extensão da obrigatoriedade e gratuidade ao ensino médio."
+      }
+    ],
+    "lacunas": [
+      {
+        "f": "A educação básica obrigatória e gratuita prevista no art. 54, I, do ECA abrange dos ____ anos.",
+        "v": "4 aos 17",
+        "d": "ec"
+      },
+      {
+        "f": "A oferta gratuita também é assegurada a quem não teve acesso na ____ própria.",
+        "v": "idade",
+        "d": "ec"
+      }
+    ],
+    "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15555.htm"
+  },
+  {
+    "id": "nv-2026-11-lei15559",
+    "tipo": "lei",
+    "lei": "Lei 15.559/2026",
+    "pub": "2026-11-30",
+    "titulo": "Conscientização sobre parentalidade positiva",
+    "resumo": "Acrescenta à Lei 14.826/2024, que trata da parentalidade positiva e do direito ao brincar como estratégias de prevenção à violência contra crianças, a realização de cursos, campanhas e palestras baseados em evidências científicas.",
+    "temas": [
+      "Infância",
+      "Família"
+    ],
+    "papeis": [
+      "assistido",
+      "coletivo"
+    ],
+    "mudou": [
+      "Inclui na Lei 14.826/2024 a conscientização por meio de cursos, campanhas e palestras embasados em evidências científicas sobre a relevância e os benefícios da parentalidade positiva.",
+      "A alteração acrescenta uma ação de conscientização à política de parentalidade positiva; não substitui as demais estratégias previstas na Lei 14.826/2024."
+    ],
+    "dpe": [
+      "Pode apoiar ações de educação em direitos e prevenção da violência contra crianças, em articulação com políticas de assistência social, educação, cultura, saúde e segurança pública.",
+      "É referência para orientar famílias sobre parentalidade positiva sem afastar a proteção integral e a escuta da criança."
+    ],
+    "prova": [
+      "A Lei 15.559/2026 altera a Lei 14.826/2024.",
+      "A nova ação de conscientização compreende cursos, campanhas e palestras.",
+      "As atividades devem ser embasadas em evidências científicas e abordar a relevância e os benefícios da parentalidade positiva."
+    ],
+    "treino": [
+      {
+        "q": "A Lei 15.559/2026 inclui cursos, campanhas e palestras baseados em evidências científicas entre as ações de conscientização sobre parentalidade positiva.",
+        "a": true,
+        "e": "Certo. Essa é a alteração acrescentada à Lei 14.826/2024."
+      },
+      {
+        "q": "A Lei 15.559/2026 substitui o direito ao brincar pela realização de palestras sobre parentalidade positiva.",
+        "a": false,
+        "e": "Errado. A Lei acrescenta uma ação de conscientização à política já prevista na Lei 14.826/2024."
+      },
+      {
+        "q": "As campanhas previstas pela Lei 15.559/2026 podem prescindir de evidências científicas.",
+        "a": false,
+        "e": "Errado. Cursos, campanhas e palestras devem ser embasados em evidências científicas."
+      }
+    ],
+    "lacunas": [
+      {
+        "f": "A Lei 15.559/2026 alterou a Lei nº ____/2024.",
+        "v": "14.826",
+        "d": "ec"
+      },
+      {
+        "f": "Cursos, campanhas e palestras sobre parentalidade positiva devem ser embasados em ____ científicas.",
+        "v": "evidências",
+        "d": "ec"
+      }
+    ],
+    "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15559.htm"
+  },
+  {
+    "id": "nv-2026-11-lei15557",
+    "tipo": "lei",
+    "lei": "Lei 15.557/2026",
+    "pub": "2026-11-27",
+    "titulo": "Campanha Setembro em Flor",
+    "resumo": "Institui a campanha anual **Setembro em Flor**, no mês de setembro, para conscientizar sobre tumores ginecológicos e alertar a população sobre fatores de risco, sinais e sintomas precoces, favorecendo o diagnóstico oportuno.",
+    "temas": [
+      "Saúde",
+      "Mulher"
+    ],
+    "papeis": [
+      "assistido",
+      "coletivo"
+    ],
+    "mudou": [
+      "Institui a campanha Setembro em Flor, realizada anualmente no mês de setembro.",
+      "A campanha busca informar sobre fatores de risco, sinais e sintomas precoces de tumores ginecológicos, favorecer o diagnóstico oportuno, reduzir tratamentos mais agressivos e sequelas e salvar vidas."
+    ],
+    "dpe": [
+      "Pode servir de referência para ações coletivas de informação e promoção do acesso oportuno a serviços de saúde para prevenção, investigação e cuidado de tumores ginecológicos.",
+      "A campanha não substitui o atendimento individual nem cria, por si só, um protocolo clínico específico."
+    ],
+    "prova": [
+      "A campanha chama-se **Setembro em Flor** e ocorre anualmente no mês de setembro.",
+      "Seu objeto é a conscientização sobre tumores ginecológicos.",
+      "Entre seus objetivos estão alertar sobre fatores de risco, sinais e sintomas precoces e favorecer o diagnóstico oportuno."
+    ],
+    "treino": [
+      {
+        "q": "A Lei 15.557/2026 institui a campanha Setembro em Flor, realizada anualmente em setembro.",
+        "a": true,
+        "e": "Certo. A campanha é anual e ocorre no mês de setembro."
+      },
+      {
+        "q": "A campanha Setembro em Flor se destina à conscientização sobre tumores ginecológicos.",
+        "a": true,
+        "e": "Certo. Esse é o objeto definido pela Lei."
+      },
+      {
+        "q": "A Lei 15.557/2026 prevê que a campanha tem como objetivo apenas divulgar tratamento, sem abordar fatores de risco ou sintomas.",
+        "a": false,
+        "e": "Errado. A campanha também alerta sobre fatores de risco, sinais e sintomas precoces, buscando favorecer o diagnóstico oportuno."
+      }
+    ],
+    "lacunas": [
+      {
+        "f": "A campanha de conscientização sobre tumores ginecológicos instituída pela Lei 15.557/2026 chama-se ____.",
+        "v": "Setembro em Flor",
+        "d": "dh"
+      },
+      {
+        "f": "A campanha ocorre anualmente no mês de ____.",
+        "v": "setembro",
+        "d": "dh"
+      }
+    ],
+    "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15557.htm"
+  }
+]
