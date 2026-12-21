@@ -71,7 +71,8 @@ test("prática indicada: questões da matéria do dia, simulado da semana confor
     assert.deepEqual(a.json(`missaoPratica(${t(2026, 12, 21)})`), { retomar: false, materia: null, semanal: "meia", motivo: "Diagnóstico: uma meia prova mostra seu nível em cada grupo." });
     a.run('window.DPE_PLANO_RAPIDO("rn-2026", { horasSemana: 19, dias: [1, 2, 3, 4, 5, 6, 7] })');
     const ag = a.json("window.DPE_AGENDA_HOJE()"), pr = a.json(`missaoPratica(${t(2026, 12, 21)})`);
-    assert.equal(pr.materia.nome, ag.blocos[0].nome, "a matéria das questões é a do primeiro assunto pendente");
+    assert.equal(pr.materia.nome.toUpperCase(), ag.blocos[0].nome.toUpperCase(), "a matéria das questões é a do primeiro assunto pendente");
+    assert.equal(a.run(`nomeMateria("PRINCÍPIOS INSTITUCIONAIS DA DEFENSORIA PÚBLICA")`), "Princípios Institucionais da Defensoria Pública"); assert.equal(a.run(`nomeMateria("Direito Civil")`), "Direito Civil");
     assert.equal(pr.materia.n, 10); assert.match(pr.materia.rotulo, /^Grupo (I|II|III|IV)$/);
     // 10 questões da matéria, com gabarito a cada uma, fora da evolução da nota
     a.run(`simpIniciarMateria(${pr.materia.gi}, ${pr.materia.mi})`);

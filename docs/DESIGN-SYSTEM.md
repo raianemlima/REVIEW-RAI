@@ -98,3 +98,7 @@ A pré-visualização não usa conta nem conteúdo real; o service worker guarda
 - **PDF exportado, página de vendas e páginas legais** usam o verde profundo, o marfim, o grafite e o dourado; o ícone do app (`icons/icon.svg`) tem o fundo na cor da marca.
 - **Capturas.** `ferramentas/ajustes/previa_visual.mjs` aceita `?aba=`, `?modo=` e `?tema=` na URL da pré-visualização, o que permite gerar as capturas sem conta: `msedge --headless=new --window-size=540,1170 --virtual-time-budget=15000 --screenshot=... "http://localhost:8765/_preview_fixture.html?aba=sessao"`. As imagens de `screenshots/` (página de vendas e manifesto) foram refeitas assim; a de Doutrina deu lugar à de Informativos, porque os pacotes de doutrina só existem com conta.
 - **Ficou para depois:** chips de emoji dentro dos módulos de Provas e Lei seca (`fchip`), a imagem Open Graph (`screenshots/og-review-dpe.png`) e o cronograma, que já usa tokens mas ainda tem a própria hierarquia tipográfica.
+
+## Fase 3 (dezembro de 2026): Hoje como painel
+
+A tela Hoje segue o desenho de painel enviado pela titular: menu com legenda e trilha, cabeçalho com busca, barra de foco, roteiro em linha do tempo, próximo passo e três blocos. A paleta continua a dos tokens (verde profundo, marfim, dourado); o bloco novo de `interface.css` não tem cor fixa (o teste `painel-hoje` confere). Detalhes em [Simulado, Pesquisa e painel](SIMULADO-PESQUISA-PAINEL.md).

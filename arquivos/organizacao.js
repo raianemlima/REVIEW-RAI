@@ -129,11 +129,159 @@
     } else if (R.aberta) { titulo = "Bloco de revisão em andamento"; botao = "Retomar a revisão"; acao = () => $o("#start")?.click(); }
     else if (R.restante && !R.concluida) { titulo = `Revisar ${R.n} ${R.n === 1 ? "cartão" : "cartões"}`; contexto = `cerca de ${R.min} min · revisão espaçada do que você já estudou`; botao = "Começar revisão"; acao = () => $o("#start")?.click(); }
     else if (!temPlano) { box.hidden = true; return; }   // sem plano, o passo 1 (Monte seu cronograma) já é o próximo passo
-    else { titulo = "Tudo feito por hoje 🎉"; contexto = "Se quiser, pratique com questões."; botao = "Praticar questões"; acao = () => { S.session = null; go("sessao"); }; }
+    else {
+      let pr = null; try { pr = typeof missaoPratica === "function" ? missaoPratica() : null; } catch (e) {}
+      if (pr && pr.retomar) { titulo = "Simulado em andamento"; contexto = "Retome de onde parou: o relógio ficou parado enquanto você esteve fora."; botao = "Retomar o simulado"; acao = () => go("simprova"); }
+      else if (pr && pr.semanal) { titulo = pr.semanal === "completa" ? "Simulado da semana: prova completa" : "Simulado: meia prova"; contexto = pr.motivo; botao = "Abrir o simulado"; acao = () => go("simprova"); }
+      else { titulo = "Tudo feito por hoje 🎉"; contexto = "Se quiser, pratique com questões."; botao = "Praticar questões"; acao = () => { S.session = null; go("sessao"); }; }
+    }
     box.innerHTML = `<div class="hg-proximo-tx"><small>Próximo passo</small><b>${escO(titulo)}</b>${contexto ? `<span>${escO(contexto)}</span>` : ""}</div><div class="hg-proximo-bt"><button type="button" class="btn primary" data-hg-proximo>${escO(botao)}</button>${extra}</div>`;
     box.hidden = false;
     box.querySelector("[data-hg-proximo]").addEventListener("click", acao);
     box.querySelector("[data-hg-marcar]")?.addEventListener("click", () => box._marcar && box._marcar());
+  }
+  // ---------- Hoje como painel: barra de foco, roteiro do dia em linha do tempo, próximo passo e três blocos ----------
+  // Só reorganiza e acrescenta atalhos: os passos, os assuntos do Cronograma e o botão da revisão continuam os mesmos nós.
+  const ic = n => (typeof window.RD_ICONE === "function" ? window.RD_ICONE(n) : "");
+  const POMO = (window.__rdPomo = window.__rdPomo || { resta: 1500, fim: 0, t: null });
+  const pomoSeg = () => POMO.fim ? Math.max(0, Math.round((POMO.fim - Date.now()) / 1000)) : POMO.resta;
+  function pomoPinta() {
+    const b = $o("#hdPomo"); if (!b) return; const s = pomoSeg();
+    b.querySelector("b").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    b.setAttribute("aria-pressed", String(!!POMO.fim)); b.title = POMO.fim ? "Pausar o cronômetro de foco" : "Começar 25 minutos de foco";
+  }
+  function pomoAlternar() {
+    clearInterval(POMO.t); POMO.t = null;
+    if (POMO.fim) { POMO.resta = pomoSeg(); POMO.fim = 0; }
+    else {
+      if (POMO.resta <= 0) POMO.resta = 1500;
+      POMO.fim = Date.now() + POMO.resta * 1000;
+      POMO.t = setInterval(() => {
+        if (pomoSeg() <= 0) { clearInterval(POMO.t); POMO.t = null; POMO.fim = 0; POMO.resta = 1500; try { toast("25 minutos de foco concluídos. Faça uma pausa de 5 minutos."); snd("ok"); } catch (e) {} }
+        pomoPinta();
+      }, 1000);
+    }
+    pomoPinta();
+  }
+  const curto = n => { let s = (typeof nomeMateria === "function" ? nomeMateria(n) : String(n || "")).replace(/ da Defensoria Pública$/, "").replace("Processual ", "Proc. "); if (!/^Direitos /.test(s)) s = s.replace(/^Direito (da |do |das |dos )?/, ""); return s.replace(/^./, c => c.toUpperCase()); };
+  function painelHoje(guia, c) {
+    if (guia.dataset.hd === "1") return;
+    guia.dataset.hd = "1"; guia.classList.add("hd");
+    const R = c.R;
+    const m = typeof missaoProva === "function" ? missaoProva() : null;
+    const ag = typeof window.DPE_AGENDA_HOJE === "function" ? window.DPE_AGENDA_HOJE() : { ativo: false, blocos: [] };
+    const pr = typeof missaoPratica === "function" ? missaoPratica() : null;
+    const escuro = typeof temaEscuro === "function" && temaEscuro();
+    // 1. barra de foco e atalhos
+    const barra = document.createElement("div"); barra.className = "hd-barra";
+    barra.innerHTML = `<div class="hd-ferr"><button type="button" class="hd-pomo" id="hdPomo" aria-pressed="false">${ic("timer")}<b>25:00</b></button><button type="button" class="hd-mini" id="hdPomoZero" aria-label="Zerar o cronômetro de foco" title="Zerar">↺</button>
+        <button type="button" class="hd-seg" id="hdFoco" aria-pressed="${!!S.hojeFoco}" title="Esconde o menu e os blocos de baixo">${ic("eye")}<span>Foco</span></button>
+        <span class="hd-tema" role="group" aria-label="Tema"><button type="button" data-hd-tema="claro" aria-pressed="${!escuro}">Claro</button><button type="button" data-hd-tema="escuro" aria-pressed="${escuro}">Escuro</button></span></div>
+      <div class="hd-atalhos"><button type="button" data-hd-ir="cronograma">${ic("calendar")}Cronograma</button><button type="button" data-hd-ir="simprova">${ic("clipboard")}Simulado</button><button type="button" data-hd-ir="busca">${ic("search")}Pesquisar</button>${m ? `<a href="${escO(m.pagina)}">${ic("map")}Plano da prova</a>` : ""}</div>`;
+    // 2. roteiro do dia
+    const rot = document.createElement("section"); rot.className = "hd-roteiro";
+    const topo = guia.querySelector(".hg-topo"), prog = guia.querySelector(".hg-progresso");
+    if (topo) { rot.appendChild(topo); const h = topo.querySelector("h2"); if (h) h.textContent = "Seu roteiro de hoje"; }
+    if (prog) rot.appendChild(prog);
+    const pills = rot.querySelector(".hg-pills");
+    if (pills && ag.ativo && ag.minutos) pills.insertAdjacentHTML("beforeend", `<span class="pill" title="tempo planejado para hoje no cronograma">⏱ ${Math.floor(ag.minutos / 60)}h${String(ag.minutos % 60).padStart(2, "0")} planejadas</span>`);
+    if (ag.ativo) {
+      const passos = ag.blocos.map(b => ({ rot: curto(b.nome), tit: b.topico, est: b.feito ? "feito" : "" }));
+      const iPend = passos.findIndex(p => !p.est); if (iPend >= 0) passos[iPend].est = "agora";
+      passos.push({ rot: "Revisão", tit: R.concluida ? "Meta de cartões cumprida" : `${R.feitos} de ${R.meta} cartões`, est: R.concluida ? "feito" : iPend < 0 && (R.restante || R.aberta) ? "agora" : "" });
+      passos.push({ rot: "Questões", tit: "Prática do dia", est: "" });
+      rot.insertAdjacentHTML("beforeend", `<ol class="hd-trilho" aria-label="Roteiro de hoje">${passos.map(p => `<li class="${p.est}" title="${escO(p.tit)}"><span class="hd-no" aria-hidden="true">${p.est === "feito" ? ic("check") : p.est === "agora" ? ic("bolt") : ""}</span><span class="hd-rot">${escO(p.rot)}</span><span class="rd-sr">${p.est === "feito" ? " (feito)" : p.est === "agora" ? " (agora)" : ""}</span></li>`).join("")}</ol>`);
+    }
+    if (m && m.diaDaProva) rot.insertAdjacentHTML("beforeend", `<p class="hd-fase"><b>Hoje é o dia da prova.</b> <span>Confira o local, leve caneta preta de material transparente e não deixe questão em branco.</span></p>`);
+    else if (m && m.fase) rot.insertAdjacentHTML("beforeend", `<p class="hd-fase"><b>Fase ${m.fase.n} de ${m.fase.total} · ${escO(m.fase.nome)}</b> <span>até ${escO(m.fase.ate)}. ${escO(m.fase.foco)}</span></p>`);
+    if (!ag.ativo && m && typeof window.DPE_PLANO_RAPIDO === "function") {
+      const dias = [["S", "segunda"], ["T", "terça"], ["Q", "quarta"], ["Q", "quinta"], ["S", "sexta"], ["S", "sábado"], ["D", "domingo"]];
+      rot.insertAdjacentHTML("beforeend", `<div class="hd-montar"><b>Monte o plano da ${escO(m.titulo)} em um toque</b>
+        <p>Prova em ${escO(m.provaBr)}${m.dias > 0 ? ` (faltam ${m.dias} dias)` : ""}. Diga quanto tempo você tem e o app distribui os assuntos do edital pelos seus dias.</p>
+        <div class="hd-campos"><label>Horas por dia <select id="hdHoras">${[1, 2, 3, 4, 5, 6, 8].map(h => `<option value="${h}" ${h === 3 ? "selected" : ""}>${h} h</option>`).join("")}</select></label>
+          <div class="hd-dias" role="group" aria-label="Dias de estudo">${dias.map(([l, nome], i) => `<button type="button" data-hd-dia="${i + 1}" aria-pressed="${i < 6}" aria-label="${nome}" title="${nome}">${l}</button>`).join("")}</div></div>
+        <div class="hg-acoes"><button type="button" class="btn primary" id="hdMontar">Montar meu plano</button><button type="button" class="btn small ghost" data-hd-ir="cronograma">Escolher matérias e pesos</button></div><p class="hd-msg" id="hdMsg" role="status"></p></div>`);
+    }
+    // 3. próximo passo: contexto no alto, cartões que o assunto libera e as questões da matéria
+    const box = guia.querySelector(".hg-proximo"), ol = guia.querySelector(".hg-passos");
+    if (box && !box.hidden && box.querySelector("[data-hg-marcar]")) {
+      const sm = box.querySelector(".hg-proximo-tx small"), ctx = box.querySelector(".hg-proximo-tx span"), pend = ag.blocos.find(b => !b.feito);
+      if (sm) sm.textContent = "Próximo assunto" + (ctx && ctx.textContent ? " · " + ctx.textContent : "");
+      let novos = 0; try { if (pend && typeof window.DPE_CARTOES_DO_ASSUNTO === "function") novos = window.DPE_CARTOES_DO_ASSUNTO(pend.chave).filter(id => !S.cards[id]).length; } catch (e) {}
+      if (ctx) ctx.textContent = novos ? `${novos} ${novos === 1 ? "cartão novo entra" : "cartões novos entram"} na revisão quando você marcar como estudado.` : "Leia, resolva questões e marque como estudado para seguir o roteiro.";
+      if (pr && pr.materia) box.querySelector("[data-hg-marcar]").insertAdjacentHTML("beforebegin", `<button type="button" class="btn small" data-hd-q>${pr.materia.n} questões de ${escO(curto(pr.materia.nome))}</button>`);
+    }
+    // 4. o dia inteiro (os três passos de sempre), recolhido quando o próximo passo já diz o que fazer
+    const dia = document.createElement("details"); dia.className = "hd-dia";
+    dia.innerHTML = `<summary>O dia inteiro: assuntos, revisão e prática</summary>`;
+    if (ol) { ol.before(dia); dia.appendChild(ol); }
+    dia.open = S.hojeDia !== undefined ? !!S.hojeDia : !!(box && box.hidden && !rot.querySelector(".hd-montar"));
+    dia.addEventListener("toggle", () => { S.hojeDia = dia.open; });
+    const p3 = guia.querySelector('.hg-passo[data-passo="3"] .hg-corpo > button');
+    if (p3 && pr) p3.insertAdjacentHTML("beforebegin", `<div class="hg-acoes hd-p3">${pr.materia ? `<button type="button" class="btn small primary" data-hd-q>${pr.materia.n} questões de ${escO(curto(pr.materia.nome))}</button>` : ""}<button type="button" class="btn small" data-hd-ir="simprova">${pr.retomar ? "Retomar o simulado" : pr.semanal === "completa" ? "Simulado da semana: prova completa" : pr.semanal === "meia" ? "Simulado: meia prova" : "Simulado no formato da prova"}</button></div>`);
+    // 5. três blocos
+    const pn = document.createElement("div"); pn.className = "hd-paineis";
+    const dips = typeof LS_DIPS === "function" ? LS_DIPS() : [];
+    let ordem = null; try { ordem = dips.length && typeof lsOrdemEdital === "function" ? lsOrdemEdital(dips) : null; } catch (e) {}
+    const leis = (ordem ? ordem.lista.map(x => x.dip) : dips).slice(0, 8);
+    let nvs = []; try { nvs = typeof nvVisiveis === "function" ? nvVisiveis() : []; } catch (e) {}
+    const lidas = S.ajustes.nvLidas || [], nova = nvs.find(n => !lidas.includes(n.id)) || nvs[0], nNov = nvs.filter(n => !lidas.includes(n.id)).length;
+    let nEb = 0; try { nEb = typeof ebLista === "function" ? ebLista().length : 0; } catch (e) {}
+    const nGl = (DECK.glossario || []).length, nQd = (DECK.quadros || []).length;
+    const p1 = `<section class="hd-p" aria-label="Biblioteca e Lei seca"><h3>${ic("book")}Biblioteca e Lei seca</h3>
+      ${leis.length ? `<div class="hd-leis">${leis.map(d => `<button type="button" data-hd-lei="${escO(d.id)}" title="${escO(d.nome)}">${escO(d.curto)}</button>`).join("")}${dips.length > leis.length ? `<button type="button" class="mais" data-hd-ir="leiseca">todas</button>` : ""}</div>` : ""}
+      ${nova ? `<button type="button" class="hd-destaque" data-hd-ir="novidades"><small>Novidade legislativa${nNov ? `<span class="hd-n">${nNov}</span>` : ""}</small><b>${escO(nova.lei)}</b><span>${escO(nova.titulo)}</span></button>` : ""}
+      <form class="hd-busca" id="hdBusca" role="search">${ic("search")}<input type="search" placeholder="Buscar artigo, julgado, súmula…" aria-label="Pesquisar em toda a base" autocomplete="off"></form>
+      <div class="hd-chips">${nEb ? `<button type="button" data-hd-lib="ebooks">Aprofundamento (${nEb})</button>` : ""}${nGl ? `<button type="button" data-hd-lib="gloss">Glossário (${nGl})</button>` : ""}${nQd ? `<button type="button" data-hd-lib="quadros">Quadros (${nQd})</button>` : ""}<button type="button" data-hd-ir="informativos">Informativos</button><button type="button" data-hd-ir="tesesstj">Teses do STJ</button></div></section>`;
+    const modoN = k => { try { return modoCards(k).length; } catch (e) { return 0; } };
+    let est = null, ult = null; try { est = typeof simpEstrutura === "function" ? simpEstrutura() : null; ult = est ? simp().hist.filter(simpVale).pop() : null; } catch (e) {}
+    const tiles = [];
+    if (est) tiles.push(`<button type="button" class="hd-t destaque" data-hd-ir="simprova">${ic("clipboard")}<span><b>Simulado no formato da prova</b><small>${pr && pr.retomar ? "Em andamento: toque para retomar" : ult ? `Último: ${simpNota(ult.certas, ult.total)} · ${est.total} questões` : `${est.total} questões em ${est.grupos.length} grupos, com relógio`}</small></span></button>`);
+    const nErr = modoN("errados");
+    tiles.push(`<button type="button" class="hd-t erro" data-hd-modo="errados" ${nErr ? "" : "disabled"}>${ic("undo")}<span><b>Só errados</b><small>${nErr ? `${nErr} ${nErr === 1 ? "cartão que você esqueceu" : "cartões que você esqueceu"}` : "Libera quando você errar"}</small></span></button>`);
+    if (pr && pr.materia) tiles.push(`<button type="button" class="hd-t" data-hd-q>${ic("target")}<span><b>${pr.materia.n} questões de ${escO(curto(pr.materia.nome))}</b><small>A matéria do assunto de hoje, com gabarito</small></span></button>`);
+    for (const [k, g, t, d] of [["relampago", "bolt", "Relâmpago", "5 minutos, 10 cartões"], ["sanguessuga", "drop", "Sanguessugas", "Cartões que você erra sempre"], ["juris", "scale", "Jurisprudência", "Teses e julgados em cartões"]]) {
+      const n = modoN(k); tiles.push(`<button type="button" class="hd-t" data-hd-modo="${k}" ${n ? "" : "disabled"}>${ic(g)}<span><b>${t}</b><small>${n ? d : "Sem cartões ainda"}</small></span></button>`);
+    }
+    let ouvir = false; try { ouvir = typeof ouvirOk === "function" && ouvirOk(); } catch (e) {}
+    if (ouvir) tiles.push(`<button type="button" class="hd-t" data-hd-ir="ouvir">${ic("headphones")}<span><b>Modo ouvir</b><small>Revise de olhos livres, em áudio</small></span></button>`);
+    const p2 = `<section class="hd-p" aria-label="Treinar e fixar"><h3>${ic("target")}Treinar e fixar</h3><div class="hd-tiles">${tiles.join("")}</div>
+      <div class="hd-chips"><button type="button" data-hd-ir="prova">Provas anteriores</button><button type="button" data-hd-ir="sessao">Todos os modos</button></div></section>`;
+    let cob = null; try { cob = typeof missaoCobertura === "function" ? missaoCobertura() : null; } catch (e) {}
+    const p3html = cob ? `<section class="hd-p" aria-label="Análise do edital"><h3>${ic("chart")}Análise do edital</h3>
+      <p class="hd-sub">${escO(cob.titulo)} · <b>${cob.feitos} de ${cob.total}</b> assuntos estudados${cob.ultimo ? ` · último simulado ${cob.ultimo}` : ""}</p>
+      ${cob.grupos.map(g => `<div class="hd-g"><div><b>${escO(g.rotulo)}</b><span>${g.feitos}/${g.total} assuntos${g.sim ? ` · simulado ${g.sim[0]}/${g.sim[1]}` : ""}</span></div><div class="hd-gb" role="progressbar" aria-label="${escO(g.rotulo)}: assuntos estudados" aria-valuemin="0" aria-valuemax="${g.total}" aria-valuenow="${g.feitos}"><i style="width:${g.total ? Math.round(100 * g.feitos / g.total) : 0}%"></i></div></div>`).join("")}
+      <div class="hd-chips"><button type="button" data-hd-ir="incidencia">Mapa de incidência</button><button type="button" data-hd-ir="estatisticas">Progresso</button></div></section>` : "";
+    pn.innerHTML = p1 + p2 + p3html;
+    guia.prepend(rot); guia.prepend(barra); guia.appendChild(pn);
+    // ações
+    guia.querySelectorAll("[data-hd-ir]").forEach(b => b.addEventListener("click", () => { const x = b.dataset.hdIr; if (x === "sessao") S.session = null; if (x === "prova") S.pvId = ""; go(x); }));
+    guia.querySelectorAll("[data-hd-lei]").forEach(b => b.addEventListener("click", () => { S.lsDip = b.dataset.hdLei; S.lsGrp = 0; S.lsQ = ""; go("leiseca"); }));
+    guia.querySelectorAll("[data-hd-lib]").forEach(b => b.addEventListener("click", () => { S.libView = b.dataset.hdLib; go("biblioteca"); }));
+    guia.querySelectorAll("[data-hd-modo]").forEach(b => b.addEventListener("click", () => startModo(b.dataset.hdModo)));
+    guia.querySelectorAll("[data-hd-q]").forEach(b => b.addEventListener("click", () => simpIniciarMateria(pr.materia.gi, pr.materia.mi)));
+    guia.querySelector("#hdBusca").addEventListener("submit", e => { e.preventDefault(); S.buscaQ = e.target.querySelector("input").value.trim(); S.buscaEsc = ""; go("busca"); });
+    guia.querySelectorAll("[data-hd-tema]").forEach(b => b.addEventListener("click", () => { temaEscolher(b.dataset.hdTema); const e2 = temaEscuro(); guia.querySelectorAll("[data-hd-tema]").forEach(x => x.setAttribute("aria-pressed", String((x.dataset.hdTema === "escuro") === e2))); }));
+    guia.querySelector("#hdPomo").addEventListener("click", pomoAlternar);
+    guia.querySelector("#hdPomoZero").addEventListener("click", () => { clearInterval(POMO.t); POMO.t = null; POMO.fim = 0; POMO.resta = 1500; pomoPinta(); });
+    guia.querySelector("#hdFoco").addEventListener("click", e => { S.hojeFoco = !S.hojeFoco; e.currentTarget.setAttribute("aria-pressed", String(!!S.hojeFoco)); foco(); });
+    guia.querySelectorAll("[data-hd-dia]").forEach(b => b.addEventListener("click", () => b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"))));
+    const montar = guia.querySelector("#hdMontar");
+    if (montar) montar.addEventListener("click", () => {
+      const ds = [...guia.querySelectorAll('[data-hd-dia][aria-pressed="true"]')].map(b => +b.dataset.hdDia), horas = +guia.querySelector("#hdHoras").value || 3, msg = guia.querySelector("#hdMsg");
+      if (!ds.length) { msg.textContent = "Escolha ao menos um dia da semana."; return; }
+      const r = window.DPE_PLANO_RAPIDO(m.id, { horasSemana: horas * ds.length, dias: ds });
+      if (!r.ok) { msg.textContent = r.msg || "Não foi possível montar o plano."; return; }
+      if (!S.ajustes.prova) { S.ajustes.prova = m.prova; queue("ajustes"); }
+      try { toast(`Plano montado: ${horas} h por dia, ${ds.length} ${ds.length === 1 ? "dia" : "dias"} por semana. O assunto de hoje já está no roteiro.`); } catch (e) {}
+      renderHoje();
+    });
+    pomoPinta();
+  }
+  // modo foco: só no Hoje, esconde o menu e os blocos de baixo (o botão Foco continua à vista para sair)
+  function foco() {
+    const r = document.documentElement, on = typeof S === "object" && S.tab === "hoje" && !!S.hojeFoco;
+    if (on) r.dataset.rdFoco = "1"; else delete r.dataset.rdFoco;
   }
   function organizarHoje(main) {
     const hero = main.querySelector(".hero");
@@ -198,6 +346,7 @@
       ol.appendChild(p3);
       main.prepend(guia);
       proximoPasso(guia, { cr, temPlano, R });
+      try { painelHoje(guia, { R }); } catch (e) { console.warn("painel do Hoje", e); }
       guia.querySelectorAll("[data-hg-ir]").forEach(b => b.addEventListener("click", () => { if (b.dataset.hgIr === "sessao") S.session = null; go(b.dataset.hgIr); }));
       guia.querySelectorAll("[data-hg-start]").forEach(b => b.addEventListener("click", () => $o("#start")?.click()));
       guia.querySelectorAll("[data-hg-leve]").forEach(b => b.addEventListener("click", () => $o("#hojeLeve")?.click()));
@@ -262,7 +411,7 @@
 
   function organizar() {
     try {
-      navegacao();
+      navegacao(); foco();
       if (typeof S !== "object" || S.mode === "loading") return;
       const main = $o("#main"); if (!main) return;
       if (S.tab === "hoje") organizarHoje(main);

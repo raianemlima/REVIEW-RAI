@@ -32,6 +32,12 @@
     message: '<path d="M4 5h16v11H9l-5 4z"/>',
     monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     sparkles: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/>',
+    bell: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10zM10 20a2 2 0 0 0 4 0"/>',
+    timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    calendar: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
   };
   // Emoji → glifo de linha, pelo que o botão representa (modo, aba, atalho). O emoji fica em data-rd-emoji.
   const GLIFO_MODO = { relampago: "bolt", errados: "undo", juris: "scale", simulado: "clipboard", provas: "landmark", intercalado: "shuffle", hiper: "target", sanguessuga: "drop", pares: "columns", noite: "moon" };
@@ -43,6 +49,7 @@
   // Grupos do menu lateral: o rótulo aparece acima do primeiro item visível de cada grupo.
   const GRUPOS = [["Rotina", ["hoje", "sessao"]], ["Conteúdo", ["biblioteca", "leiseca", "informativos", "novidades", "defensoria", "teses", "doutrina"]], ["Acompanhamento", ["estatisticas"]]];
   const MENU_KEY = "revisao-dpe-menu";
+  window.RD_ICONE = n => glifo(caminhos[n] ? n : "book");
   function tituloDe(tab) {
     const rotulo = $rd("#tab-" + tab + " span")?.textContent?.trim();
     return rotulo || TITULOS[tab] || (tab ? tab[0].toUpperCase() + tab.slice(1) : "");
@@ -92,6 +99,24 @@
     const tabs = $rd("#tabs");
     if (tabs) tabs.setAttribute("aria-orientation", window.innerWidth > 900 ? "vertical" : "horizontal");
   }
+  // Legendas do menu, anel da meta de hoje, concurso no alto, novidades e nível: tudo lido do estado do app.
+  const SUBS = { hoje: "Roteiro do dia", cronograma: "Cronograma do edital", sessao: "Questões e modos", leiseca: "Lei, julgados e doutrina", estatisticas: "Gráficos e análise" };
+  function pintarTrilha() {
+    if (typeof S !== "object" || S.mode === "loading") return;
+    const sub = (tab, txt) => { const s = $rd("#tab-" + tab + " span"); if (s && s.dataset.rdSub !== txt) s.dataset.rdSub = txt; };
+    for (const [t, txt] of Object.entries(SUBS)) sub(t, txt);
+    const n = typeof DECK === "object" && DECK && Array.isArray(DECK.cartoes) ? DECK.cartoes.length : 0;   // o que a Biblioteca guarda, não só o liberado para revisão
+    sub("biblioteca", n >= 1000 ? `${Math.round(n / 100) / 10} mil cartões`.replace(".", ",") : `${n} ${n === 1 ? "cartão" : "cartões"}`);
+    const m = typeof missaoProva === "function" ? missaoProva() : null, dia = typeof rotinaDiaria === "function" ? rotinaDiaria() : null;
+    const pct = dia && dia.meta ? Math.min(100, Math.round(100 * Math.min(dia.feitos, dia.meta) / dia.meta)) : 0;
+    $rd("#rdAnel")?.setAttribute("stroke-dasharray", `${pct} 100`);
+    const leg = $rd("#rdLegenda"); if (leg) leg.textContent = `${pct}% da meta de hoje` + (m && m.dias > 0 ? ` · ${m.dias} dias para a prova` : "");
+    const rot = $rd("#rdTrilhaRot"); if (rot) rot.textContent = m ? `Sua trilha · ${m.titulo}` : "Sua trilha";
+    const eb = $rd(".rd-page .rd-eyebrow"); if (eb) eb.textContent = m ? `Concurso ${m.titulo}${m.dias > 0 ? ` · faltam ${m.dias} dias` : ""}` : "Review DPE";
+    const nv = typeof novUnread === "function" ? novUnread() : 0, sn = $rd("#rdSinoN"); if (sn) { sn.hidden = !nv; sn.textContent = nv > 99 ? "99+" : String(nv); }
+    const ni = typeof nivelInfo === "function" ? nivelInfo() : null;
+    if (ni) { const x = $rd("#rdNivelN"), y = $rd("#rdNivelNome"); if (x) x.textContent = `Nível ${ni.lvl}`; if (y) y.textContent = ni.nome || ""; }
+  }
   function atualizarShell() {
     const main = $rd("#main");
     if (main) main.dataset.rdView = S.mode === "loading" ? "carregando" : S.tab;
@@ -109,6 +134,7 @@
         legenda.textContent = "Descansar não apaga o que você fez.";
       }
     }
+    try { pintarTrilha(); } catch (_) {}
     atributosNavegacao();
   }
   function montarShell() {
@@ -129,7 +155,7 @@
     side.appendChild(tabs);   // o próprio nó mantém os listeners, IDs, abas e badges existentes
     const rodape = document.createElement("div");
     rodape.className = "rd-sidebar-footer";
-    rodape.innerHTML = `<div class="rd-presenca"><strong id="rdSequencia">Seu progresso</strong><p id="rdLegenda">carregando os registros</p></div><button type="button" id="rdAjustes" class="rd-settings">${icone("settings")}<span>Ajustes</span></button><button type="button" id="rdCompactar" class="rd-compact-toggle" aria-pressed="false" aria-label="Recolher menu" title="Recolher menu">${icone("chevron")}</button>`;
+    rodape.innerHTML = `<div class="rd-presenca rd-trilha"><small class="rd-trilha-rot" id="rdTrilhaRot">Sua trilha</small><div class="rd-trilha-corpo"><svg class="rd-anel" viewBox="0 0 36 36" aria-hidden="true"><circle class="rd-anel-fundo" cx="18" cy="18" r="15"/><circle class="rd-anel-valor" id="rdAnel" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="0 100"/></svg><div><strong id="rdSequencia">Seu progresso</strong><p id="rdLegenda">carregando os registros</p></div></div></div><button type="button" id="rdAjustes" class="rd-settings">${icone("settings")}<span>Ajustes</span></button><button type="button" id="rdCompactar" class="rd-compact-toggle" aria-pressed="false" aria-label="Recolher menu" title="Recolher menu">${icone("chevron")}</button>`;
     side.appendChild(rodape);
     // O fixed precisa ficar fora de shells que possam criar containing block.
     document.body.appendChild(side);
@@ -143,6 +169,15 @@
     pagina.className = "rd-page";
     pagina.innerHTML = `<span class="rd-eyebrow">Review DPE</span><strong id="rdTitulo" aria-live="polite">Hoje</strong>`;
     logo.after(pagina);
+    // Busca, novidades e nível no cabeçalho (no celular ficam o ícone de busca e o menu de baixo).
+    const salvo = $rd("#save");
+    if (salvo && !$rd("#rdBusca")) {
+      salvo.insertAdjacentHTML("afterend", `<button type="button" class="iconbtn rd-sino" id="rdSino" aria-label="Novidades legislativas" title="Novidades legislativas">${icone("bell")}<span class="rd-sino-n" id="rdSinoN" hidden></span></button><form id="rdBusca" class="rd-busca" role="search">${glifo("search")}<input type="search" placeholder="Buscar" aria-label="Pesquisar julgados, teses, súmulas e lei" autocomplete="off"></form>`);
+      salvo.parentElement.insertAdjacentHTML("beforeend", `<button type="button" class="rd-nivel" id="rdNivel" title="Ver o seu progresso"><b id="rdNivelN">Nível 1</b><small id="rdNivelNome"></small></button>`);
+      $rd("#rdBusca").onsubmit = e => { e.preventDefault(); const campo = e.target.querySelector("input"); S.buscaQ = campo.value.trim(); S.buscaEsc = ""; campo.value = ""; go("busca"); };
+      $rd("#rdSino").onclick = () => go("novidades");
+      $rd("#rdNivel").onclick = () => go("estatisticas");
+    }
     marcarGrupos();
     logo.classList.add("rd-mobile-logo");
     $rd("#goBusca").innerHTML = icone("search");

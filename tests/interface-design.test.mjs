@@ -89,7 +89,7 @@ test('shell reaproveita a navegação real e todos os destinos principais contin
       assert.match(doc.querySelector('#main').textContent, new RegExp(heading));
     }
     click(a, '#goBusca');
-    assert.match(doc.querySelector('#main h2').textContent, /Busca/);
+    assert.match(doc.querySelector('#main h2').textContent, /Pesquisar/);
     click(a, '#rdAjustes');
     assert.match(doc.querySelector('#main h2').textContent, /Ajustes/);
   } finally { a.close(); }

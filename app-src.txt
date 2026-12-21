@@ -1939,6 +1939,11 @@ const SIMP_REGRA = { "rn-2026": { piso: 0.6, texto: "piso do edital: nota 6,00, 
 const SIMP_ALIAS = { direito_ambiental_urbanistico: "direitos_difusos_e_coletivos" };
 // questões sem disciplina canônica: matérias combinadas das provas ("Direito Penal e Criminologia"); o que é de outro estado ou de outro cargo fica fora
 const SIMP_MATERIA_RX = [[/estadual|portuguesa|hist[óo]ria|inform[áa]tica|espec[íi]ficos|no[çc][õo]es|filosofia/i, ""], [/processual penal/i, "direito_processual_penal"], [/execu[çc]/i, "execucao_penal"], [/penal/i, "direito_penal"], [/humanos/i, "direitos_humanos"], [/institucion|princ[íi]pios/i, "direito_institucional_defensoria_publica"], [/administrativo/i, "direito_administrativo"], [/sanit[áa]rio/i, "direitos_difusos_e_coletivos"]];
+// o edital da DPE/RN traz as matérias em maiúsculas: nas telas, "DIREITO PENAL" vira "Direito Penal"
+function nomeMateria(n) {
+  const s = String(n || ""); if (s !== s.toUpperCase() || s.length < 4) return s;
+  return s.toLowerCase().replace(/(^|[\s\-\/(])([a-zà-ú])/g, (m, p, l) => p + l.toUpperCase()).replace(/ (Da|Do|Das|Dos|De|E|À|A|O|Em|No|Na) /g, m => m.toLowerCase());
+}
 function simpCanon(q) { const d = q.d || ((SIMP_MATERIA_RX.find(([rx]) => rx.test(q.materia || "")) || [])[1] || ""); return SIMP_ALIAS[d] || d; }
 function simp() { ensureAj(); const s = (S.ajustes.simProva ||= {}); s.hist ||= []; s.vistas ||= []; return s; }
 // grupos da objetiva: do quadro de pesos do edital (tipo "grupos" ou "questoes": valor = nº de questões); senão, o da DPE/RN
@@ -1949,7 +1954,7 @@ function simpEstrutura(id) {
   if (!ed) return null;
   const grupos = P[ed].grupos.map(g => ({
     rotulo: String(g.label).split(":")[0], titulo: g.label, n: Math.round(g.valor),
-    materias: E[ed].disciplinas.filter(d => (d.canonicais || []).some(c => (g.subjects || []).includes(c))).map(d => ({ nome: d.nome, canon: d.canonicais, peso: (d.topicos || []).length || 1 })),
+    materias: E[ed].disciplinas.filter(d => (d.canonicais || []).some(c => (g.subjects || []).includes(c))).map(d => ({ nome: nomeMateria(d.nome), canon: d.canonicais, peso: (d.topicos || []).length || 1 })),
   })).filter(g => g.n > 0 && g.materias.length);
   return grupos.length ? { id: ed, titulo: tituloEditalInc(ed), grupos, total: grupos.reduce((n, g) => n + g.n, 0), regra: SIMP_REGRA[ed] || null } : null;
 }
@@ -2593,14 +2598,14 @@ function pqTermos(q) {
 }
 const pqN = t => " " + norm(t) + " ";
 const pqTem = (texto, formas) => formas.some(v => texto.includes(/^\d+$/.test(v) ? " " + v + " " : " " + v));   // número: palavra inteira; palavra: começo de palavra
-const PQ = { docs: {}, carga: null, falhou: {} };
+const PQ = { docs: {}, carga: null, falhou: {}, rx: {} };
 function pqDocsSum() {
   if (PQ.docs.sum) return PQ.docs.sum;
   const out = [], visto = new Set();
   const poe = (trib, tipo, num, texto, extra) => {
     const k = norm(`${trib} ${tipo} ${num}`); if (visto.has(k) && num) return; visto.add(k);
     const cab = `${trib} · ${tipo}${num ? " " + num : ""}`;
-    out.push({ s: "sum", cab, sub: [extra.ramo, extra.processo, extra.data].filter(Boolean).join(" · "), tx: texto, f1: pqN(`${cab} ${texto} ${extra.processo || ""} ${extra.ramo || ""}`), f2: "", data: (extra.data || "").split("/").reverse().join("-"),
+    out.push({ s: "sum", cab, sub: [extra.ramo, extra.processo, extra.data].filter(Boolean).join(" · "), tx: texto, f1: pqN(`${cab} ${texto} ${extra.processo || ""}`), f2: pqN(extra.ramo || ""), data: (extra.data || "").split("/").reverse().join("-"),
       num: String(num || "").replace(/\D/g, ""), tipo: norm(tipo), trib, cit: `${tipo}${num ? " " + num : ""} do ${trib}${extra.processo ? " (" + extra.processo + ")" : ""}`, ir: { aba: "teses", q: String(texto).split(/\s+/).slice(0, 6).join(" ") } });
   };
   for (const x of tsDados().itens || []) poe(x.tribunal, x.tipo, x.num, x.texto, x);
@@ -2630,7 +2635,7 @@ function pqCarregar() {
     _infIndice ||= await infJson("indice.json");
     let todos = []; for (const a of _infIndice) todos = todos.concat(infAchata(await infJson(a.arquivo)));
     PQ.docs.jul = todos.map(x => ({ s: "jul", cab: `${x.trib} · Info ${x.info} · ${x.data.slice(8, 10)}/${x.data.slice(5, 7)}/${x.data.slice(0, 4)}`, sub: [x.areas.join(", "), x.orgao].filter(Boolean).join(" · "), tit: x.titulo, tx: x.tese || x.titulo, mais: x.resumo,
-      f1: pqN(`${x.titulo} ${x.tese} ${x.processo} ${x.ramo}`), f2: pqN(`${x.resumo} ${x.extra}`), data: x.data, trib: x.trib, proc: String(x.processo || "").split(",")[0],
+      f1: pqN(`${x.titulo} ${x.tese} ${x.processo}`), f2: pqN(`${x.resumo} ${x.extra} ${x.ramo}`), data: x.data, trib: x.trib, proc: String(x.processo || "").split(",")[0],
       cit: `${x.trib}, ${String(x.processo || "").split(",")[0] || "Info " + x.info}, Informativo ${x.info}`, ir: { aba: "informativos", trib: x.trib, q: /\d/.test(x.processo || "") ? String(x.processo).split(",")[0].trim() : String(x.tese || x.titulo).replace(/^\d+\)\s*/, "").split(/\s+/).slice(0, 7).join(" ") } }));
   })().catch(() => { PQ.falhou.jul = true; PQ.docs.jul = []; });
   const tes = (async () => {
@@ -2643,7 +2648,12 @@ function pqCarregar() {
   return (PQ.carga = Promise.all([jul, tes]).then(() => { if (PQ.falhou.jul || PQ.falhou.tes) PQ.carga = null; }));   // sem rede: tenta de novo na próxima pesquisa
 }
 // relevância: termos raros valem mais, o título e a tese valem o triplo do inteiro teor, e quem não cobre a pergunta cai
-function pqBuscar(docs, termos, frase) {
+function pqPares(q) {   // pares de palavras vizinhas da pergunta, sem palavra vazia no meio
+  const ws = norm(q).split(" "), ok = w => (w.length > 2 || /^\d+$/.test(w)) && !PQ_STOP.has(w), out = [];
+  for (let i = 0; i + 1 < ws.length; i++) if (ok(ws[i]) && ok(ws[i + 1])) out.push(" " + pqRaiz(ws[i]).replace(/ao$/, "") + "|" + pqRaiz(ws[i + 1]).replace(/ao$/, ""));
+  return out;
+}
+function pqBuscar(docs, termos, frase, pares) {
   if (!termos.length || !docs.length) return [];
   const hits = docs.map(d => termos.map(f => pqTem(d.f1, f) ? 2 : d.f2 && pqTem(d.f2, f) ? 1 : 0));
   const idf = termos.map((_, j) => Math.log(1 + docs.length / (1 + hits.reduce((n, h) => n + (h[j] ? 1 : 0), 0))));
@@ -2653,6 +2663,7 @@ function pqBuscar(docs, termos, frase) {
     const h = hits[i], n = h.filter(Boolean).length; if (n < minimo) return;
     let p = h.reduce((s, v, j) => s + idf[j] * (v === 2 ? 3 : v), 0) * Math.pow(n / termos.length, 2);
     if (frase && d.f1.includes(frase)) p *= 1.5;
+    for (const par of pares || []) { const [x, y] = par.split("|"), rx = PQ.rx[par] || (PQ.rx[par] = new RegExp(x + "[a-z]* " + y)); if (rx.test(d.f1)) p *= 1.35; else if (d.f2 && rx.test(d.f2)) p *= 1.12; }
     if (d.s === "jul" && d.data) p *= 1 + Math.max(0, 0.1 - 0.05 * (ano - +d.data.slice(0, 4)));   // julgado recente sobe um pouco
     if (d.s === "lei" && d.n) p *= 1 + Math.min(0.3, d.n / 40);   // artigo muito cobrado sobe um pouco
     out.push({ d, p });
@@ -2730,11 +2741,11 @@ function renderBusca() {
       out.querySelectorAll("[data-pq-q]").forEach(b => b.onclick = () => { S.buscaQ = b.dataset.pqQ; $("#bq").value = S.buscaQ; guardar(); draw(); });
       return;
     }
-    const termos = pqTermos(bruto), frase = q.split(" ").length > 1 ? " " + q : "";
+    const termos = pqTermos(bruto), frase = q.split(" ").length > 1 ? " " + q : "", pares = pqPares(bruto);
     const pinta = () => {
       if (minha !== vez) return;
       const fontes = { jul: PQ.docs.jul, tes: PQ.docs.tes, sum: pqDocsSum(), lei: pqDocsLei(), dou: pqDocsDou() };
-      const R = Object.fromEntries(Object.entries(fontes).map(([k, docs]) => [k, docs ? pqBuscar(docs, termos, frase) : null]));
+      const R = Object.fromEntries(Object.entries(fontes).map(([k, docs]) => [k, docs ? pqBuscar(docs, termos, frase, pares) : null]));
       const diretos = pqDireto(bruto), app = pqApp(q);
       lista = [];
       const cartao = (d, direto) => { lista.push(d); return pqCartao(d, termos, lista.length - 1, direto); };
@@ -2748,10 +2759,11 @@ function renderBusca() {
         return `<h3 class="pq-h">${PQ_NOME[k]} <span class="count">· ${r.length}</span></h3>${semDireto.slice(0, lim).map(x => cartao(x.d)).join("")}
           ${semDireto.length > lim ? (escopo ? `<button type="button" class="btn" id="pqMais" style="width:100%">Mostrar mais</button>` : `<button type="button" class="btn small" data-pq-ver="${k}">Ver os ${r.length} resultados</button>`) : ""}`;
       };
+      // na visão geral, súmulas e temas vinculantes vêm antes dos julgados recentes
       const total = Object.values(R).reduce((n, r) => n + (r ? r.length : 0), 0) + app.n + diretos.length;
       const carregando = !PQ.docs.jul || !PQ.docs.tes;
       out.innerHTML = (diretos.length && (!escopo || diretos.some(d => d.s === escopo)) ? `<h3 class="pq-h">Resposta direta</h3>${diretos.filter(d => !escopo || d.s === escopo).map(d => cartao(d, true)).join("")}` : "")
-        + (escopo === "app" ? "" : (escopo ? [escopo] : ["jul", "tes", "sum", "lei", "dou"]).map(bloco).join(""))
+        + (escopo === "app" ? "" : (escopo ? [escopo] : ["sum", "jul", "tes", "lei", "dou"]).map(bloco).join(""))
         + (!escopo || escopo === "app" ? (app.n ? `<h3 class="pq-h">Cartões e materiais <span class="count">· ${app.n}</span></h3>${app.html}` : escopo ? `<p class="count">Nada encontrado nos cartões e materiais.</p>` : "") : "")
         + (!total && !carregando && !escopo ? `<p class="count">Nada encontrado. Tente menos palavras ou um sinônimo (por exemplo, "prisão preventiva" em vez de "preventiva decretada de ofício pelo juiz").</p>` : "");
       out.querySelectorAll("[data-pq-abrir]").forEach(b => b.onclick = () => { guardar(); pqAbrir(lista[+b.dataset.pqAbrir].ir); });
@@ -2762,7 +2774,7 @@ function renderBusca() {
       out.querySelectorAll("[data-golib]").forEach(b => b.onclick = () => { S.libView = ""; S.libQuery = S.buscaQ; go("biblioteca"); });
     };
     pinta();
-    if (!PQ.docs.jul || !PQ.docs.tes) pqCarregar().then(() => { if (S.tab === "busca") pinta(); });
+    if (!PQ.docs.jul || !PQ.docs.tes) pqCarregar().then(() => { try { if (S.tab === "busca" && $("#bres")) pinta(); } catch (e) {} });   // a tela pode ter sido fechada enquanto as bases carregavam
   };
   let deb; $("#bq").oninput = e => { clearTimeout(deb); deb = setTimeout(() => { S.buscaQ = e.target.value; S.buscaN = 20; draw(); }, 280); };
   $("#pqForm").onsubmit = e => { e.preventDefault(); clearTimeout(deb); S.buscaQ = $("#bq").value; S.buscaN = 20; guardar(); draw(); };
@@ -4644,6 +4656,18 @@ function missaoProva(agora = new Date()) {
   const f = pl.fases[i];
   return { id, titulo: tituloEditalInc(id), prova, provaBr: brData(prova), dias, pagina: pl.pagina, dataSalva: !!(S.ajustes || {}).prova,
     fase: f ? { n: i + 1, total: pl.fases.length, nome: f[2], foco: f[3], ate: brData(f[1]) } : null, diaDaProva: hoje === prova };
+}
+// Assuntos do edital marcados como estudados, por grupo da objetiva, com o placar do último simulado em cada grupo
+function missaoCobertura() {
+  const est = simpEstrutura(); if (!est) return null;
+  const E = editaisCatalogo()[est.id], prog = (S.ajustes || {}).cronogramaProgresso || {}, ult = simp().hist.filter(simpVale).pop();
+  const grupos = est.grupos.map((g, gi) => {
+    let feitos = 0, total = 0;
+    for (const d of E.disciplinas) { if (!g.materias.some(mm => mm.nome === nomeMateria(d.nome))) continue; for (const t of d.topicos || []) { total++; if ((prog[`${est.id}:${d.id}:${t.id}`] || {}).concluido) feitos++; } }
+    const s = ult && (ult.grupos || []).find(x => x[0] === gi);
+    return { rotulo: g.rotulo, feitos, total, sim: s ? [s[1], s[2]] : null };
+  });
+  return { id: est.id, titulo: est.titulo, grupos, feitos: grupos.reduce((n, g) => n + g.feitos, 0), total: grupos.reduce((n, g) => n + g.total, 0), ultimo: ult ? simpNota(ult.certas, ult.total) : "" };
 }
 // Prática indicada para hoje: retomar o simulado aberto, questões da matéria do assunto do dia e o simulado da semana conforme a fase
 function missaoPratica(agora = Date.now()) {

@@ -376,7 +376,7 @@ test("render real bloqueia ações enquanto o progresso carrega e libera após c
     function bindMetodoMini() {}
     function updNavBadge() {}
     function esVoltar() {}
-    const __outrosRenderizadores = ["renderLib", "renderNov", "renderDef", "renderTeses", "renderProva", "renderDoutrina", "renderAjustes", "renderOuvir", "renderBusca", "renderPreparo", "renderLeiSeca", "renderMetodos", "renderJogo", "renderCaderno"];
+    const __outrosRenderizadores = ["renderLib", "renderNov", "renderDef", "renderTeses", "renderProva", "renderSimProva", "renderDoutrina", "renderAjustes", "renderOuvir", "renderBusca", "renderPreparo", "renderLeiSeca", "renderMetodos", "renderJogo", "renderCaderno"];
     for (const nome of __outrosRenderizadores) globalThis[nome] = function () {};
     ${funcaoReal("render")}
     S.mode = "loading";
