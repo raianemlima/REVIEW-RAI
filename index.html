@@ -756,6 +756,7 @@ nav.tabs .tab-oculta { display: none !important; }
 .filters input[type="checkbox"] { flex: none; width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--accent); }
 .filters .ls-lido { white-space: nowrap; }
 .ls-dod { margin-left: auto; padding: 2px 8px; font-size: .75rem; white-space: nowrap; }
+.ls-top > span:first-child { min-width: 0; } .ls-top .ls-lido, .ls-top .ls-dod { flex: 0 0 auto; white-space: nowrap; }   /* no celular, "lido" e o atalho não quebram: quem cede espaço é a linha dos selos */
 .ls-seg button { white-space: nowrap; }
 .dt-sel { display: flex; gap: 8px; align-items: center; margin: 4px 0 10px; font: 600 .85rem var(--f-ui); color: var(--muted); }
 .dt-sel select { flex: 1; min-width: 0; font: .92rem var(--f-ui); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
@@ -1107,7 +1108,7 @@ document.body.classList.add("rd-gate");
   const KEY = "revisao-dpe-chave", KEY_UID = "revisao-dpe-chave-uid", CONTA = "revisao-dpe-conta", VERIF = "revisao-dpe-verif", PRAZO = 7 * 86400000;
   const SB_URL = "https://hlenhmgnqqnkjqmntnpz.supabase.co", SB_KEY = "sb_publishable_UbPHvOFSbd-dgyDx6SI7mg_UBx4_o9l";   // chave pública: a proteção é a RLS
   const $ = s => document.querySelector(s);
-  const APP_CACHE = "review-dpe-assuntos-v44";
+  const APP_CACHE = "review-dpe-assuntos-v45";
   async function carregarTexto(url, tipo, motivo) {
     let resposta;
     try { resposta = await fetch(url); } catch (_) { throw new Error(motivo); }

@@ -1243,10 +1243,16 @@ function dodAtivo() {
   }
   return !!(S.ajustes && S.ajustes.dod);
 }
-async function dodAbrir(leiId, art) {
-  if (art) { try { await navigator.clipboard.writeText("Art. " + art); } catch (_) {} }
+// A aba abre dentro do próprio toque, sem esperar a cópia: no Safari (iPhone), window.open depois de um await é barrado como
+// pop-up. A cópia começa antes, ainda com a tela em foco, e o aviso muda se o navegador a recusar.
+function dodAbrir(leiId, art) {
+  let copia = null;
+  if (art) { try { copia = navigator.clipboard.writeText("Art. " + art); } catch (_) {} }
   window.open(DOD_BASE + leiId, "_blank", "noopener");
-  toast(art ? `Lei aberta no DOD. Cole "Art. ${art}" em "Ir para item".` : "Lei aberta no DOD Leis.");
+  if (!art) { toast("Lei aberta no DOD Leis."); return Promise.resolve(); }
+  const colou = () => toast(`Lei aberta no DOD. Cole "Art. ${art}" em "Ir para item".`), semCopia = () => toast(`Lei aberta no DOD. Digite "Art. ${art}" em "Ir para item": não foi possível copiar.`);
+  if (copia && typeof copia.then === "function") return copia.then(colou, semCopia);
+  semCopia(); return Promise.resolve();
 }
 function renderLeiSeca() {
   ensureAj();

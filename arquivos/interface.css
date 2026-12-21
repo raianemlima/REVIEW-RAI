@@ -2637,3 +2637,12 @@ html[data-rd-design="figma"][data-rd-foco] body.rd-shell > main.wrap, html[data-
 html[data-rd-design="figma"] body.rd-shell #rdAjustes .rd-icon { background: none; border-radius: 0; flex: 0 0 21px; height: 21px; width: 21px; }
 html[data-rd-design="figma"] body.rd-shell #rdAjustes { min-height: 44px; }
 @media (min-width: 901px) and (max-width: 1360px) { html[data-rd-design="figma"] body.rd-shell .rd-busca { width: 150px; } html[data-rd-design="figma"] body.rd-shell .rd-nivel small { display: none; } html[data-rd-design="figma"] body.rd-shell #save { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+
+/* Cabeçalho em uma linha no computador: o título cede espaço (com reticências) em vez de empurrar as ações para baixo. */
+@media (min-width: 901px) {
+  html[data-rd-design="figma"] body.rd-shell > header.top .brand { flex-wrap: nowrap; }
+  html[data-rd-design="figma"] body.rd-shell > header.top .rd-page { flex: 1 1 auto; min-width: 0; }
+  html[data-rd-design="figma"] body.rd-shell > header.top .rd-page > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-rd-design="figma"] body.rd-shell > header.top .brand > span { flex: 0 0 auto; }
+}
+@media (min-width: 901px) and (max-width: 1100px) { html[data-rd-design="figma"] body.rd-shell .rd-busca { width: 120px; } }

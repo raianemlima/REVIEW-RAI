@@ -23,7 +23,7 @@ function leitor(hash, dip) {
   const abertos = [], copiados = [];
   dom.window.scrollTo = () => {}; dom.window.fetch = () => { throw Error("Rede bloqueada"); };
   dom.window.open = (u) => { abertos.push(u); return null; };
-  Object.defineProperty(dom.window.navigator, "clipboard", { value: { writeText: async t => { copiados.push(t); } } });
+  Object.defineProperty(dom.window.navigator, "clipboard", { value: { writeText: async t => { copiados.push(t); } }, configurable: true });
   const run = s => vm.runInContext(s, dom.getInternalVMContext());
   run(`const DECK = ${JSON.stringify({ versao: "f", disciplinas: [{ id: "dc", nome: "Direito Constitucional", curto: "Constitucional", peso: 1 }], cartoes: [], leiseca: LEIS })};`);
   run(motor); run(app);
@@ -74,4 +74,39 @@ test("mapa: códigos e leis comuns caem no id certo do DOD", () => {
     assert.equal(id("cdc-dls", "Código de Defesa do Consumidor", "CDC"), null);
     assert.equal(id("eca-dls", "Estatuto da Criança e do Adolescente", "ECA"), null);
   } finally { l.close(); }
+});
+
+// A aba precisa abrir dentro do próprio toque. Com "await" antes do window.open, o Safari (iPhone) barra a aba como pop-up.
+test("o botão abre a aba na hora, sem esperar a cópia, e avisa quando o navegador não deixa copiar", async () => {
+  const l = leitor("#dod-on", "cpc-dls");
+  try {
+    const janela = l.doc.defaultView, avisos = () => [...l.doc.querySelectorAll(".toast")].map(t => t.textContent);
+    // cópia que nunca termina: a aba abre mesmo assim, de forma síncrona
+    Object.defineProperty(janela.navigator, "clipboard", { value: { writeText: t => { l.copiados.push(t); return new Promise(() => {}); } }, configurable: true });
+    l.doc.querySelectorAll("[data-dod]")[0].click();
+    assert.deepEqual(l.abertos, ["https://dodleis.iadod.com.br/leis/9"], "window.open no mesmo instante do clique");
+    assert.deepEqual(l.copiados, ["Art. 300"], "a cópia começa antes de abrir a aba, com a tela ainda em foco");
+    // cópia recusada pelo navegador: a aba abre e o aviso manda digitar
+    Object.defineProperty(janela.navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("negado")) }, configurable: true });
+    l.doc.querySelectorAll("[data-dod]")[1].click(); await new Promise(r => setTimeout(r, 5));
+    assert.equal(l.abertos.length, 2);
+    assert.ok(avisos().some(t => /Digite "Art\. 301" em "Ir para item": não foi possível copiar/.test(t)), avisos().join(" | "));
+    // navegador sem área de transferência: mesma coisa, sem erro
+    Object.defineProperty(janela.navigator, "clipboard", { value: undefined, configurable: true });
+    l.doc.querySelectorAll("[data-dod]")[0].click(); await new Promise(r => setTimeout(r, 5));
+    assert.equal(l.abertos.length, 3);
+    // botão do topo: abre a lei, sem copiar nada
+    l.doc.querySelector("#lsDod").click();
+    assert.equal(l.abertos.length, 4); assert.ok(avisos().includes("Lei aberta no DOD Leis."));
+    assert.doesNotMatch(app.slice(app.indexOf("function dodAbrir"), app.indexOf("function renderLeiSeca")), /await/, "nenhum await antes de abrir a aba");
+  } finally { l.close(); }
+});
+
+test("no celular, a caixa 'lido' e o atalho não quebram de linha; no computador, o cabeçalho fica em uma linha", () => {
+  assert.match(html, /\.ls-top \.ls-lido, \.ls-top \.ls-dod \{ flex: 0 0 auto; white-space: nowrap; \}/);
+  assert.match(html, /\.ls-top > span:first-child \{ min-width: 0; \}/);
+  const css = ler("arquivos/interface.css"), bloco = css.slice(css.indexOf("Cabeçalho em uma linha no computador"));
+  assert.ok(bloco.length > 200, "bloco do cabeçalho em interface.css");
+  assert.match(bloco, /@media \(min-width: 901px\) \{[\s\S]*header\.top \.brand \{ flex-wrap: nowrap; \}[\s\S]*\.rd-page \{ flex: 1 1 auto; min-width: 0; \}[\s\S]*text-overflow: ellipsis/);
+  assert.doesNotMatch(bloco, /#[0-9a-fA-F]{3,8}\b/, "sem cor fixa");
 });

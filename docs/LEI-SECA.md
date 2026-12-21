@@ -61,4 +61,6 @@ Uso pessoal da titular, escondido dos assinantes. Abra o app com `#dod-on` no fi
 
 Ligado, o leitor mostra **Abrir <lei> no DOD Leis ↗** no topo e um botão **DOD ↗** em cada artigo das leis que o DOD comenta (35 leis; mapa em `DOD_LEIS`, no `app-src.txt`). O botão abre a lei no site do DOD, com a sua própria assinatura, e copia "Art. N" para você colar em **Ir para item**: o DOD só tem endereço por lei, não por artigo. Nada do DOD é copiado para o app. Leis que o DOD não comenta (CDC, ECA, PcD etc.) ficam sem botão.
 
+A aba abre dentro do próprio toque, sem esperar a cópia: no Safari (iPhone), `window.open` depois de um `await` é barrado como pop-up. Se o navegador não deixar copiar, o aviso manda digitar o artigo.
+
 Teste: `tests/leiseca-dod.test.mjs`.
