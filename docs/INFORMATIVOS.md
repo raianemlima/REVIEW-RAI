@@ -46,6 +46,12 @@ Os arquivos de 2024 a 2026 vinham da coleta antiga: 63 dos 636 itens do STF tinh
 
 A marca de "lido" (`S.ajustes.inf.lidos`) é guardada pela posição do julgado na edição (`STF1162-3`). Na recoleta, 107 posições mudaram em 28 edições: 26 do STF, onde saíram os itens falsos, e as edições 804 e 880 do STJ, que o tribunal reordenou na página. `INF_REPOS` (em `aba.js` e no `app-src.txt`) leva cada marca antiga ao julgado certo, uma vez por conta (`S.ajustes.inf.pos = 2`); a marca que estava num item falso sem julgado próprio sai. O teste confere o mapa contra os dados. Numa próxima recoleta que mude posições, gere um mapa novo e suba `pos`.
 
+### A marca de "lido" entre aparelhos
+
+`S.ajustes.inf` guarda `lidos` (id do julgado → hora em que foi marcado; as marcas antigas valem `1`), `des` (id → hora em que foi desmarcado) e `pos`. Na sincronização, `mesclar` chama `infJunta`: as marcas dos dois aparelhos se somam e, para o mesmo julgado, vale o gesto mais recente, marcar ou desmarcar. O lado que ainda estiver na posição antiga é convertido por `INF_REPOS` antes da soma.
+
+Antes disso, `inf` não entrava na mesclagem campo a campo: ficava inteiro o do aparelho com ajustes mais novos, e as marcas do outro se perdiam, até quando o mais novo só tinha aberto a aba. `des` guarda as 2.000 desmarcações mais recentes. Limite: uma desmarcação feita num aparelho que ainda roda a versão anterior do app não deixa registro, e a marca volta na sincronização seguinte.
+
 ## Código da aba
 
 `python ferramentas/ajustes/aba_informativos.py index.html app-src.txt` insere (sem duplicar) o botão do menu, o estilo, a tela, a rota e o atalho em Hoje, a partir de `ferramentas/ajustes/aba_informativos/`. Teste: `tests/aba-informativos.test.mjs`.
