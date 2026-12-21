@@ -57,6 +57,8 @@ A mesma regra vale para as outras telas com marca de "lido" (`tests/sincroniza-l
 - **Jurisprudência em Teses do STJ:** `S.ajustes.teses` tem `lidos` (edição → hora) e `des`. Antes, ficava inteiro o do aparelho com ajustes mais novos.
 - **Lei seca:** `lsLidos` continua uma lista de artigos; `lsEm` guarda a hora das marcas feitas desde esta versão (as 3.000 mais recentes) e `lsDes` a das desmarcações. Antes, as listas eram só somadas, e um artigo desmarcado voltava na sincronização seguinte, pela cópia remota ou pelo outro aparelho.
 - **Doutrina:** `dtLidos` continua uma lista de conceitos estudados; `dtEm` e `dtDes` fazem o papel de `lsEm` e `lsDes`. Antes, "Marcar como não estudado" não se mantinha depois da sincronização.
+- **Novidades concluídas:** `nvFeitas` continua uma lista; `nvFeitasEm` e `nvFeitasDes` guardam as horas. Antes, a novidade com a conclusão desfeita voltava a sair das pendentes. `nvLidas` (lidas) e `conq` (conquistas) só crescem e continuam apenas somadas.
+- **Treino certo ou errado** (Novidades, Informativos e Teses): as respostas em `nvTreino` já tinham hora; o "Refazer" agora guarda a sua em `nvTreinoDes`, e uma resposta mais antiga que o refazer não volta pelo outro aparelho. Responder de novo vale e apaga o registro.
 
 ## Código da aba
 
