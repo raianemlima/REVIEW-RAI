@@ -62,3 +62,7 @@ Decisões aprovadas: cor primária **verde Defensoria** (unifica app, manifesto,
 - **Temas.** Mesmo mecanismo (`revisao-dpe-tema`: automático/claro/escuro). Script mínimo no `<head>` aplica o tema antes do primeiro pixel; `meta theme-color` por esquema e `color-scheme`. Ícones do app com fundo verde.
 - **Correções.** Provas não transborda mais em 360 px; Ajustes mostra o título antes do atalho do cronograma; cache `review-dpe-assuntos-v7`.
 - **Pendências.** Capturas da página de vendas (`screenshots/site-*.webp`) ainda mostram o app violeta e precisam ser refeitas com conta real; cores do PDF exportado (no `app-src.txt`) seguem violetas; Lei seca, Doutrina e Jogo só foram vistos sem conteúdo.
+
+## Premium Jurídico Contemporâneo (dezembro de 2026)
+
+Fase 1 do redesign: paleta verde profundo / marfim / grafite / dourado discreto, tokens completos (cor, tipografia, espaço, raios, sombras, movimento, camadas, layout), componentes globais revisados, menu lateral com grupos e estado recolhido, título da página no cabeçalho, estados vazio e de carregamento. O guia completo, com a tabela de componentes e as pendências da fase 2, está em [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Cache `review-dpe-assuntos-v34`.

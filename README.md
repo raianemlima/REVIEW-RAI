@@ -71,4 +71,4 @@ O arquivo interativo [Direitos Humanos · DPESP](direitos-humanos-dpesp.html) se
 
 ## Interface integrada ao design fornecido
 
-O menu lateral no computador, a barra inferior no celular e o painel de estudo seguem a referência de MelhorarDesignDoApp, usando os controles e dados reais deste aplicativo. A camada visual não troca o FSRS, o login, o histórico ou os backups. Consulte o [guia da interface](docs/INTERFACE.md) para conhecer a integração e o alcance desta primeira etapa.
+O menu lateral no computador, a barra inferior no celular e o painel de estudo seguem a referência de MelhorarDesignDoApp, usando os controles e dados reais deste aplicativo. A camada visual não troca o FSRS, o login, o histórico ou os backups. Consulte o [guia da interface](docs/INTERFACE.md) para conhecer a integração e o alcance desta primeira etapa. A identidade visual atual (verde profundo, marfim, grafite e dourado), os tokens e os componentes globais estão no [design system](docs/DESIGN-SYSTEM.md).

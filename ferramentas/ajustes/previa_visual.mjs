@@ -1,0 +1,43 @@
+// Gera _preview_fixture.html: uma cópia do index.html sem a tela de entrada, com um baralho
+// fictício de 71 cartões, para conferir o visual no navegador sem conta nem conteúdo real.
+// Uso: node ferramentas/ajustes/previa_visual.mjs && py -m http.server 8765
+// O arquivo gerado é ignorado pelo git e nunca entra na publicação.
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+
+const raiz = fileURLToPath(new URL("../..", import.meta.url));
+let html = readFileSync(join(raiz, "index.html"), "utf8");
+const ini = html.indexOf("<script>// Tela de entrada"), fim = html.indexOf("})();</script>", ini) + "})();</script>".length;
+if (ini < 0 || fim < ini) throw new Error("index.html: tela de entrada não encontrada");
+const tipos = ["conceito", "pegadinha", "multipla_escolha"];
+const cartoes = Array.from({ length: 71 }, (_, i) => ({
+  id: "c" + i, disc: ["dc", "dpc", "dpn"][i % 3], tema: "Tema " + (i % 5), abr: "nucleo_comum", tipo: tipos[i % 3],
+  frente: `Pergunta fictícia ${i}: qual é o fundamento constitucional da assistência jurídica integral e gratuita?`,
+  verso: i % 3 === 1 ? "CERTO" : i % 3 === 2 ? "A" : "Art. 5º, LXXIV, da Constituição.",
+  porque: "Explicação fictícia para a pré-visualização.", inc: 3, peso: 3, ord: i, origem: "Fixture",
+}));
+const deck = { versao: "fixture", disciplinas: [
+  { id: "dc", nome: "Direito Constitucional", curto: "Constitucional", peso: 1 },
+  { id: "dpc", nome: "Processo Civil", curto: "Proc. Civil", peso: 1 },
+  { id: "dpn", nome: "Direito Penal", curto: "Penal", peso: 1 },
+], cartoes };
+const harness = `<script>
+// PRÉ-VISUALIZAÇÃO LOCAL com baralho fictício: não é publicada e não usa conta nem conteúdo real.
+const DECK = ${JSON.stringify(deck)};
+(async () => {
+  const src = await (await fetch("app-src.txt")).text();
+  const s = document.createElement("script"); s.textContent = src; document.body.appendChild(s);
+  onboarding = () => {};
+  for (const el of document.querySelectorAll("script[data-lazy-src]")) {
+    await new Promise((ok, err) => { const t = document.createElement("script"); t.src = el.dataset.lazySrc; t.onload = ok; t.onerror = err; document.body.appendChild(t); });
+  }
+  const hoje = today(); for (const c of DECK.cartoes) S.cards[c.id] = { s: 2, d: 5, due: hoje, last: hoje - 3, reps: 1, lapses: 0, f: hoje - 3 };
+  S.logs = {}; S.logs[monthKey(Date.now() - 86400000)] = { fixture: [Date.now() - 86400000, "c0", 3, 0, 1] };
+  render();
+})();
+</script>`;
+html = html.slice(0, ini) + harness + html.slice(fim);
+html = html.replace('<script type="text/plain" id="app-src" data-src="app-src.txt"></script>', "");
+writeFileSync(join(raiz, "_preview_fixture.html"), html);
+console.log("ok: _preview_fixture.html gerado (abra com um servidor estático; o service worker guarda o CSS em cache, então desregistre-o ao testar mudanças de estilo).");
