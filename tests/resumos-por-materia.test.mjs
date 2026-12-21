@@ -136,7 +136,8 @@ test("Cronograma: cada assunto com resumo ganha o botão que abre o e-book da ma
     const alvo = a.d.getElementById(o.a);
     assert.ok(alvo, "o assunto existe no capítulo aberto");
     assert.match(alvo.textContent, new RegExp(b.objeto.titulo.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-    await new Promise(r => setTimeout(r, 80));
+    // espera a rolagem acontecer (até 3 s): com a suíte inteira rodando junto, 80 ms fixos não bastavam
+    for (let i = 0; i < 100 && a.dom.window.__rolou !== o.a; i++) await new Promise(r => setTimeout(r, 30));
     assert.equal(a.dom.window.__rolou, o.a, "rola até o assunto");
     assert.ok(alvo.classList.contains("eb-alvo"), "destaca o assunto");
     assert.equal(a.run("S.ebAncora"), null);
