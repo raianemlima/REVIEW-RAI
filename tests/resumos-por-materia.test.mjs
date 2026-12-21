@@ -120,6 +120,9 @@ test("Cronograma: cada assunto com resumo ganha o botão que abre o e-book da ma
   const a = ambiente([{ id: "outro", titulo: "Material antigo", subtitulo: "", disc: "dc", atualizado: "2026-01-01", caps: [{ id: "c1", t: "Cap", md: "Texto" }] }, eb]);
   try {
     a.change("#crEdital", "df-2026"); a.submit(); a.run("S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];");
+    // Ao salvar, o Cronograma volta sozinho para o Hoje 550 ms depois. Com a suíte inteira rodando junto, isso caía no meio
+    // do teste e trocava a tela antes da rolagem: espera essa volta passar antes de seguir.
+    await new Promise(r => setTimeout(r, 600));
     a.run("renderHoje()");
     const btn = [...a.d.querySelectorAll("#cronogramaHoje [data-cr-ir]")].find(x => JSON.parse(x.dataset.crIr).v === "eb");
     assert.ok(btn, "botão Ler o resumo no bloco do dia");
