@@ -13,7 +13,35 @@
     settings: '<circle cx="12" cy="12" r="3"/><path d="M4 7h5M15 7h5M4 17h5M15 17h5M7 4v6M17 14v6"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
     moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+    chevron: '<path d="M15 6l-6 6 6 6"/>',
   };
+  // Título da página no cabeçalho: usa o rótulo da aba quando existe; rotas sem aba têm nome próprio.
+  const TITULOS = { busca: "Busca", ajustes: "Ajustes", prova: "Provas", ouvir: "Ouvir", jogo: "Jogo", cronograma: "Cronograma", caderno: "Caderno", preparo: "Preparo", metodos: "Métodos de estudo", incidencia: "Incidência", estatisticas: "Progresso" };
+  // Grupos do menu lateral: o rótulo aparece acima do primeiro item visível de cada grupo.
+  const GRUPOS = [["Rotina", ["hoje", "sessao"]], ["Conteúdo", ["biblioteca", "leiseca", "informativos", "novidades", "defensoria", "teses", "doutrina"]], ["Acompanhamento", ["estatisticas"]]];
+  const MENU_KEY = "revisao-dpe-menu";
+  function tituloDe(tab) {
+    const rotulo = $rd("#tab-" + tab + " span")?.textContent?.trim();
+    return rotulo || TITULOS[tab] || (tab ? tab[0].toUpperCase() + tab.slice(1) : "");
+  }
+  function marcarGrupos() {
+    for (const [nome, abas] of GRUPOS) {
+      const botoes = abas.map(t => $rd("#tab-" + t)).filter(Boolean);
+      botoes.forEach(b => b.removeAttribute("data-rd-grupo"));
+      const primeiro = botoes.find(b => !b.hidden);
+      if (primeiro) primeiro.dataset.rdGrupo = nome;
+    }
+  }
+  function menuCompacto(ligar) {
+    const raiz = document.documentElement;
+    if (ligar) raiz.dataset.rdNav = "compacto"; else delete raiz.dataset.rdNav;
+    const botao = $rd("#rdCompactar");
+    if (botao) {
+      botao.setAttribute("aria-pressed", String(!!ligar));
+      botao.title = botao.ariaLabel = ligar ? "Expandir menu" : "Recolher menu";
+    }
+    try { if (ligar) localStorage.setItem(MENU_KEY, "compacto"); else localStorage.removeItem(MENU_KEY); } catch (_) {}
+  }
   function icone(nome) {
     return `<svg class="rd-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${caminhos[nome] || caminhos.book}</svg>`;
   }
@@ -26,6 +54,9 @@
     if (main) main.dataset.rdView = S.mode === "loading" ? "carregando" : S.tab;
     const ajustes = $rd("#rdAjustes");
     ajustes?.setAttribute("aria-pressed", String(S.tab === "ajustes"));
+    const titulo = $rd("#rdTitulo");
+    if (titulo) titulo.textContent = S.mode === "loading" ? "Carregando" : tituloDe(S.tab);
+    marcarGrupos();
     const presenca = $rd("#rdSequencia"), legenda = $rd("#rdLegenda");
     if (presenca && legenda) {
       if (S.mode === "loading") { presenca.textContent = "Seu progresso"; legenda.textContent = "carregando os registros"; }
@@ -55,11 +86,21 @@
     side.appendChild(tabs);   // o próprio nó mantém os listeners, IDs, abas e badges existentes
     const rodape = document.createElement("div");
     rodape.className = "rd-sidebar-footer";
-    rodape.innerHTML = `<div class="rd-presenca"><strong id="rdSequencia">Seu progresso</strong><p id="rdLegenda">carregando os registros</p></div><button type="button" id="rdAjustes" class="rd-settings">${icone("settings")}<span>Ajustes</span></button>`;
+    rodape.innerHTML = `<div class="rd-presenca"><strong id="rdSequencia">Seu progresso</strong><p id="rdLegenda">carregando os registros</p></div><button type="button" id="rdAjustes" class="rd-settings">${icone("settings")}<span>Ajustes</span></button><button type="button" id="rdCompactar" class="rd-compact-toggle" aria-pressed="false" aria-label="Recolher menu" title="Recolher menu">${icone("chevron")}</button>`;
     side.appendChild(rodape);
     // O fixed precisa ficar fora de shells que possam criar containing block.
     document.body.appendChild(side);
     $rd("#rdAjustes").onclick = () => go("ajustes");
+    $rd("#rdCompactar").onclick = () => menuCompacto(document.documentElement.dataset.rdNav !== "compacto");
+    let compactoSalvo = false;
+    try { compactoSalvo = localStorage.getItem(MENU_KEY) === "compacto"; } catch (_) {}
+    menuCompacto(compactoSalvo);
+    // Título da página ao lado das ações do cabeçalho (o logotipo fica no celular e no menu lateral).
+    const pagina = document.createElement("div");
+    pagina.className = "rd-page";
+    pagina.innerHTML = `<span class="rd-eyebrow">Review DPE</span><strong id="rdTitulo" aria-live="polite">Hoje</strong>`;
+    logo.after(pagina);
+    marcarGrupos();
     logo.classList.add("rd-mobile-logo");
     $rd("#goBusca").innerHTML = icone("search");
     $rd("#main")?.setAttribute("tabindex", "-1");
@@ -172,7 +213,9 @@
     temaAplicar = function () {
       const out = antesTema.apply(this, arguments), btn = $rd("#goTema");
       if (btn) btn.innerHTML = icone(temaEscuro() ? "sun" : "moon");
-      document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", temaEscuro() ? "#0f1513" : "#f5f7f6"));
+      // A cor da barra do sistema vem do token --rd-bg (interface.css); os valores fixos só servem se a folha não carregou.
+      const fundo = getComputedStyle(document.documentElement).getPropertyValue("--rd-bg").trim() || (temaEscuro() ? "#151917" : "#f4f1e9");
+      document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", fundo));
       return out;
     };
     temaAplicar();

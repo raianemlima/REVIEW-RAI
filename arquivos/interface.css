@@ -6,32 +6,85 @@
  * continuam com a aparência original antes desse ponto.
  */
 
+/* =====================================================================
+   Design system — Premium Jurídico Contemporâneo (fase 1, 2026-12)
+   Fonte única de tokens. Cores existem só aqui: os componentes usam
+   var(--rd-*) ou os aliases semânticos (--c-*). Nada de hex fora destes
+   blocos (tests/design-system.test.mjs confere).
+   ===================================================================== */
 :root[data-rd-design="figma"] {
   color-scheme: light;
-  --rd-bg: #f5f7f6;
-  --rd-surface: #ffffff;
-  --rd-surface-soft: #eaf3ee;
-  --rd-surface-muted: #eef1ef;
-  --rd-ink: #1b2723;
-  --rd-muted: #55625c;
-  --rd-line: #d9e1dd;
-  --rd-brand: #08775c;
-  --rd-brand-deep: #055642;
-  --rd-brand-soft: #e5f1ea;
-  --rd-ok: #1e7a3c;
-  --rd-ok-soft: #e3f4e8;
-  --rd-amber: #8a5a00;
-  --rd-amber-soft: #fbf0d9;
-  --rd-bad: #b42318;
-  --rd-bad-soft: #fce8e6;
-  --rd-info: #2f5daa;
-  --rd-info-soft: #e6edf8;
-  --rd-shadow: 0 12px 32px rgba(16, 40, 32, 0.08);
-  --rd-shadow-soft: 0 1px 2px rgba(16, 40, 32, 0.04), 0 4px 14px rgba(16, 40, 32, 0.05);
-  --rd-radius: 18px;
-  --rd-radius-lg: 24px;
 
-  /* aliases used by the existing renderer and its real components */
+  /* ---- cor: paleta base ---- */
+  --rd-bg: #f4f1e9;               /* marfim */
+  --rd-surface: #fcfbf8;          /* papel */
+  --rd-surface-soft: #e6ece8;     /* verde quase branco */
+  --rd-surface-muted: #ebe7dc;    /* marfim escurecido */
+  --rd-ink: #252b29;              /* grafite */
+  --rd-muted: #5c6660;            /* 5.3:1 sobre marfim */
+  --rd-line: #dad5c8;
+  --rd-line-strong: #7e8a83;      /* contorno de campo ≥ 3:1 */
+  --rd-brand: #173b32;            /* verde profundo */
+  --rd-brand-deep: #0f2a23;
+  --rd-brand-soft: #e2eae5;
+  --rd-gold: #b99a62;             /* dourado discreto: bordas, realces, ícones */
+  --rd-gold-ink: #7d6334;         /* dourado legível em texto (5:1) */
+  --rd-gold-soft: #f1e9d8;
+  /* ---- cor: estados ---- */
+  --rd-ok: #1f6b43;
+  --rd-ok-soft: #e1efe5;
+  --rd-amber: #8a5a00;
+  --rd-amber-soft: #f6ebd3;
+  --rd-bad: #a3321f;
+  --rd-bad-soft: #f7e3df;
+  --rd-info: #2f4f86;
+  --rd-info-soft: #e4eaf4;
+  --rd-on-brand: #ffffff;         /* texto sobre a primária */
+  --rd-on-bad: #ffffff;           /* texto sobre o vermelho sólido */
+
+  /* ---- elevação ---- */
+  --rd-shadow: 0 2px 6px rgba(37, 43, 41, 0.06), 0 18px 40px -20px rgba(37, 43, 41, 0.22);
+  --rd-shadow-soft: 0 1px 2px rgba(37, 43, 41, 0.05), 0 6px 18px -12px rgba(37, 43, 41, 0.14);
+  --sh-1: var(--rd-shadow-soft);
+  --sh-2: var(--rd-shadow);
+
+  /* ---- forma ---- */
+  --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px; --r-pill: 999px;
+  --rd-radius: var(--r-lg);
+  --rd-radius-lg: var(--r-xl);
+  --r: var(--r-md);
+  --r-lg: var(--r-xl);
+
+  /* ---- espaço (base 4) ---- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+
+  /* ---- tipografia ---- */
+  --f-ui: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-read: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --f-code: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --f-mono: var(--f-code);
+  --t-page: clamp(22px, 1.6vw + 12px, 28px);
+  --t-section: clamp(18px, 0.8vw + 14px, 21px);
+  --t-component: 16px;
+  --t-body: 15px;
+  --t-read: 17.5px;
+  --t-meta: 13px;
+  --t-micro: 11px;
+
+  /* ---- movimento ---- */
+  --dur-fast: 120ms; --dur: 180ms; --dur-slow: 260ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* ---- camadas ---- */
+  --z-header: 20; --z-nav: 30; --z-bar: 40; --z-overlay: 50; --z-toast: 60; --z-skip: 1000;
+
+  /* ---- layout (os breakpoints 900 / 520 / 400 px estão fixos nas media queries) ---- */
+  --nav-w: 240px;
+  --nav-w-compact: 76px;
+  --content-max: 1180px;
+  --rd-nav-space: 0px;
+
+  /* ---- aliases: nomes antigos usados pelo app e por módulos ---- */
   --bg: var(--rd-bg);
   --surface: var(--rd-surface);
   --card: var(--rd-surface);
@@ -43,7 +96,7 @@
   --accent: var(--rd-brand);
   --accent-deep: var(--rd-brand-deep);
   --accent-soft: var(--rd-brand-soft);
-  --accent-ink: #ffffff;
+  --accent-ink: var(--rd-on-brand);
   --ok: var(--rd-ok);
   --ok-soft: var(--rd-ok-soft);
   --amber: var(--rd-amber);
@@ -52,60 +105,81 @@
   --bad-soft: var(--rd-bad-soft);
   --info: var(--rd-info);
   --info-soft: var(--rd-info-soft);
-  --sh-1: var(--rd-shadow-soft);
-  --r: 12px;
-  --r-lg: var(--rd-radius-lg);
+  --rd-reward: var(--rd-gold);
+  --ouro: var(--rd-gold);
+
+  /* ---- aliases semânticos (nomes estáveis para componentes novos) ---- */
+  --c-bg: var(--rd-bg); --c-surface: var(--rd-surface); --c-surface-2: var(--rd-surface-muted);
+  --c-text: var(--rd-ink); --c-text-2: var(--rd-muted); --c-border: var(--rd-line); --c-border-strong: var(--rd-line-strong);
+  --c-primary: var(--rd-brand); --c-primary-ink: var(--rd-on-brand); --c-primary-soft: var(--rd-brand-soft);
+  --c-accent: var(--rd-gold); --c-accent-ink: var(--rd-gold-ink); --c-accent-soft: var(--rd-gold-soft);
+  --c-success: var(--rd-ok); --c-warning: var(--rd-amber); --c-danger: var(--rd-bad); --c-info: var(--rd-info);
+  --c-focus: var(--rd-brand);
 }
 
 :root[data-rd-design="figma"][data-theme="dark"] {
   color-scheme: dark;
-  --rd-bg: #0f1513;
-  --rd-surface: #161e1b;
-  --rd-surface-soft: #1a2c25;
-  --rd-surface-muted: #1d2622;
-  --rd-ink: #eef3f1;
-  --rd-muted: #aebbb5;
-  --rd-line: #2c3833;
-  --rd-brand: #4dd6a6;
-  --rd-brand-deep: #3cb98c;
-  --rd-brand-soft: #173a2f;
-  --rd-ok: #6fcf8f;
-  --rd-ok-soft: #16362a;
-  --rd-amber: #f2c062;
-  --rd-amber-soft: #3a2f18;
-  --rd-bad: #f49a90;
-  --rd-bad-soft: #3d201d;
-  --rd-info: #9db8f0;
-  --rd-info-soft: #1f2a40;
-  --rd-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
-  --rd-shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.16);
-  --accent-ink: #08251c;
+  /* grafite como base, marfim atenuado como tinta; a marca clareia para manter contraste */
+  --rd-bg: #151917;
+  --rd-surface: #1e2422;
+  --rd-surface-soft: #22302a;
+  --rd-surface-muted: #262d2a;
+  --rd-ink: #ece9e1;
+  --rd-muted: #a7b0ab;
+  --rd-line: #2f3835;
+  --rd-line-strong: #6e7b75;
+  --rd-brand: #8fc7ae;
+  --rd-brand-deep: #a9d8c3;
+  --rd-brand-soft: #1e332b;
+  --rd-gold: #d2b77f;
+  --rd-gold-ink: #d2b77f;
+  --rd-gold-soft: #332c1e;
+  --rd-ok: #7ccb98;
+  --rd-ok-soft: #17302a;
+  --rd-amber: #e5bb63;
+  --rd-amber-soft: #352b17;
+  --rd-bad: #f0968a;
+  --rd-bad-soft: #3a1f1b;
+  --rd-info: #9db8ee;
+  --rd-info-soft: #1f2a3f;
+  --rd-on-brand: #0f2a22;
+  --rd-on-bad: #2a1411;
+  --rd-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 44px -20px rgba(0, 0, 0, 0.7);
+  --rd-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px -12px rgba(0, 0, 0, 0.6);
+  --accent-ink: var(--rd-on-brand);
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-rd-design="figma"]:not([data-theme="light"]):not([data-theme="dark"]) {
     color-scheme: dark;
-    --rd-bg: #0f1513;
-    --rd-surface: #161e1b;
-    --rd-surface-soft: #1a2c25;
-    --rd-surface-muted: #1d2622;
-    --rd-ink: #eef3f1;
-    --rd-muted: #aebbb5;
-    --rd-line: #2c3833;
-    --rd-brand: #4dd6a6;
-    --rd-brand-deep: #3cb98c;
-    --rd-brand-soft: #173a2f;
-    --rd-ok: #6fcf8f;
-    --rd-ok-soft: #16362a;
-    --rd-amber: #f2c062;
-    --rd-amber-soft: #3a2f18;
-    --rd-bad: #f49a90;
-    --rd-bad-soft: #3d201d;
-    --rd-info: #9db8f0;
-    --rd-info-soft: #1f2a40;
-    --rd-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
-    --rd-shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.16);
-    --accent-ink: #08251c;
+    /* grafite como base, marfim atenuado como tinta; a marca clareia para manter contraste */
+    --rd-bg: #151917;
+    --rd-surface: #1e2422;
+    --rd-surface-soft: #22302a;
+    --rd-surface-muted: #262d2a;
+    --rd-ink: #ece9e1;
+    --rd-muted: #a7b0ab;
+    --rd-line: #2f3835;
+    --rd-line-strong: #6e7b75;
+    --rd-brand: #8fc7ae;
+    --rd-brand-deep: #a9d8c3;
+    --rd-brand-soft: #1e332b;
+    --rd-gold: #d2b77f;
+    --rd-gold-ink: #d2b77f;
+    --rd-gold-soft: #332c1e;
+    --rd-ok: #7ccb98;
+    --rd-ok-soft: #17302a;
+    --rd-amber: #e5bb63;
+    --rd-amber-soft: #352b17;
+    --rd-bad: #f0968a;
+    --rd-bad-soft: #3a1f1b;
+    --rd-info: #9db8ee;
+    --rd-info-soft: #1f2a3f;
+    --rd-on-brand: #0f2a22;
+    --rd-on-bad: #2a1411;
+    --rd-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 44px -20px rgba(0, 0, 0, 0.7);
+    --rd-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px -12px rgba(0, 0, 0, 0.6);
+    --accent-ink: var(--rd-on-brand);
   }
 }
 
@@ -113,7 +187,7 @@
 html[data-rd-design="figma"] body.rd-shell {
   background: var(--rd-bg);
   color: var(--rd-ink);
-  font-family: "Rubik", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--f-ui);
   font-size: 15px;
   line-height: 1.5;
   min-width: 320px;
@@ -166,8 +240,8 @@ html[data-rd-design="figma"] body.rd-shell input:focus-visible,
 html[data-rd-design="figma"] body.rd-shell select:focus-visible,
 html[data-rd-design="figma"] body.rd-shell textarea:focus-visible,
 html[data-rd-design="figma"] body.rd-shell summary:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--rd-brand) 72%, #fff);
-  outline-offset: 3px;
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
 }
 
 /* Sidebar and navigation */
@@ -258,7 +332,7 @@ html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button {
   color: var(--rd-muted);
   cursor: pointer;
   display: flex;
-  font: 600 14px/1.2 "Rubik", system-ui, sans-serif;
+  font: 600 14px/1.2 var(--f-ui);
   gap: 13px;
   justify-content: flex-start;
   min-height: 48px;
@@ -301,10 +375,10 @@ html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button .ic {
 }
 
 html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button .tab-n {
-  background: #b42318;
+  background: var(--rd-bad);
   border-radius: 999px;
-  color: #fff;
-  font: 700 10px/1 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--rd-on-bad);
+  font: 700 10px/1 var(--f-code);
   margin-left: auto;
   min-width: 21px;
   padding: 4px 6px;
@@ -312,12 +386,12 @@ html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button .tab-n {
 }
 
 html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button[data-n]:not([data-n=""])::after {
-  background: #b42318;
+  background: var(--rd-bad);
   border: 2px solid var(--rd-surface);
   border-radius: 999px;
-  color: #fff;
+  color: var(--rd-on-bad);
   content: attr(data-n);
-  font: 700 9px/17px "IBM Plex Mono", ui-monospace, monospace;
+  font: 700 9px/17px var(--f-code);
   height: 17px;
   min-width: 17px;
   padding: 0 4px;
@@ -387,7 +461,7 @@ html[data-rd-design="figma"] body.rd-shell #rdAjustes {
   color: var(--rd-muted);
   cursor: pointer;
   display: flex;
-  font: 600 14px/1.2 "Rubik", system-ui, sans-serif;
+  font: 600 14px/1.2 var(--f-ui);
   gap: 13px;
   min-height: 46px;
   padding: 0 14px;
@@ -437,7 +511,7 @@ html[data-rd-design="figma"] body.rd-shell > header.top .brand > span {
 
 html[data-rd-design="figma"] body.rd-shell #save {
   color: var(--rd-muted);
-  font: 11px/1.2 "IBM Plex Mono", ui-monospace, monospace;
+  font: 11px/1.2 var(--f-code);
 }
 
 html[data-rd-design="figma"] body.rd-shell .iconbtn {
@@ -501,7 +575,7 @@ html[data-rd-design="figma"] body.rd-shell #gate {
 html[data-rd-design="figma"] body.rd-gate {
   background: var(--rd-bg);
   color: var(--rd-ink);
-  font-family: "Rubik", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--f-ui);
   min-height: 100svh;
 }
 
@@ -523,7 +597,7 @@ html[data-rd-design="figma"] body.rd-gate > header.top .brand {
 
 html[data-rd-design="figma"] body.rd-gate > header.top .brand h1 {
   color: var(--rd-ink);
-  font: 700 22px/1.2 "Rubik", system-ui, sans-serif;
+  font: 700 22px/1.2 var(--f-ui);
 }
 
 html[data-rd-design="figma"] body.rd-gate > header.top .brand > span,
@@ -555,7 +629,7 @@ html[data-rd-design="figma"] body.rd-gate #gate {
 
 html[data-rd-design="figma"] body.rd-gate #gate h1 {
   color: var(--rd-ink);
-  font: 700 27px/1.15 "Rubik", system-ui, sans-serif !important;
+  font: 700 27px/1.15 var(--f-ui) !important;
   letter-spacing: -.7px;
 }
 
@@ -611,7 +685,7 @@ html[data-rd-design="figma"] body.rd-shell .eyebrow {
 
 html[data-rd-design="figma"] body.rd-shell .rd-title {
   color: var(--rd-ink);
-  font-family: "Rubik", system-ui, sans-serif;
+  font-family: var(--f-ui);
   font-size: clamp(30px, 4vw, 48px);
   font-weight: 600;
   letter-spacing: -1.7px;
@@ -654,7 +728,7 @@ html[data-rd-design="figma"] body.rd-shell .rd-date small {
 
 html[data-rd-design="figma"] body.rd-shell .rd-date b {
   color: var(--rd-ink);
-  font: 500 25px/1.15 "IBM Plex Mono", ui-monospace, monospace;
+  font: 500 25px/1.15 var(--f-code);
   margin: 3px 0;
 }
 
@@ -733,7 +807,7 @@ html[data-rd-design="figma"] body.rd-shell .hero-top {
 
 html[data-rd-design="figma"] body.rd-shell .hero .hi {
   color: var(--rd-muted);
-  font: 600 12px/1.3 "Rubik", system-ui, sans-serif;
+  font: 600 12px/1.3 var(--f-ui);
 }
 
 html[data-rd-design="figma"] body.rd-shell .hero .pill,
@@ -742,7 +816,7 @@ html[data-rd-design="figma"] body.rd-shell .hero .pills .pill {
   border: 0;
   border-radius: 999px;
   color: var(--rd-brand);
-  font: 700 11px/1.2 "Rubik", system-ui, sans-serif;
+  font: 700 11px/1.2 var(--f-ui);
   gap: 6px;
   padding: 8px 11px;
 }
@@ -761,7 +835,7 @@ html[data-rd-design="figma"] body.rd-shell .hero-main {
 
 html[data-rd-design="figma"] body.rd-shell .hero h2 {
   color: var(--rd-ink);
-  font-family: "Rubik", system-ui, sans-serif;
+  font-family: var(--f-ui);
   font-size: clamp(30px, 4vw, 48px);
   font-weight: 600;
   letter-spacing: -1.8px;
@@ -844,7 +918,7 @@ html[data-rd-design="figma"] body.rd-shell .hero .xpbar.goal i {
 html[data-rd-design="figma"] body.rd-shell .hero .frase {
   border-left: 3px solid var(--rd-brand);
   color: var(--rd-muted);
-  font: italic 400 17px/1.5 "Newsreader", Georgia, serif !important;
+  font: italic 400 17px/1.5 var(--f-read) !important;
   margin: 26px 0 23px !important;
   opacity: 1;
   padding-left: 17px;
@@ -872,7 +946,7 @@ html[data-rd-design="figma"] body.rd-shell .hero .rd-goal-details[open] > summar
 
 html[data-rd-design="figma"] body.rd-shell .hero .rd-goal-details .frase {
   border-left: 0;
-  font: 400 13px/1.55 "Rubik", system-ui, sans-serif !important;
+  font: 400 13px/1.55 var(--f-ui) !important;
   margin: 8px 0 12px !important;
   padding: 0;
 }
@@ -895,7 +969,7 @@ html[data-rd-design="figma"] body.rd-shell .hero .cta {
   box-shadow: none;
   color: var(--accent-ink);
   display: flex;
-  font: 700 15px/1.2 "Rubik", system-ui, sans-serif;
+  font: 700 15px/1.2 var(--f-ui);
   justify-content: center;
   margin-top: 0;
   min-height: 50px;
@@ -1060,7 +1134,7 @@ html[data-rd-design="figma"] body.rd-shell .rd-section-heading {
 
 html[data-rd-design="figma"] body.rd-shell .rd-section-heading h2 {
   color: var(--rd-ink);
-  font-family: "Rubik", system-ui, sans-serif;
+  font-family: var(--f-ui);
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.9px;
@@ -1224,7 +1298,7 @@ html[data-rd-design="figma"] body.rd-shell .progress .tm {
 html[data-rd-design="figma"] body.rd-shell .front,
 html[data-rd-design="figma"] body.rd-shell .answer,
 html[data-rd-design="figma"] body.rd-shell .done .big {
-  font-family: "Rubik", system-ui, sans-serif;
+  font-family: var(--f-ui);
 }
 
 html[data-rd-design="figma"] body.rd-shell .front {
@@ -1306,7 +1380,7 @@ html[data-rd-design="figma"] body.rd-shell .rate button.g4 {
 
 html[data-rd-design="figma"] body.rd-shell .rate button small {
   color: var(--rd-muted);
-  font: 400 11px/1.2 "IBM Plex Mono", ui-monospace, monospace;
+  font: 400 11px/1.2 var(--f-code);
 }
 
 html[data-rd-design="figma"] body.rd-shell .tools {
@@ -1326,7 +1400,7 @@ html[data-rd-design="figma"] body.rd-shell .btn {
   color: var(--rd-ink);
   cursor: pointer;
   display: inline-flex;
-  font: 600 13px/1.25 "Rubik", system-ui, sans-serif;
+  font: 600 13px/1.25 var(--f-ui);
   justify-content: center;
   min-height: 40px;
   padding: 9px 14px;
@@ -1343,7 +1417,7 @@ html[data-rd-design="figma"] body.rd-shell .btn.primary,
 html[data-rd-design="figma"] body.rd-shell .btn.primary:hover:not(:disabled) {
   background: var(--rd-brand);
   border-color: var(--rd-brand);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 html[data-rd-design="figma"] body.rd-shell .btn.ghost,
@@ -1391,7 +1465,7 @@ html[data-rd-design="figma"] body.rd-shell .mc-depois {
 }
 
 html[data-rd-design="figma"] body.rd-shell .mc-plan h2 {
-  font: 600 1.55rem/1.2 "Rubik", system-ui, sans-serif;
+  font: 600 1.55rem/1.2 var(--f-ui);
   letter-spacing: -0.5px;
   margin-bottom: 12px;
 }
@@ -1532,12 +1606,12 @@ html[data-rd-design="figma"] body.rd-shell #tabs button {
   }
 
   html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button .tab-n {
-    background: #b42318;
+    background: var(--rd-bad);
     border: 2px solid var(--rd-surface);
     border-radius: 999px;
-    color: #fff;
+    color: var(--rd-on-bad);
     display: block;
-    font: 700 8px/13px "IBM Plex Mono", ui-monospace, monospace;
+    font: 700 8px/13px var(--f-code);
     height: 17px;
     min-width: 17px;
     padding: 0 3px;
@@ -1564,7 +1638,7 @@ html[data-rd-design="figma"] body.rd-shell #tabs button {
     align-items: center;
     color: var(--rd-ink);
     display: inline-flex;
-    font-family: "Rubik", system-ui, sans-serif;
+    font-family: var(--f-ui);
     font-size: 18px;
     font-weight: 750;
     gap: 8px;
@@ -1801,33 +1875,7 @@ html[data-rd-design="figma"] body.rd-shell #tabs button {
    fluxo, dados, FSRS, rotas ou persistência.
    ===================================================================== */
 :root[data-rd-design="figma"] {
-  /* tipografia: interface em sans, conteúdo de estudo em serifa */
-  --f-ui: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-read: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
-  --f-code: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --t-page: clamp(24px, 2.4vw + 12px, 30px);
-  --t-section: clamp(19px, 1vw + 14px, 22px);
-  --t-component: 17px;
-  --t-body: 15px;
-  --t-read: 17.5px;
-  --t-meta: 13px;
-  --t-micro: 11px;
-  /* espaço (base 4) e forma */
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
-  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
-  --rd-line-strong: #7f8c86;
-  --rd-reward: #e9bf63;
-  /* aliases semânticos (nomes estáveis para novos componentes) */
-  --c-bg: var(--rd-bg); --c-surface: var(--rd-surface); --c-surface-2: var(--rd-surface-muted);
-  --c-text: var(--rd-ink); --c-text-2: var(--rd-muted); --c-border: var(--rd-line); --c-border-strong: var(--rd-line-strong);
-  --c-primary: var(--rd-brand); --c-primary-ink: var(--accent-ink); --c-primary-soft: var(--rd-brand-soft);
-  --c-success: var(--rd-ok); --c-warning: var(--rd-amber); --c-danger: var(--rd-bad); --c-info: var(--rd-info);
-  --c-focus: var(--rd-brand);
-  --amber: var(--rd-amber); --ouro: var(--rd-reward);
-}
-:root[data-rd-design="figma"][data-theme="dark"] { --rd-line-strong: #6a7a73; }
-@media (prefers-color-scheme: dark) {
-  :root[data-rd-design="figma"]:not([data-theme="light"]):not([data-theme="dark"]) { --rd-line-strong: #6a7a73; }
+  /* tokens de tipografia, espaço, forma e aliases: ver o bloco único no início do arquivo */
 }
 
 /* Foco visível único, nos dois temas */
@@ -2044,4 +2092,351 @@ html[data-rd-design="figma"] body :is(.day-metas, .seg, .conf-row) button[aria-p
 /* Indicadores de incidência: pontos vazios visíveis (≥ 3:1) */
 html[data-rd-design="figma"] body .dots b { color: var(--rd-line-strong); }
 /* Selos "novo": vermelho com contraste AA nos dois temas */
-html[data-rd-design="figma"] body :is(.badge.new, .es-n.novo) { background: #b42318; color: #fff; }
+html[data-rd-design="figma"] body :is(.badge.new, .es-n.novo) { background: var(--rd-bad); color: var(--rd-on-bad); }
+
+/* =====================================================================
+   Fase 1 — Premium Jurídico Contemporâneo (2026-12)
+   Geometria compacta, componentes globais, menu lateral recolhível,
+   título de página no cabeçalho e estados (vazio, carregando, dica).
+   Só apresentação: nenhuma regra muda rotas, dados, FSRS ou eventos.
+   ===================================================================== */
+
+/* ---- Marca: três planos em verde profundo, verde médio e dourado ---- */
+html[data-rd-design="figma"] body .logo-c rect:nth-child(1) { fill: var(--rd-brand); opacity: 1; }
+html[data-rd-design="figma"] body .logo-c rect:nth-child(2) { fill: var(--rd-gold); opacity: 0.95; }
+html[data-rd-design="figma"] body .logo-c rect:nth-child(3) { fill: var(--rd-brand); opacity: 0.45; }
+
+/* ---- Casca: larguras por token, respiro menor ---- */
+html[data-rd-design="figma"] body.rd-shell #rdSidebar.rd-sidebar {
+  width: var(--nav-w);
+  padding: 22px 16px 18px;
+  transition: width var(--dur) var(--ease), padding var(--dur) var(--ease);
+}
+html[data-rd-design="figma"] body.rd-shell #rdSidebar .rd-logo { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; min-height: 30px; padding-inline: 6px; }
+html[data-rd-design="figma"] body.rd-shell #rdSidebar .rd-logo svg,
+html[data-rd-design="figma"] body.rd-shell #rdSidebar .rd-logo .logo-c { height: 26px; width: 28px; }
+html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs { gap: 2px; margin-top: 30px; }
+html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button {
+  border-radius: var(--r-md);
+  font: 500 14px/1.2 var(--f-ui);
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 12px;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button:not([hidden]):hover { transform: none; }
+html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button .ic { height: 20px; width: 20px; }
+html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button[aria-selected="true"] {
+  background: var(--rd-brand-soft);
+  box-shadow: inset 3px 0 0 var(--rd-gold);   /* indicador de página ativa: fio dourado */
+  color: var(--rd-brand);
+  font-weight: 600;
+}
+html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button[aria-selected="true"]::before { content: none; }
+/* Grupos de navegação: rótulo acima do primeiro item de cada grupo (interface.js marca data-rd-grupo) */
+html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button[data-rd-grupo] { margin-top: 24px; overflow: visible; }
+html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button[data-rd-grupo]:first-child { margin-top: 14px; }
+html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button[data-rd-grupo]::before {
+  background: none;
+  border-radius: 0;
+  color: var(--rd-muted);
+  content: attr(data-rd-grupo);
+  font: 600 10px/1 var(--f-ui);
+  height: auto;
+  left: 12px;
+  letter-spacing: 0.1em;
+  position: absolute;
+  text-transform: uppercase;
+  top: -16px;
+  width: auto;
+}
+html[data-rd-design="figma"] body.rd-shell .rd-sidebar-footer { gap: 8px; }
+html[data-rd-design="figma"] body.rd-shell .rd-presenca { border-radius: var(--r-md); gap: 2px; min-height: 0; padding: 10px 12px; }
+html[data-rd-design="figma"] body.rd-shell .rd-presenca strong { font-size: 13px; }
+html[data-rd-design="figma"] body.rd-shell #rdAjustes { border-radius: var(--r-md); font: 500 14px/1.2 var(--f-ui); gap: 12px; min-height: 42px; padding: 0 12px; }
+html[data-rd-design="figma"] body.rd-shell #rdAjustes:hover { transform: none; }
+html[data-rd-design="figma"] body.rd-shell #rdAjustes[aria-pressed="true"] { background: var(--rd-brand-soft); box-shadow: inset 3px 0 0 var(--rd-gold); color: var(--rd-brand); font-weight: 600; }
+html[data-rd-design="figma"] body.rd-shell .rd-compact-toggle {
+  align-items: center;
+  align-self: flex-end;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--rd-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  width: 32px;
+}
+html[data-rd-design="figma"] body.rd-shell .rd-compact-toggle:hover { border-color: var(--rd-line); color: var(--rd-ink); }
+html[data-rd-design="figma"] body.rd-shell .rd-compact-toggle svg { height: 18px; transition: transform var(--dur) var(--ease); width: 18px; }
+
+/* Menu recolhido (só no computador): ícones centrados, rótulos escondidos, grupos viram um fio */
+@media (min-width: 901px) {
+  html[data-rd-design="figma"][data-rd-nav="compacto"] { --nav-w: var(--nav-w-compact); }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdSidebar.rd-sidebar { padding-inline: 12px; }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdSidebar .rd-logo { font-size: 0; gap: 0; justify-content: center; padding: 0; }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdSidebar nav.tabs button,
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdAjustes { gap: 0; justify-content: center; padding: 0; }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdSidebar nav.tabs button > span:not(.tab-n),
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdAjustes > span,
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell .rd-presenca { display: none; }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdSidebar nav.tabs button[data-rd-grupo] { margin-top: 18px; }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdSidebar nav.tabs button[data-rd-grupo]::before {
+    background: var(--rd-line);
+    content: "";
+    height: 1px;
+    left: 10px;
+    right: 10px;
+    top: -10px;
+    width: auto;
+  }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdSidebar nav.tabs button[data-n]:not([data-n=""])::after { right: 4px; top: 3px; }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell #rdSidebar nav.tabs button .tab-n { margin-left: 0; position: absolute; right: 4px; top: 3px; }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell .rd-compact-toggle { align-self: center; }
+  html[data-rd-design="figma"][data-rd-nav="compacto"] body.rd-shell .rd-compact-toggle svg { transform: rotate(180deg); }
+}
+
+/* ---- Cabeçalho: título da página à esquerda, ações à direita ---- */
+html[data-rd-design="figma"] body.rd-shell > header.top {
+  background: color-mix(in srgb, var(--rd-bg) 86%, transparent);
+  margin-left: var(--nav-w);
+  transition: margin-left var(--dur) var(--ease);
+  z-index: var(--z-header);
+}
+html[data-rd-design="figma"] body.rd-shell > header.top .top-in { max-width: var(--content-max); padding: 12px 32px; }
+html[data-rd-design="figma"] body.rd-shell > header.top .brand { justify-content: space-between; min-height: 36px; }
+html[data-rd-design="figma"] body.rd-shell .rd-page { display: grid; gap: 1px; min-width: 0; }
+html[data-rd-design="figma"] body.rd-shell .rd-page .rd-eyebrow { color: var(--rd-gold-ink); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; }
+html[data-rd-design="figma"] body.rd-shell .rd-page strong {
+  color: var(--rd-ink);
+  font: 600 var(--t-component)/1.2 var(--f-ui);
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-rd-design="figma"] body.rd-gate .rd-page { display: none !important; }
+html[data-rd-design="figma"] body.rd-shell header.top :is(#goTema, #goBusca, #goAjustes, .iconbtn) { border-radius: var(--r-md); height: 36px; width: 36px; }
+html[data-rd-design="figma"] body.rd-shell header.top :is(#goTema, #goBusca, #goAjustes, .iconbtn):hover { background: var(--rd-surface-soft); }
+
+/* ---- Área principal ---- */
+html[data-rd-design="figma"] body.rd-shell > main.wrap {
+  margin-left: var(--nav-w);
+  max-width: var(--content-max);
+  padding: 28px 32px 56px;
+  transition: margin-left var(--dur) var(--ease), width var(--dur) var(--ease);
+  width: calc(100% - var(--nav-w));
+}
+html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="hoje"] { max-width: 1280px; }
+html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="sessao"] { max-width: 860px; }
+
+/* ---- Hoje: hierarquia mais contida, sem ornamento ---- */
+html[data-rd-design="figma"] body.rd-shell .rd-welcome { margin-bottom: 24px; }
+html[data-rd-design="figma"] body.rd-shell .rd-title { font-size: clamp(24px, 2.2vw + 10px, 34px); letter-spacing: -0.02em; margin: 6px 0 8px; }
+html[data-rd-design="figma"] body.rd-shell .rd-welcome p { font-size: 14px; }
+html[data-rd-design="figma"] body.rd-shell .rd-eyebrow,
+html[data-rd-design="figma"] body.rd-shell .eyebrow { color: var(--rd-gold-ink); font-weight: 600; letter-spacing: 0.1em; }
+html[data-rd-design="figma"] body.rd-shell .rd-date { border-radius: var(--r-md); box-shadow: none; }
+html[data-rd-design="figma"] body.rd-shell .rd-dashboard { gap: 20px; }
+html[data-rd-design="figma"] body.rd-shell .hero { border-radius: var(--r-xl); box-shadow: var(--rd-shadow-soft); padding: 24px; }
+html[data-rd-design="figma"] body.rd-shell .hero::after { display: none; }
+html[data-rd-design="figma"] body.rd-shell .hero-main { margin: 24px 0 20px; }
+html[data-rd-design="figma"] body.rd-shell .hero .xpbar i,
+html[data-rd-design="figma"] body.rd-shell .hero .xpbar.light i { background: var(--rd-gold); }   /* dourado = recompensa */
+html[data-rd-design="figma"] body.rd-shell .hero .xpbar.goal i { background: var(--rd-ok); }
+html[data-rd-design="figma"] body.rd-shell .hero .cta { border-radius: var(--r-md); font-weight: 600; min-height: 46px; }
+html[data-rd-design="figma"] body.rd-shell .rd-side .panel,
+html[data-rd-design="figma"] body.rd-shell .rd-side details.panel { border-radius: var(--r-lg); padding: 20px; }
+html[data-rd-design="figma"] body.rd-shell .rd-side .ph h3,
+html[data-rd-design="figma"] body.rd-shell .rd-side h3 { font-size: 16px; }
+html[data-rd-design="figma"] body.rd-shell .rd-resources { margin-top: 40px; }
+html[data-rd-design="figma"] body.rd-shell .rd-section-heading { margin-bottom: 16px; }
+html[data-rd-design="figma"] body.rd-shell .rd-resource-grid { gap: 12px; }
+html[data-rd-design="figma"] body.rd-shell .rd-resource { border-radius: var(--r-lg); min-height: 88px; padding: 16px; }
+html[data-rd-design="figma"] body.rd-shell .rd-resource:hover { transform: none; }
+html[data-rd-design="figma"] body.rd-shell .rd-icon { border-radius: var(--r-md); flex-basis: 40px; height: 40px; width: 40px; }
+html[data-rd-design="figma"] body.rd-shell .rd-icon svg { height: 20px; width: 20px; }
+html[data-rd-design="figma"] body.rd-shell .rd-resource-copy small { color: var(--rd-gold-ink); }
+html[data-rd-design="figma"] body.rd-shell .rd-resource-copy span { font-size: var(--t-micro); }
+
+/* ---- Componentes globais ---- */
+/* Card */
+html[data-rd-design="figma"] body.rd-shell .panel,
+html[data-rd-design="figma"] body.rd-shell .form,
+html[data-rd-design="figma"] body.rd-shell .card { padding: 20px; }
+html[data-rd-design="figma"] body.rd-shell .card { box-shadow: var(--rd-shadow-soft); }
+/* Button e IconButton */
+html[data-rd-design="figma"] body.rd-shell .btn { border-radius: var(--r-sm); min-height: 38px; padding: 8px 14px; }
+html[data-rd-design="figma"] body.rd-shell .btn:hover:not(:disabled) { background: var(--rd-surface-soft); transform: none; }
+html[data-rd-design="figma"] body.rd-shell .btn.primary:hover:not(:disabled) { background: var(--rd-brand-deep); }
+html[data-rd-design="figma"] body.rd-shell .btn.ghost:hover:not(:disabled) { background: var(--rd-surface-soft); border-color: transparent; color: var(--rd-ink); }
+html[data-rd-design="figma"] body.rd-shell .btn:active:not(:disabled) { transform: translateY(1px); }
+html[data-rd-design="figma"] body.rd-shell .iconbtn { border-radius: var(--r-md); color: var(--rd-muted); height: 36px; width: 36px; }
+html[data-rd-design="figma"] body.rd-shell .iconbtn:hover { background: var(--rd-surface-soft); border-color: var(--rd-line-strong); color: var(--rd-ink); transform: none; }
+/* Badge e Chip */
+html[data-rd-design="figma"] body.rd-shell :is(.badge, .chip, .pill, .nv-lei, .dpe-num, .inf-trib, .tes-num, .ts-novo) { border-radius: var(--r-pill); font-family: var(--f-ui); font-size: 12px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
+html[data-rd-design="figma"] body.rd-shell .badge { background: var(--rd-amber-soft); color: var(--rd-amber); padding: 3px 9px; }
+html[data-rd-design="figma"] body.rd-shell .badge.zero { background: var(--rd-ok-soft); color: var(--rd-ok); }
+html[data-rd-design="figma"] body.rd-shell .chip { background: var(--rd-brand-soft); color: var(--rd-brand); padding: 3px 9px; }
+html[data-rd-design="figma"] body.rd-shell .chip.plain { background: none; color: var(--rd-muted); padding-inline: 0; }
+html[data-rd-design="figma"] body.rd-shell .chip.caiu { background: var(--rd-bad-soft); color: var(--rd-bad); }
+html[data-rd-design="figma"] body.rd-shell .chip.role { background: var(--rd-amber-soft); color: var(--rd-amber); }
+html[data-rd-design="figma"] body.rd-shell :is(.chip.t-jurisprudencia, .chip.t-multipla_escolha) { background: var(--rd-info-soft); color: var(--rd-info); }
+html[data-rd-design="figma"] body.rd-shell .chip.t-pegadinha { background: var(--rd-amber-soft); color: var(--rd-amber); }
+html[data-rd-design="figma"] body.rd-shell :is(.inf-trib, .tes-num, .dpe-num) { background: var(--rd-brand); color: var(--rd-on-brand); }
+html[data-rd-design="figma"] body.rd-shell .ts-novo { background: var(--rd-gold-soft); color: var(--rd-gold-ink); }
+/* Input, Select, Textarea */
+html[data-rd-design="figma"] body.rd-shell #main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border: 1px solid var(--rd-line-strong);
+  border-radius: var(--r-md);
+  font-family: var(--f-ui);
+  min-height: 40px;
+  padding: 8px 12px;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+html[data-rd-design="figma"] body.rd-shell #main textarea { min-height: 80px; }
+html[data-rd-design="figma"] body.rd-shell #main :is(input, select, textarea):hover:not(:disabled) { border-color: var(--rd-ink); }
+html[data-rd-design="figma"] body.rd-shell #main :is(input, select, textarea):focus-visible { border-color: var(--rd-brand); box-shadow: 0 0 0 3px var(--rd-brand-soft); outline: none; }
+html[data-rd-design="figma"] body.rd-shell #main :is(input, select, textarea):disabled { background: var(--rd-surface-muted); color: var(--rd-muted); cursor: not-allowed; }
+html[data-rd-design="figma"] body.rd-shell .field label { font-size: var(--t-meta); font-weight: 600; }
+html[data-rd-design="figma"] body.rd-shell .field .hint { font-size: 12px; }
+/* Checkbox */
+html[data-rd-design="figma"] body.rd-shell .chk label { border-color: var(--rd-line); border-radius: var(--r-md); }
+html[data-rd-design="figma"] body.rd-shell .chk label:hover { border-color: var(--rd-line-strong); }
+html[data-rd-design="figma"] body.rd-shell .chk label:has(input:checked) { background: var(--rd-brand-soft); border-color: var(--rd-brand); }
+/* Tabs e segmentos */
+html[data-rd-design="figma"] body.rd-shell :is(.seg, .conf-row, .day-metas, .nv-filters, .dpe-filtros, .filters) button:not(.btn),
+html[data-rd-design="figma"] body.rd-shell .fchip,
+html[data-rd-design="figma"] body.rd-shell .chip-btn {
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-line);
+  border-radius: var(--r-pill);
+  color: var(--rd-ink);
+  font: 500 13px/1.2 var(--f-ui);
+  min-height: 34px;
+  padding: 6px 12px;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+html[data-rd-design="figma"] body.rd-shell :is(.seg, .conf-row, .day-metas) button:not(.btn):hover,
+html[data-rd-design="figma"] body.rd-shell .fchip:hover,
+html[data-rd-design="figma"] body.rd-shell .chip-btn:hover { border-color: var(--rd-line-strong); }
+html[data-rd-design="figma"] body.rd-shell :is(.seg, .conf-row, .day-metas) button[aria-pressed="true"],
+html[data-rd-design="figma"] body.rd-shell .fchip[aria-pressed="true"] { background: var(--rd-brand-soft); border-color: var(--rd-brand); box-shadow: none; color: var(--rd-brand); font-weight: 600; }
+html[data-rd-design="figma"] body.rd-shell :is(.ls-seg, .nv-seg, .tema-seg) { background: var(--rd-surface-muted); border: 1px solid var(--rd-line); border-radius: var(--r-md); box-shadow: none; padding: 3px; }
+html[data-rd-design="figma"] body.rd-shell :is(.ls-seg, .nv-seg, .tema-seg) button { border-radius: var(--r-sm); color: var(--rd-muted); font: 500 13px/1.2 var(--f-ui); }
+html[data-rd-design="figma"] body.rd-shell :is(.ls-seg button[aria-selected="true"], .nv-seg button[aria-selected="true"], .tema-seg button[aria-checked="true"]) { background: var(--rd-surface); box-shadow: var(--rd-shadow-soft); color: var(--rd-brand); font-weight: 600; }
+/* Progress */
+html[data-rd-design="figma"] body.rd-shell :is(.progress .track, .bar, .stack, .pv-barra, .nv-barra, .mi-bar, .jg-bar, .xpbar.light) { background: var(--rd-surface-muted); border-radius: var(--r-pill); height: 6px; }
+html[data-rd-design="figma"] body.rd-shell :is(.progress .track i, .bar i, .pv-barra i, .nv-barra i, .mi-bar i) { background: var(--rd-brand); border-radius: inherit; box-shadow: none; }
+html[data-rd-design="figma"] body.rd-shell .xpbar.light i { background: var(--rd-gold); box-shadow: none; }
+/* Dropdown (details/summary) */
+html[data-rd-design="figma"] body.rd-shell #main details > summary { border-radius: var(--r-sm); cursor: pointer; }
+html[data-rd-design="figma"] body.rd-shell #main details > summary:hover { color: var(--rd-brand); }
+/* Tooltip: use data-tip="texto" em qualquer controle */
+html[data-rd-design="figma"] body.rd-shell [data-tip] { position: relative; }
+html[data-rd-design="figma"] body.rd-shell [data-tip]::after {
+  background: var(--rd-ink);
+  border-radius: var(--r-sm);
+  bottom: calc(100% + 6px);
+  color: var(--rd-bg);
+  content: attr(data-tip);
+  font: 500 12px/1.3 var(--f-ui);
+  left: 50%;
+  opacity: 0;
+  padding: 6px 9px;
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, 4px);
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  white-space: nowrap;
+  z-index: var(--z-toast);
+}
+html[data-rd-design="figma"] body.rd-shell [data-tip]:is(:hover, :focus-visible)::after { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) { html[data-rd-design="figma"] body.rd-shell [data-tip]::after { display: none; } }
+/* Modal / Dialog e sobreposições */
+html[data-rd-design="figma"] body.rd-shell .onb { backdrop-filter: blur(6px); background: color-mix(in srgb, var(--rd-ink) 55%, transparent); z-index: var(--z-overlay); }
+html[data-rd-design="figma"] body.rd-shell .onb-card { border: 1px solid var(--rd-line); border-radius: var(--r-xl); box-shadow: var(--rd-shadow); padding: 24px 20px 20px; }
+html[data-rd-design="figma"] body.rd-shell .toast { background: var(--rd-ink); border-radius: var(--r-md); box-shadow: var(--rd-shadow); color: var(--rd-bg); font: 500 13px/1.3 var(--f-ui); z-index: var(--z-toast); }
+html[data-rd-design="figma"] body.rd-shell .updbar { background: var(--rd-ink); border-radius: var(--r-md); box-shadow: var(--rd-shadow); color: var(--rd-bg); z-index: var(--z-bar); }
+html[data-rd-design="figma"] body.rd-shell .cad-pop { z-index: var(--z-toast); }
+html[data-rd-design="figma"] body.rd-shell .cad-pop button { background: var(--rd-brand); border-bottom-color: var(--rd-brand-deep); border-radius: var(--r-md); box-shadow: var(--rd-shadow); color: var(--rd-on-brand); font-weight: 600; }
+/* Skeleton: enquanto o app carrega os registros, o miolo mostra blocos neutros */
+@keyframes rd-shimmer { to { background-position: -200% 0; } }
+html[data-rd-design="figma"] body.rd-shell .rd-skeleton,
+html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="carregando"]:empty::before,
+html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="carregando"]:empty::after {
+  animation: rd-shimmer 1.4s var(--ease) infinite;
+  background: linear-gradient(90deg, var(--rd-surface-muted) 25%, var(--rd-surface) 50%, var(--rd-surface-muted) 75%);
+  background-size: 200% 100%;
+  border-radius: var(--r-lg);
+  color: transparent;
+}
+html[data-rd-design="figma"] body.rd-shell .rd-skeleton { display: block; min-height: 1em; }
+html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="carregando"]:empty { min-height: 360px; position: relative; }
+html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="carregando"]:empty::before { content: ""; height: 56px; left: 32px; position: absolute; top: 28px; width: min(42%, 320px); }
+html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="carregando"]:empty::after { content: ""; height: 200px; left: 32px; position: absolute; right: 32px; top: 100px; }
+/* EmptyState */
+html[data-rd-design="figma"] body.rd-shell :is(.nv-vazio, .ts-vazio, .rd-empty) {
+  background: var(--rd-surface);
+  border: 1px dashed var(--rd-line-strong);
+  border-radius: var(--r-lg);
+  color: var(--rd-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 12px 0;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+/* ---- Cabeçalhos de seção dos módulos: mesma superfície calma do design ---- */
+html[data-rd-design="figma"] body.rd-shell :is(.inf-hero, .tes-hero) {
+  background: var(--rd-brand-soft);
+  border: 1px solid color-mix(in srgb, var(--rd-brand) 22%, var(--rd-line));
+  border-radius: var(--r-lg);
+  box-shadow: none;
+  color: var(--rd-ink);
+}
+html[data-rd-design="figma"] body.rd-shell :is(.inf-hero, .tes-hero) :is(h2, b, strong) { color: var(--rd-ink); text-shadow: none; }
+html[data-rd-design="figma"] body.rd-shell :is(.inf-hero, .tes-hero) :is(p, span, small) { color: var(--rd-muted); opacity: 1; }
+html[data-rd-design="figma"] body.rd-shell :is(.inf-kicker, .tes-kicker, .dpe-kicker) { color: var(--rd-gold-ink); font-family: var(--f-ui); font-weight: 600; letter-spacing: 0.1em; opacity: 1; }
+html[data-rd-design="figma"] body.rd-shell :is(.inf-stats div, .tes-stats div) { background: var(--rd-surface); border: 1px solid var(--rd-line); border-radius: var(--r-md); }
+html[data-rd-design="figma"] body.rd-shell :is(.dpe-hero, .es-hoje, .inf-hero, .tes-hero) { border-radius: var(--r-lg); }
+html[data-rd-design="figma"] body.rd-shell .conq.on { background: var(--rd-gold-soft); border-color: var(--rd-gold); }
+html[data-rd-design="figma"] body.rd-shell :is(.inf-tese, .tes-txt) { background: var(--rd-gold-soft); border-left-color: var(--rd-gold); }
+
+/* ---- Celular: barra inferior e cabeçalho ---- */
+@media (max-width: 900px) {
+  html[data-rd-design="figma"] body.rd-shell #rdSidebar.rd-sidebar { box-shadow: var(--rd-shadow); padding: 4px 6px max(4px, env(safe-area-inset-bottom, 0px)); width: 100%; z-index: var(--z-bar); }
+  html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button { border-radius: var(--r-md); margin-top: 0 !important; min-height: 46px; }
+  html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button { font-size: 10px; min-width: 0; padding-inline: 2px; }
+  /* Rótulo em uma linha: seis itens cabem em 360 px sem a barra crescer nem rolar */
+  html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button > span:not(.tab-n) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button[data-rd-grupo]::before { content: none; }
+  html[data-rd-design="figma"] body.rd-shell #rdSidebar nav.tabs button[aria-selected="true"] { box-shadow: none; }
+  html[data-rd-design="figma"] body.rd-shell > header.top { margin-left: 0; }
+  html[data-rd-design="figma"] body.rd-shell > header.top .top-in { padding: 10px 16px; }
+  html[data-rd-design="figma"] body.rd-shell .rd-page { display: none; }
+  html[data-rd-design="figma"] body.rd-shell > main.wrap,
+  html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="sessao"],
+  html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="hoje"] { margin-left: 0; max-width: none; padding: 20px 16px 28px; width: 100%; }
+  html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="carregando"]:empty::before,
+  html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="carregando"]:empty::after { left: 16px; right: 16px; }
+  html[data-rd-design="figma"] body.rd-shell .hero { border-radius: var(--r-lg); padding: 20px; }
+  html[data-rd-design="figma"] body.rd-shell .rd-title { font-size: clamp(24px, 6.5vw, 32px); }
+}
+
+/* ---- Preferências do sistema ---- */
+@media (prefers-contrast: more) {
+  :root[data-rd-design="figma"] { --rd-line: var(--rd-line-strong); }
+  html[data-rd-design="figma"] body :focus-visible { outline-width: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-rd-design="figma"] body.rd-shell .rd-skeleton,
+  html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="carregando"]:empty::before,
+  html[data-rd-design="figma"] body.rd-shell > main.wrap[data-rd-view="carregando"]:empty::after { animation: none; }
+  html[data-rd-design="figma"] body.rd-shell :is(#rdSidebar.rd-sidebar, > header.top, > main.wrap) { transition: none; }
+}
