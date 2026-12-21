@@ -33,7 +33,7 @@ test('programas incluem todas as rubricas e tópicos com localizador; Português
   }assert.ok(count>5000);assert.ok(dados['rj-2026'].fonteUrl?.includes('fgv.br'));
   a.change('#crEdital','sc-2026');assert.ok([...a.d.querySelectorAll('[data-cr-subject]')].some(f=>f.parentElement.textContent.includes('PORTUGUESA')));assert.equal(a.d.querySelectorAll('[data-cr-subject]').length,dados['sc-2026'].disciplinas.length);
   assert.ok(a.d.querySelectorAll('[data-cr-topico]').length>300);
-  a.change('#crEdital','rn-2025');assert.equal(a.d.querySelectorAll('[data-cr-subject]').length,12);assert.ok(a.d.querySelectorAll('[data-cr-topico]').length>150);
+  a.change('#crEdital','rn-2026');assert.equal(a.d.querySelectorAll('[data-cr-subject]').length,12);assert.ok(a.d.querySelectorAll('[data-cr-topico]').length>150);
   a.change('#crEdital','am-2026-servidor');assert.equal(a.d.querySelectorAll('[data-cr-subject]').length,11);assert.equal(a.d.querySelectorAll('[data-cr-topico]').length,173);
  }finally{a.close();}
 });

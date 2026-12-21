@@ -38,6 +38,23 @@ Leis reconhecidas pelo extrator: CF, CPC, CPP, CP, CC, CDC (Lei 8.078/1990), Lei
 
 Testes: `tests/aplicar-leiseca.test.mjs` e `tests/leiseca-leitor.test.mjs`.
 
+## Lei seca "3 em 1": camadas, jurisprudência por artigo, doutrina e ordem de leitura (dezembro de 2026)
+
+A ideia vem do material grifado usado nos grandes concursos (texto da lei, grifos de pegadinha e literalidade, questões por artigo). O leitor passou a juntar, no mesmo artigo, mais duas camadas e uma estratégia:
+
+- **Camadas.** Botões "Grifos", "Questões", "Jurisprudência" e "Doutrina" ligam e desligam cada camada sem redesenhar a tela (classes `sem-g`, `sem-q`, `sem-j`, `sem-d` em `#lsList`). A escolha fica em `S.ajustes.lsCamadas` e é sincronizada como os demais ajustes.
+- **Jurisprudência que cita o artigo.** `ferramentas/conteudo/citacoes/citacoes_lei.mjs` varre o texto público dos Informativos (`arquivos/informativos`) e da Jurisprudência em Teses (`arquivos/jurisprudencia-em-teses`), acha "art. N" e a lei nomeada perto da citação (ou, sem nome, o código que o ramo do julgado indica), descarta números acima do último artigo da lei (`MAX_ART`) e grava um arquivo por lei em `arquivos/citacoes/<lei>.json` (até 14 citações por artigo, das mais recentes) mais `indice.json`. O leitor baixa só a lei aberta (`lsCitacoes`), mostra a contagem no cabeçalho do artigo (⚖️ n), a lista em "Jurisprudência que cita o art. N" e o filtro "com jurisprudência". "Abrir no Informativo" leva à tela de Informativos com o tribunal e o número do processo na busca (ou as primeiras palavras da tese, quando o processo corre em segredo de justiça); "abrir nas Teses" faz o mesmo nas Teses do STJ. O id da lei no índice é o id base do baralho (`cf-dls` → `cf`; `l13146` e `epcd` → `epd`; `acp` → `l7347`; `jec` → `l9099`).
+- **Doutrina ligada ao artigo.** Os conceitos do pacote de doutrina trazem a base legal (`base: ["art. 134 da CF"]`). `lsDoutrinaIdx()` lê essas referências uma vez (`lsRefs`, com a tabela `LS_LEI_RX` de nomes e números de lei) e o artigo mostra "Doutrina ligada ao art. N" com o conceito, a autoria e o atalho para a tela de Doutrina com a busca preenchida. Só existe com conta (o pacote é cifrado).
+- **Ordem de leitura pelo edital.** Com o edital padrão no catálogo (`editalPadrao()`, DPE/RN por padrão), `lsOrdemEdital()` conta em quantos assuntos do edital cada lei do baralho é citada (campo `leis` dos tópicos) e em quantos grupos da objetiva ela aparece, e lista as leis dessa ordem em "Ordem de leitura para DPE RN 2026". Clicar numa lei a abre no leitor.
+
+Regerar o índice depois de atualizar Informativos ou Teses:
+
+```bash
+node ferramentas/conteudo/citacoes/citacoes_lei.mjs .
+```
+
+Testes: `tests/leiseca-3em1.test.mjs` e `tests/citacoes-lei.test.mjs`.
+
 ## Atalho pessoal para o DOD Leis
 
 Uso pessoal da titular, escondido dos assinantes. Abra o app com `#dod-on` no fim do endereço (ex.: `https://reviewdpe.com.br/#dod-on`) para ligar; `#dod-off` desliga. A escolha fica nos ajustes e sincroniza pela conta.

@@ -433,6 +433,19 @@ body { overscroll-behavior-y: none; }
 .ls-q { border-top: 1px dashed var(--line); padding: 8px 0 2px; } .ls-q p { margin: 0 0 4px; } .ls-q small { color: var(--muted); }
 .ls-q details summary { cursor: pointer; font-size: .85rem; color: var(--accent); }
 .badge.caiu2 { background: var(--bad-soft); color: var(--bad); }
+.badge.ls-cit-n { background: var(--info-soft); color: var(--info); }
+.ls-camadas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: .86rem; color: var(--muted); }
+.ls-camadas button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 4px 11px; font: inherit; font-weight: 600; cursor: pointer; }
+.ls-camadas button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.ls-list.sem-g mark { background: none; color: inherit; padding: 0; }
+.ls-list.sem-q .ls-qs, .ls-list.sem-q .badge.caiu2, .ls-list.sem-q .ls-q, .ls-list.sem-q .ls-rec { display: none; }
+.ls-list.sem-j .ls-j, .ls-list.sem-j .ls-cit, .ls-list.sem-j .ls-stf, .ls-list.sem-j .badge.ls-cit-n { display: none; }
+.ls-list.sem-d .ls-dout { display: none; }
+.ls-cit, .ls-dout { margin-top: 8px; } .ls-cit > summary, .ls-dout > summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--accent); }
+.ls-cit .ls-jx, .ls-dout .ls-jx { border-left: 3px solid var(--line); padding: 4px 10px; margin: 8px 0; } .ls-cit .ls-jx p, .ls-dout .ls-jx p { margin: 0 0 2px; font-size: .92rem; }
+.ls-cit .ls-jx small, .ls-dout .ls-jx small { color: var(--muted); } .ls-cit .lnk, .ls-dout .lnk { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.ls-ordem { margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; } .ls-ordem > summary { cursor: pointer; font-weight: 600; }
+.ls-ordem-lista { padding-left: 20px; margin: 6px 0 0; } .ls-ordem-lista li { margin: 6px 0; } .ls-ordem-lista small { color: var(--muted); }
 .conf-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: .85rem; color: var(--muted); }
 .conf-row button { font: inherit; font-size: .82rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .conf-row button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
