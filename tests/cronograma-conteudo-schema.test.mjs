@@ -15,7 +15,7 @@ test('catálogos reais cumprem o contrato e mantêm rubricas/tópicos ligados à
     fonteProgramas: ler('cronograma-conteudo.js'),
     fontePesos: ler('cronograma-pesos.js'),
   });
-  assert.deepEqual(resultado, {editais:21,disciplinas:294,topicos:5976,canonicas:33,usadas:32});
+  assert.deepEqual(resultado, {editais:21,disciplinas:294,topicos:6059,canonicas:33,usadas:32});
 });
 
 test('site real carrega e inclui a taxonomia no CORE offline', () => {

@@ -54,7 +54,7 @@ test("a barra fica com o essencial", async () => {
 // monta um cronograma do DPE/RN com todos os dias da semana, como a pessoa faria na tela do Cronograma
 function comPlano(a) {
   a.run('go("cronograma")');
-  const sel = a.d.querySelector("#crEdital"); sel.value = "rn-2025"; sel.dispatchEvent(new a.dom.window.Event("change", { bubbles: true }));
+  const sel = a.d.querySelector("#crEdital"); sel.value = "rn-2026"; sel.dispatchEvent(new a.dom.window.Event("change", { bubbles: true }));
   a.d.querySelector("#crForm").dispatchEvent(new a.dom.window.Event("submit", { bubbles: true, cancelable: true }));
   a.run('S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];go("hoje")');
 }
@@ -148,7 +148,7 @@ test("Hoje: com o assunto estudado, o passo 2 vira Começar revisão e abre a se
   const card = (id, tema, frente) => ({ id, disc: "direito_constitucional", ord: 1, tema, tipo: "conceito", frente, verso: "R", abr: "nucleo_comum", peso: 3, inc: 3 });
   const a = ambiente([card("k1", "Constitucionalismo", "Constitucionalismo: história das Constituições e documentos históricos")]);
   try {
-    a.run('S.ajustes.cronogramaProgresso={"rn-2025:direito_constitucional:d001_t001":{concluido:true,em:1}};go("hoje")'); await tick();
+    a.run('S.ajustes.cronogramaProgresso={"rn-2026:direito_constitucional:d001_t001":{concluido:true,em:1}};go("hoje")'); await tick();
     const p2 = a.d.querySelector('.hoje-guia [data-passo="2"]');
     assert.equal(p2.dataset.estado, "agora");
     assert.match(p2.textContent, /1 cartão no próximo bloco/);

@@ -1634,54 +1634,6 @@ window.DPE_PESOS_EDITAIS = {
     ],
     "nota": "Cargo de servidor (Analista de Apoio à Assistência Judiciária – Direito e Legislação). A prova objetiva tem 70 questões: 21 de Conhecimentos Básicos com peso 1 (21 pontos) e 49 de Conhecimentos Específicos com peso 2 (98 pontos), total de 119 pontos (itens 10.1 e 10.2). Aqui o valor de cada grupo é a pontuação oficial (questões × peso), porque o peso dobrado muda o retorno de uma hora de estudo; ainda assim, os percentuais orientam TEMPO e não são pesos de aprovação. Cada grupo corresponde a uma rubrica do programa com o mesmo nome; o vínculo canônico de LODF/LC 828 e do Regime Jurídico serve só para relacionar conteúdo da Biblioteca e não soma pontos a Normas Institucionais ou Administrativo. Cortes da objetiva (item 10.14.4): 50% do total, 50% nos básicos, 50% nos específicos e Português diferente de zero. A prova discursiva (dissertação de 20 pontos e 3 questões de 10 pontos, item 11.1) e os títulos não foram somados."
   },
-  "rn-2025": {
-    "fonte": "Resolução nº 344/2025 do CSDPE/RN (DOE nº 15.871, 15/03/2025), Anexo I · III Concurso de Defensor Público do RN",
-    "tipo": "grupos",
-    "grupos": [
-      {
-        "label": "Grupo I: Direito Constitucional, Direito Administrativo e Princípios Institucionais da Defensoria Pública",
-        "valor": 25,
-        "subjects": [
-          "direito_constitucional",
-          "direito_administrativo",
-          "direito_institucional_defensoria_publica"
-        ],
-        "evidencia": "Res. nº 344/2025, quadro da prova objetiva (p. 5 do DOE nº 15.871, antes do art. 43): Grupo I, 25 questões."
-      },
-      {
-        "label": "Grupo II: Direito Penal, Direito Processual Penal e Execução Penal",
-        "valor": 25,
-        "subjects": [
-          "direito_penal",
-          "legislacao_penal_extravagante",
-          "direito_processual_penal",
-          "execucao_penal"
-        ],
-        "evidencia": "Res. nº 344/2025, quadro da prova objetiva (p. 5 do DOE nº 15.871, antes do art. 43): Grupo II, 25 questões."
-      },
-      {
-        "label": "Grupo III: Direito Civil, Direito Processual Civil e Direito do Consumidor",
-        "valor": 25,
-        "subjects": [
-          "direito_civil",
-          "direito_processual_civil",
-          "direito_do_consumidor"
-        ],
-        "evidencia": "Res. nº 344/2025, quadro da prova objetiva (p. 5 do DOE nº 15.871, antes do art. 43): Grupo III, 25 questões."
-      },
-      {
-        "label": "Grupo IV: Direitos Humanos, Direitos Difusos e Coletivos e Direito da Criança e do Adolescente",
-        "valor": 25,
-        "subjects": [
-          "direitos_humanos",
-          "direitos_difusos_e_coletivos",
-          "direito_da_crianca_e_adolescente"
-        ],
-        "evidencia": "Res. nº 344/2025, quadro da prova objetiva (p. 5 do DOE nº 15.871, antes do art. 43): Grupo IV, 25 questões."
-      }
-    ],
-    "nota": "Distribuição da prova objetiva do III Concurso (Res. nº 344/2025): 100 questões em 4 grupos de 25, sem divisão por disciplina dentro do grupo. Reservar 25% do tempo a cada grupo e repartir entre as disciplinas listadas é hipótese de tempo, não peso oficial individual. Habilitação para a discursiva com 60% da nota global e até a 400ª posição (art. 43). Discursivas, peças, prova oral e títulos não foram somados. O edital do Cebraspe pode ajustar o quadro."
-  },
   "am-2026-servidor": {
     "fonte": "Edital nº 01/2026 – DPE/AM (VI Concurso de servidores, FCC), Anexo II · Analista Jurídico de Defensoria – Ciência Jurídica (cargo R)",
     "tipo": "questoes",
@@ -1776,5 +1728,53 @@ window.DPE_PESOS_EDITAIS = {
       }
     ],
     "nota": "Cargo de servidor (Analista Jurídico de Defensoria – Ciência Jurídica, código R). A prova objetiva tem 60 questões de múltipla escolha com cinco alternativas, em 3 horas: 20 de Conhecimentos Gerais (peso 1) e 40 de Conhecimentos Específicos (peso 2), itens 7.1 e 7.2. Pelo item 9.2, a nota é a média ponderada das duas notas (0 a 10). Como cada prova é medida sobre o seu próprio número de questões, toda questão vale o mesmo (1/6 de ponto): o peso 2 não torna a questão específica mais valiosa e os Específicos respondem por 40/60 da nota, não por 80%. Por isso o perfil usa o número de questões, e não questões × peso. O edital não divide as 20 questões gerais entre as três rubricas nem as 40 específicas entre as oito; aqui vale a divisão igual (6,67 e 5), que orienta TEMPO e não é peso de aprovação. Nota mínima 6,00 (item 9.3), o que equivale a 36 acertos em 60 se a conversão para a escala 0 a 10 for linear (o edital não detalha). Desempate: maior número de acertos nos Específicos e depois em Língua Portuguesa (itens 10.3.2 e 10.3.3). Não há discursiva, prova prática nem títulos. O cronograma é sujeito a alteração."
+  },
+  "rn-2026": {
+    "fonte": "Edital nº 1 – DPE/RN – Defensor, de 1º de dezembro de 2026 (Cebraspe), item 17.2 · III Concurso de Defensor Público Substituto do RN",
+    "tipo": "grupos",
+    "grupos": [
+      {
+        "label": "Grupo I: Direito Constitucional, Direito Administrativo e Princípios Institucionais da Defensoria Pública",
+        "valor": 25,
+        "subjects": [
+          "direito_constitucional",
+          "direito_administrativo",
+          "direito_institucional_defensoria_publica"
+        ],
+        "evidencia": "Edital nº 1 – DPE/RN – Defensor (1º/12/2026), subitem 7.1: Grupo I, 25 questões da prova escrita objetiva (P1)."
+      },
+      {
+        "label": "Grupo II: Direito Penal, Direito Processual Penal e Execução Penal",
+        "valor": 25,
+        "subjects": [
+          "direito_penal",
+          "legislacao_penal_extravagante",
+          "direito_processual_penal",
+          "execucao_penal"
+        ],
+        "evidencia": "Edital nº 1 – DPE/RN – Defensor (1º/12/2026), subitem 7.1: Grupo II, 25 questões da prova escrita objetiva (P1)."
+      },
+      {
+        "label": "Grupo III: Direito Civil, Direito Processual Civil e Direito do Consumidor",
+        "valor": 25,
+        "subjects": [
+          "direito_civil",
+          "direito_processual_civil",
+          "direito_do_consumidor"
+        ],
+        "evidencia": "Edital nº 1 – DPE/RN – Defensor (1º/12/2026), subitem 7.1: Grupo III, 25 questões da prova escrita objetiva (P1)."
+      },
+      {
+        "label": "Grupo IV: Direitos Humanos, Direitos Difusos e Coletivos e Direito da Criança e do Adolescente",
+        "valor": 25,
+        "subjects": [
+          "direitos_humanos",
+          "direitos_difusos_e_coletivos",
+          "direito_da_crianca_e_adolescente"
+        ],
+        "evidencia": "Edital nº 1 – DPE/RN – Defensor (1º/12/2026), subitem 7.1: Grupo IV, 25 questões da prova escrita objetiva (P1)."
+      }
+    ],
+    "nota": "Prova objetiva do Edital nº 1 – DPE/RN (Cebraspe): 100 questões de múltipla escolha com cinco opções (A a E), 0,10 ponto cada, em 4 grupos de 25, sem divisão por disciplina dentro do grupo (subitens 7.1, 8.4 e 8.13.2). Reservar 25% do tempo a cada grupo e repartir entre as disciplinas listadas é hipótese de tempo, não peso oficial individual. Eliminado quem fizer menos de 6,00 (60 acertos); seguem à discursiva os 400 primeiros da ampla concorrência e os cotistas com a nota mínima (8.13.4 e 8.13.5). Na nota final, a objetiva pesa 2/9, as discursivas 4/9, a oral 2/9 e os títulos 1/9 (item 14.1)."
   }
 };
