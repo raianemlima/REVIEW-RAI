@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
+import { PYTHON } from './python.mjs';
 
 const raiz = new URL('../', import.meta.url);
-const py = process.platform === 'win32' ? 'python' : 'python3';
+const py = PYTHON;
 const roda = codigo => {
   const r = spawnSync(py, ['-I', '-c', `import sys, json; sys.path.insert(0, 'ferramentas/conteudo/varredura'); import varredura as v\n${codigo}`], { cwd: raiz.pathname.replace(/^\/([A-Za-z]:)/, '$1'), encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);

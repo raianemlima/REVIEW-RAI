@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { test } from "node:test";
+import { PYTHON } from "./python.mjs";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const run = promisify(execFile);
@@ -22,7 +23,7 @@ saida = {"ids": [l[1] for l in leis], "discs": [l[4] for l in leis], "achados": 
 for t in json.loads(sys.argv[2]):
     saida["achados"][t] = next((l[1] for l in leis if re.search(l[0], t, re.I)), None)
 print(json.dumps(saida))`;
-  const { stdout } = await run("python3", ["-I", "-c", py, script, JSON.stringify(titulos)]);
+  const { stdout } = await run(PYTHON, ["-I", "-c", py, script, JSON.stringify(titulos)]);
   return JSON.parse(stdout);
 }
 
@@ -59,7 +60,7 @@ test("a Lei 9.784 grifada substitui a versão pública (sem duplicar no leitor) 
 import ast, json, sys
 arvore = ast.parse(open(sys.argv[1], encoding="utf-8").read())
 print(json.dumps(next(ast.literal_eval(n.value) for n in arvore.body if isinstance(n, ast.Assign) and n.targets[0].id == "SUBSTITUI")))`;
-  const { stdout } = await run("python3", ["-I", "-c", py, script]);
+  const { stdout } = await run(PYTHON, ["-I", "-c", py, script]);
   const subst = JSON.parse(stdout);
   assert.deepEqual(subst["l9784-dls"], ["l9784"]);
   assert.deepEqual(subst["epd-dls"], ["l13146", "epcd"], "o EPD grifado tira o texto oficial (l13146) e a seleção antiga (epcd)");
@@ -89,7 +90,7 @@ class Pg:
 linhas = m["linhas"](m["spans_da_pagina"](Pg(json.loads(sys.argv[2]))))
 print(json.dumps([{"txt": l["txt"], "margem": l["margem"], "spans": [s["t"] for s in l["s"]]} for l in linhas], ensure_ascii=False))`;
   const bloco = [{ lines: trechos.map(s => ({ spans: [{ text: s[0], font: s[1], size: s[2], color: s[3], bbox: [s[4], s[5], s[6], s[5] + 11] }] })) }];
-  const { stdout } = await run("python3", ["-I", "-c", py, script, JSON.stringify(bloco)]);
+  const { stdout } = await run(PYTHON, ["-I", "-c", py, script, JSON.stringify(bloco)]);
   return JSON.parse(stdout);
 }
 const GRIFO = 0xbc3048, CINZA = 0x333333, NEGRITO = "Literata-Bold", NORMAL = "Literata-Regular";
@@ -165,7 +166,7 @@ for l in m["linhas"](m["spans_da_pagina"](Pg(json.loads(sys.argv[2])))):
 e.fecha_art()
 print(json.dumps(e.saida(), ensure_ascii=False))`;
   const bloco = [{ lines: trechos.map(s => ({ spans: [{ text: s[0], font: s[1], size: s[2], color: s[3], bbox: [s[4], s[5], s[6], s[5] + 11] }] })) }];
-  const { stdout } = await run("python3", ["-I", "-c", py, script, JSON.stringify(bloco)]);
+  const { stdout } = await run(PYTHON, ["-I", "-c", py, script, JSON.stringify(bloco)]);
   return JSON.parse(stdout);
 }
 const SEMIBOLD = "ArchivoSemiBold-ExtraBold";

@@ -1,7 +1,7 @@
 """Lei seca de leis federais a partir do texto compilado vigente do normas.leg.br (Senado/Câmara), para o app.
 
-    python ferramentas/conteudo/tjpb/normas_leg.py ferramentas/conteudo/dados/leiseca-publica            # todas de LEIS
-    python ferramentas/conteudo/tjpb/normas_leg.py ferramentas/conteudo/dados/leiseca-publica lgpd lindb # só algumas
+    python ferramentas/conteudo/normas_leg.py ferramentas/conteudo/dados/leiseca-publica            # todas de LEIS
+    python ferramentas/conteudo/normas_leg.py ferramentas/conteudo/dados/leiseca-publica lgpd lindb # só algumas
 
 O normas.leg.br publica, para cada norma, a "Compilação Monovigente" da Câmara dos Deputados (texto atualizado, com as
 notas "(Redação dada pela Lei ...)"). O script pede os metadados da norma (api/public/normas?urn=...), baixa o texto
@@ -25,7 +25,7 @@ LEIS = {
     "lindb": ("urn:lex:br:federal:decreto.lei:1942-09-04;4657", "lindb", "Decreto-Lei nº 4.657/1942 · Lei de Introdução às Normas do Direito Brasileiro (LINDB)", "LINDB", "@civil"),
     "l9784": ("urn:lex:br:federal:lei:1999-01-29;9784", "l9784", "Lei nº 9.784/1999 · Processo administrativo federal", "Lei 9.784", "@administrativo"),
     "l12846": ("urn:lex:br:federal:lei:2013-08-01;12846", "l12846", "Lei nº 12.846/2013 · Lei Anticorrupção (responsabilização de pessoas jurídicas)", "Lei 12.846", "@administrativo"),
-    # legislação especial citada no edital do TJPB (Anexo I) e ainda sem lei seca no app
+    # legislação especial que os editais citam e ainda não tinha lei seca no app
     "l12850": ("urn:lex:br:federal:lei:2013-08-02;12850", "l12850", "Lei nº 12.850/2013 · Organizações criminosas e colaboração premiada", "Orcrim", "@processo penal"),
     "l9807": ("urn:lex:br:federal:lei:1999-07-13;9807", "l9807", "Lei nº 9.807/1999 · Proteção a vítimas, testemunhas e réus colaboradores", "Proteção a testemunhas", "@processo penal"),
     "l13431": ("urn:lex:br:federal:lei:2017-04-04;13431", "l13431", "Lei nº 13.431/2017 · Escuta especializada e depoimento especial de criança e adolescente", "Depoimento especial", "@crianca"),

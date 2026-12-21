@@ -1,5 +1,5 @@
 // Cartões são de revisão: cartão novo só entra na revisão diária depois que o assunto é marcado "Estudei este assunto"
-// no Cronograma, num edital da direção escolhida em Ajustes (Defensoria ou Tribunal). O que já está em revisão continua.
+// no Cronograma. O que já está em revisão continua.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -13,7 +13,7 @@ const fsrs = html.slice(motorStart, html.indexOf("</script>", motorStart));
 const fontes = ["cronograma-pesos.js", "cronograma-taxonomia.js", "cronograma-conteudo.js", "cronograma-motor.js", "cronograma.js"].map(f => readFileSync(new URL("../arquivos/" + f, import.meta.url), "utf8"));
 
 const card = (id, disc, tema, extra = {}) => ({ id, disc, ord: Number(id.replace(/\D/g, "")) || 1, tema, tipo: "conceito", frente: `Pergunta sobre ${tema}`, verso: "Resposta", porque: "", origem: "Fixture", abr: "nucleo_comum", peso: 3, inc: 3, ...extra });
-// constitucionalismo (DPE/RN), princípios fundamentais (TJPB), um cartão de outro assunto e um já em revisão
+// constitucionalismo (DPE/RN), princípios fundamentais, um cartão de outro assunto e um já em revisão
 const CARTOES = [
   card("k1", "direito_constitucional", "Constitucionalismo", { frente: "Constitucionalismo: o que a história das Constituições e os documentos históricos mostram?" }),
   card("k2", "direito_constitucional", "Constitucionalismo latino-americano"),
@@ -53,11 +53,11 @@ test("sem assunto estudado, nenhum cartão novo entra; o que já está em revis�
     assert.deepEqual(JSON.parse(due(a)), ["k5"]);
     a.run('S.cards.k5.due=today()+5;go("hoje")');
     assert.match(a.d.querySelector("#main .hero").textContent, /Estudei este assunto/);
-    assert.match(a.d.querySelector("#hojeLiberados").textContent, /direção Defensoria: 0 assuntos estudados/);
+    assert.match(a.d.querySelector("#hojeLiberados").textContent, /Cronograma: 0 assuntos estudados/);
   } finally { a.close(); }
 });
 
-test("marcar Estudei este assunto libera só os cartões daquele assunto, na direção escolhida", () => {
+test("marcar Estudei este assunto libera só os cartões daquele assunto", () => {
   const a = ambiente();
   try {
     a.run('S.ajustes.cronogramaProgresso={"rn-2025:direito_constitucional:d001_t001":{concluido:true,em:1}};');
@@ -65,15 +65,11 @@ test("marcar Estudei este assunto libera só os cartões daquele assunto, na dir
     assert.ok(lib.includes("k1") && lib.includes("k2"), "constitucionalismo liberado: " + lib);
     assert.ok(!lib.includes("k3") && !lib.includes("k4"), "outros assuntos continuam fora");
     assert.ok(a.run("plan().newToday.length") > 0, "entram no bloco de hoje");
-    // assunto do TJPB não libera na direção Defensoria
+    // um edital que não existe mais no catálogo (registro antigo) não quebra nem libera nada
     a.run('S.ajustes.cronogramaProgresso["tjpb-2026:direito_constitucional:d004_t002"]={concluido:true,em:2};');
     assert.ok(!JSON.parse(novos(a)).includes("k3"));
-    a.run('S.ajustes.direcao="tj"');
-    const tj = JSON.parse(novos(a));
-    assert.ok(tj.includes("k3"), "na direção Tribunal, o assunto do TJPB libera: " + tj);
-    assert.ok(!tj.includes("k1"), "e o da Defensoria deixa de liberar cartão novo");
-    a.run('S.ajustes.cronogramaProgresso["tjpb-2026:direito_constitucional:d004_t002"].concluido=false');
-    assert.ok(!JSON.parse(novos(a)).includes("k3"), "desmarcar tira o cartão ainda não visto");
+    a.run('S.ajustes.cronogramaProgresso["rn-2025:direito_constitucional:d001_t001"].concluido=false');
+    assert.ok(!JSON.parse(novos(a)).includes("k1"), "desmarcar tira o cartão ainda não visto");
   } finally { a.close(); }
 });
 
@@ -113,24 +109,19 @@ test("Hoje: marcar Estudei este assunto avisa quantos cartões entraram na revis
   } finally { a.close(); }
 });
 
-test("Cronograma: Estudei este assunto também na semana do ciclo, e Ajustes guarda a direção", () => {
+test("Cronograma: Estudei este assunto também na semana do ciclo", () => {
   const a = ambiente();
   try {
     a.run('go("cronograma")');
-    const sel = a.d.querySelector("#crEdital"); sel.value = "tjpb-2026"; sel.dispatchEvent(new a.dom.window.Event("change", { bubbles: true }));
+    const sel = a.d.querySelector("#crEdital"); sel.value = "df-2026"; sel.dispatchEvent(new a.dom.window.Event("change", { bubbles: true }));
     const box = a.d.querySelector("#crSemana [data-cr-concluir]");
     assert.ok(box, "checkbox na prévia da semana");
     box.checked = true;
     box.dispatchEvent(new a.dom.window.Event("input", { bubbles: true }));
     box.dispatchEvent(new a.dom.window.Event("change", { bubbles: true }));
     assert.equal(a.run(`S.ajustes.cronogramaProgresso[${JSON.stringify(box.dataset.crConcluir)}].concluido`), true);
-    assert.match(a.run("__toasts.join(' | ')"), /direcionamento em Ajustes for Tribunal/);
+    assert.match(a.run("__toasts.join(' | ')"), /Assunto registrado|deste assunto entr/);
     a.run('go("ajustes")');
-    const dir = a.d.querySelector("#a-direcao");
-    assert.ok(dir, "campo Direcionamento do estudo");
-    assert.equal(dir.value, "dpe");
-    dir.value = "tj";
-    a.d.querySelector("#aj").dispatchEvent(new a.dom.window.Event("submit", { bubbles: true, cancelable: true }));
-    assert.equal(a.run("S.ajustes.direcao"), "tj");
+    assert.equal(a.d.querySelector("#a-direcao"), null, "Ajustes não tem mais Direcionamento do estudo");
   } finally { a.close(); }
 });

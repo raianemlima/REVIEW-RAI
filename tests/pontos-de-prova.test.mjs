@@ -7,12 +7,13 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { webcrypto as crypto, randomBytes } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { PYTHON } from "./python.mjs";
 import { parDaSenha, ehSelado } from "../ferramentas/ci/leiseca_selada.mjs";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const conversor = join(raiz, "ferramentas/conteudo/pontos_de_prova.py");
 const b64 = u => Buffer.from(u).toString("base64");
-const py = (...args) => spawnSync("python3", ["-I", conversor, ...args], { encoding: "utf8" });
+const py = (...args) => spawnSync(PYTHON, ["-I", conversor, ...args], { encoding: "utf8" });
 
 // Conteúdo 100% fictício: o repositório é público e o material de estudo real nunca entra aqui.
 const MD = `# Primeiro capítulo fictício
@@ -129,7 +130,7 @@ const FIX_TRIB = {
 test("ligar_pontos_de_prova.py liga assunto do edital à seção certa, com a âncora do leitor do app", () => {
   const pasta = mkdtempSync(join(tmpdir(), "pdp-lig-"));
   writeFileSync(join(pasta, "pdp-tributario.json"), JSON.stringify(FIX_TRIB));
-  const r = spawnSync("python3", ["-I", "-c", `
+  const r = spawnSync(PYTHON, ["-I", "-c", `
 import sys, json
 sys.path.insert(0, ${JSON.stringify(join(raiz, "ferramentas/conteudo"))})
 import ligar_pontos_de_prova as L

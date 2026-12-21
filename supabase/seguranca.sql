@@ -17,7 +17,8 @@ select grantee, privilege_type from information_schema.routine_privileges where 
 -- ============ 2) Assinatura com validade (pode rodar já) ============
 -- Validade da assinatura. Vazio (null) = sem prazo, para não cortar quem foi liberado à mão antes do Asaas.
 alter table public.liberados add column if not exists valido_ate timestamptz;
--- Um e-mail por linha (o Asaas atualiza a linha existente em vez de duplicar).
+-- Um e-mail por linha (o Asaas atualiza a linha existente em vez de duplicar). Se email já for a chave primária da tabela,
+-- este índice é repetido e pode sair (passo 8.2).
 create unique index if not exists liberados_email_unico on public.liberados (email);
 
 -- Impede a criação de contas por senha ou código para e-mails sem liberação ativa.
@@ -227,3 +228,27 @@ begin
 end $$;
 revoke all on function public.hook_before_user_created(jsonb) from public, anon, authenticated;
 grant execute on function public.hook_before_user_created(jsonb) to supabase_auth_admin;
+
+-- ============ 8) Avisos do painel do Supabase (Advisors), lidos em 21/12/2026 ============
+-- Nenhum passo apaga dado. Rode um por vez e leia o resultado.
+
+-- 8.1) Desempenho: as regras (policies) de public.progresso chamam auth.uid() a cada linha. Com (select auth.uid()) o Postgres
+--      avalia uma vez por consulta. A regra continua a mesma: cada pessoa só lê e grava a própria linha (coluna user_id).
+alter policy "ler o próprio" on public.progresso using ((select auth.uid()) = user_id);
+alter policy "criar o próprio" on public.progresso with check ((select auth.uid()) = user_id);
+alter policy "atualizar o próprio" on public.progresso using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+alter policy "apagar o próprio" on public.progresso using ((select auth.uid()) = user_id);
+
+-- 8.2) Índice repetido: email já é a chave primária de public.liberados (liberados_pkey), então liberados_email_unico é idêntico
+--      e só custa escrita. O "on conflict (email)" de asaas_aplicar continua valendo pela chave primária. Confira antes:
+--        select indexname, indexdef from pg_indexes where schemaname = public and tablename = liberados;
+--      Só rode se aparecerem os dois índices sobre (email):
+-- drop index if exists public.liberados_email_unico;
+
+-- 8.3) Proteção contra senha vazada (HaveIBeenPwned): ligar em Authentication → Sign In / Providers → Password →
+--      "Prevent use of leaked passwords". Não é SQL. O gate já traduz a recusa ("pwned", "leaked") para
+--      "Senha fraca: use pelo menos 8 caracteres, misturando letras e números".
+
+-- 8.4) Os demais avisos são intencionais e não precisam de ação: chave_do_app é security definer e executável por
+--      authenticated de propósito (parte 2); asaas_log, chave_acessos, chave_app e liberados têm RLS ligada sem policy
+--      porque só o painel e as funções security definer acessam essas tabelas.

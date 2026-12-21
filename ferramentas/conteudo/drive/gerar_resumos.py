@@ -42,7 +42,7 @@ MATERIAS = {
             "Ato infracional e medidas socioeducativas"]),
 }
 JUNTAR = {"execucao_penal": "processo_penal"}   # poucos assuntos: viram o capítulo "Execução penal" de Processo Penal
-EDITAIS = {"rn-2025": "DPE/RN", "tjpb-2026": "TJPB", "df-2026": "DPDF"}
+EDITAIS = {"rn-2025": "DPE/RN", "df-2026": "DPDF"}
 # assunto de outra disciplina do edital que o resumo cobre por inteiro
 EXTRA = {"df-2026:d006_t007": "civil-042"}   # Noções de informática: "noções básicas da Lei 13.709/2018" -> LGPD
 CURSO = re.compile(r"cp ?iuris|reta final|dpe ?full|ouse\b|pro leges|mege\b|estrat[eé]gia concursos|cursinho|dizer o direito|e-?book", re.I)

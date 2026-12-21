@@ -4,22 +4,16 @@ Os cartões são de **revisão**. Um cartão novo só entra na revisão diária 
 
 ## Como funciona
 
-1. Em **Ajustes → Direcionamento do estudo**, escolha **Defensoria (DPE)** ou **Tribunal (TJPB)**. O padrão é Defensoria.
-2. No **Cronograma**, depois de estudar um assunto, marque **Estudei este assunto**. A caixa aparece no card "assuntos de hoje" em Hoje e em cada bloco da semana do ciclo, para registrar também o que você já estudou antes.
-3. Os cartões ligados àquele assunto passam a entrar na revisão, respeitando a meta diária, o tempo e o teto de cartões novos de Ajustes. O app avisa quantos entraram.
+1. No **Cronograma**, depois de estudar um assunto, marque **Estudei este assunto**. A caixa aparece no card "assuntos de hoje" em Hoje e em cada bloco da semana do ciclo, para registrar também o que você já estudou antes.
+2. Os cartões ligados àquele assunto passam a entrar na revisão, respeitando a meta diária, o tempo e o teto de cartões novos de Ajustes. O app avisa quantos entraram.
 
 Cada bloco do Cronograma mostra quantos cartões o assunto libera ("Ao marcar, N cartões novos entram na revisão") ou quantos já estão na revisão.
 
-## Direção
-
-- **Tribunal (TJPB):** valem os assuntos marcados no edital do TJPB 2026.
-- **Defensoria (DPE):** valem os assuntos marcados nos editais de Defensoria do Cronograma (DPE/RN, DPDF e os demais).
-
-Um assunto marcado no edital da outra direção fica registrado. Ele libera cartões quando você troca a direção em Ajustes.
+Valem os assuntos marcados em qualquer edital de Defensoria do Cronograma (DPE/RN, DPDF, DPE/AM e os demais). Um registro de edital que não está mais no catálogo fica guardado, mas não libera cartão.
 
 ## O que não muda
 
-- Cartões que já estavam na revisão seguem o FSRS nas datas marcadas, em qualquer direção.
+- Cartões que já estavam na revisão seguem o FSRS nas datas marcadas.
 - Meus cartões (criados por você) sempre entram.
 - Escolhas explícitas continuam livres: estudar uma lei na Lei seca, sessão por tema, jurisprudência, provas, simulado e treino de 2ª fase.
 - Desmarcar "Estudei este assunto" tira da revisão só os cartões ainda não vistos daquele assunto.

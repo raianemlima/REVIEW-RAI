@@ -1,7 +1,7 @@
 // Review DPE · service worker
 // Offline: o app e as fontes ficam guardados no aparelho. Atualização: a versão nova espera o aviso "Atualizar".
-const CACHE = "review-dpe-assuntos-v32", DADOS = "revisao-dpe-dados";
-const CORE = ["./", "index.html", "deck.enc", "app-src.txt", "arquivos/metacognicao.js", "arquivos/cronograma-taxonomia.js", "arquivos/cronograma-conteudo.js", "arquivos/cronograma-motor.js", "arquivos/cronograma.js", "arquivos/cronograma-pesos.js", "arquivos/cronograma.css", "arquivos/interface.js", "arquivos/organizacao.js", "arquivos/interface.css", "arquivos/dashboard-editais.js", "arquivos/dashboard-editais.css", "manifest.webmanifest", "privacidade.html", "termos.html", "direitos-humanos-dpesp.html", "plano-dpdf-2026.html", "plano-dpeam-2026.html", "plano-tjpb-2026.html", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
+const CACHE = "review-dpe-assuntos-v33", DADOS = "revisao-dpe-dados";
+const CORE = ["./", "index.html", "deck.enc", "app-src.txt", "arquivos/metacognicao.js", "arquivos/cronograma-taxonomia.js", "arquivos/cronograma-conteudo.js", "arquivos/cronograma-motor.js", "arquivos/cronograma.js", "arquivos/cronograma-pesos.js", "arquivos/cronograma.css", "arquivos/interface.js", "arquivos/organizacao.js", "arquivos/interface.css", "arquivos/dashboard-editais.js", "arquivos/dashboard-editais.css", "manifest.webmanifest", "privacidade.html", "termos.html", "direitos-humanos-dpesp.html", "plano-dpdf-2026.html", "plano-dpeam-2026.html", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
   "fonts/fonts.css", "fonts/ibm-plex-sans-latin-400-normal.woff2", "fonts/ibm-plex-sans-latin-500-normal.woff2", "fonts/ibm-plex-sans-latin-600-normal.woff2",
   "fonts/ibm-plex-mono-latin-400-normal.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2",
   "fonts/newsreader-latin-400-normal.woff2", "fonts/newsreader-latin-500-normal.woff2", "fonts/newsreader-latin-600-normal.woff2", "fonts/newsreader-latin-400-italic.woff2", "fonts/rubik-latin-wght-normal.woff2"];
@@ -31,7 +31,7 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(r => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
-  }).catch(() => caches.match("index.html"))));
+  }).catch(() => e.request.mode === "navigate" ? caches.match("index.html") : Response.error())));   // só a navegação cai no app offline; dado (JSON, módulo) falha de verdade em vez de virar HTML
 });
 
 // ---- lembrete diário (Android/Chrome com o app instalado: Periodic Background Sync) ----

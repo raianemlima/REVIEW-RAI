@@ -6,10 +6,11 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { JSDOM } from "jsdom";
 
-const raiz = new URL("..", import.meta.url).pathname;
+const raiz = fileURLToPath(new URL("..", import.meta.url));
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const app = readFileSync(new URL("../app-src.txt", import.meta.url), "utf8").replace(/\nboot\(\);\s*$/, "\n");
 const motorStart = html.indexOf("// Motor de revisão:");
@@ -29,7 +30,7 @@ function ambiente(cartoes = [], leiseca = []) {
   return { dom, run, d: dom.window.document, close: () => dom.window.close() };
 }
 
-test("a barra fica com o essencial; Tribunal aparece na direção Tribunal", async () => {
+test("a barra fica com o essencial", async () => {
   assert.ok(navHtml, "barra de abas no index.html");
   const a = ambiente();
   try {
@@ -37,9 +38,7 @@ test("a barra fica com o essencial; Tribunal aparece na direção Tribunal", asy
     const visiveis = () => [...a.d.querySelectorAll("#tabs button[role=tab]")].filter(b => !b.hidden).map(b => b.dataset.tab);
     assert.deepEqual(visiveis(), ["hoje", "cronograma", "sessao", "biblioteca", "leiseca", "estatisticas"], "Plano (Cronograma) fixo ao lado de Hoje");
     assert.equal(a.d.querySelector("#tab-cronograma").textContent, "Plano");
-    a.run('S.ajustes.direcao="tj";go("hoje")'); await tick();
-    assert.ok(visiveis().includes("tribunal"));
-    a.run('S.ajustes.direcao="dpe";go("informativos")'); await tick();
+    a.run('go("informativos")'); await tick();
     assert.equal(a.d.querySelector("#tab-sessao").getAttribute("aria-selected"), "true", "aba aberta por Estudar marca Estudar");
     a.run('go("cronograma")'); await tick();
     assert.equal(a.d.querySelector("#tab-cronograma").getAttribute("aria-selected"), "true", "Plano marcado no Cronograma");
@@ -140,10 +139,8 @@ test("Hoje: roteiro em três passos e o resto recolhido em Mais, sem duplicar ao
     a.run("renderHoje()"); await tick(); a.run("renderHoje()"); await tick();
     assert.equal(a.d.querySelectorAll(".hoje-guia").length, 1);
     assert.equal(a.d.querySelectorAll("#hojeMais").length, 1);
-    // trocar a direção no próprio roteiro
-    a.d.querySelector('[data-hg-dir="tj"]').click(); await tick();
-    assert.equal(a.run("S.ajustes.direcao"), "tj");
-    assert.match(a.d.querySelector('.hoje-guia [data-passo="1"] .hg-dica').textContent, /TJPB/);
+    assert.match(a.d.querySelector('.hoje-guia [data-passo="1"] .hg-dica').textContent, /Defensoria/);
+    assert.equal(a.d.querySelector('.hoje-guia .hg-dir'), null, "sem seletor de direção: o app é só de Defensoria");
   } finally { a.close(); }
 });
 

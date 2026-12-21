@@ -18,7 +18,7 @@ O programa tem `cargo: "servidor"`, então fica **fora do relatório de frequên
 
 O item 9.2 define a nota como a média ponderada das notas de Conhecimentos Gerais (peso 1) e de Específicos (peso 2), cada uma de 0 a 10. Como cada nota é medida sobre o próprio número de questões (20 e 40), a conta se reduz a `(acertos Gerais + acertos Específicos) ÷ 6`: **toda questão vale o mesmo**, e os Específicos respondem por 40/60 da nota, não por 80%.
 
-Por isso o perfil de pesos usa `tipo: "questoes"` (como o TJPB) e não "pontos" (como a DPDF), em que o valor é questões × peso. Nota mínima de 6,00 (item 9.3) equivale a **36 acertos em 60**, supondo conversão linear para a escala 0 a 10; o edital não detalha a fórmula. Os testes fixam essa aritmética em `tests/plano-dpeam-2026.test.mjs` e `tests/cronograma-percentuais.test.mjs`.
+Por isso o perfil de pesos usa `tipo: "questoes"` e não "pontos" (como a DPDF), em que o valor é questões × peso. Nota mínima de 6,00 (item 9.3) equivale a **36 acertos em 60**, supondo conversão linear para a escala 0 a 10; o edital não detalha a fórmula. Os testes fixam essa aritmética em `tests/plano-dpeam-2026.test.mjs` e `tests/cronograma-percentuais.test.mjs`.
 
 O edital não divide as 20 questões gerais entre as três rubricas nem as 40 específicas entre as oito. A divisão igual (6,67 e 5 questões) é **hipótese de tempo, não peso oficial**, e está dita assim na `nota` do perfil.
 

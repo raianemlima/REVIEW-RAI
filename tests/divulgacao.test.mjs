@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const ler = caminho => readFile(new URL(`../${caminho}`, import.meta.url), "utf8");
 
 test("materias-dpe.html está em dia com o relatório dos editais", () => {
-  execFileSync(process.execPath, [new URL("../ferramentas/divulgacao/gerar_materias.mjs", import.meta.url).pathname, "--conferir"], { stdio: "pipe" });
+  execFileSync(process.execPath, [fileURLToPath(new URL("../ferramentas/divulgacao/gerar_materias.mjs", import.meta.url)), "--conferir"], { stdio: "pipe" });
 });
 
 test("material gratuito: resumo aberto, restante só após cadastro com consentimento", async () => {

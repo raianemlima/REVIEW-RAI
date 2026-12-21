@@ -11,6 +11,7 @@ import { promisify } from "node:util";
 import { test } from "node:test";
 import vm from "node:vm";
 import { JSDOM } from "jsdom";
+import { PYTHON } from "./python.mjs";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const run = promisify(execFile);
@@ -23,7 +24,7 @@ async function converter(md, mapa, perfil = "apostila") {
   const args = ["-I", conversor, "--perfil", perfil];
   if (mapa) { await writeFile(join(pasta, "m.json"), JSON.stringify(mapa)); args.push("--mapa", join(pasta, "m.json")); }
   try {
-    const r = await run("python3", [...args, join(pasta, "a.md"), join(pasta, "o.json")]);
+    const r = await run(PYTHON, [...args, join(pasta, "a.md"), join(pasta, "o.json")]);
     return { ok: true, stdout: r.stdout, ebook: JSON.parse(await readFile(join(pasta, "o.json"), "utf8")) };
   } catch (e) { return { ok: false, stderr: String(e.stderr || e.message), stdout: String(e.stdout || "") }; }
 }

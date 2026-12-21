@@ -5,10 +5,11 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { PYTHON } from "./python.mjs";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const script = join(raiz, "ferramentas/conteudo/estudo_md.py");
-const py = (...args) => spawnSync("python3", [script, ...args], { encoding: "utf8" });
+const py = (...args) => spawnSync(PYTHON, [script, ...args], { encoding: "utf8" });
 const ler = p => JSON.parse(readFileSync(p, "utf8"));
 
 // Conteúdo 100% fictício: o repositório é público e o estudo real nunca entra aqui.

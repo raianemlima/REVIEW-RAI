@@ -4,7 +4,7 @@ O app tem muitos recursos. Para o aluno não se perder, as telas mostram primeir
 
 ## Hoje: próximo passo e três passos
 
-No topo: a direção do estudo (**Defensoria** ou **Tribunal · TJPB**, troca em um toque), os contadores com legenda (**🎯 N dias para a prova**, **🔥 N dias seguidos**) e o progresso do dia ("Hoje: 1 de 2 assuntos estudados · 4 de 10 cartões revisados").
+No topo: os contadores com legenda (**🎯 N dias para a prova**, **🔥 N dias seguidos**) e o progresso do dia ("Hoje: 1 de 2 assuntos estudados · 4 de 10 cartões revisados").
 
 Logo abaixo, o **Próximo passo**: um único botão para o que fazer agora.
 
@@ -25,14 +25,14 @@ Todo o resto (ajuste da meta diária, sua semana, fila de revisão, reflexão, p
 
 ## Estudar
 
-- **Ler e aprender** mostra Aprofundamento (com os resumos por matéria), Lei seca e Informativos; os demais materiais ficam em "Mais materiais de leitura". Tribunal aparece na direção Tribunal.
+- **Ler e aprender** mostra Aprofundamento (com os resumos por matéria), Lei seca e Informativos; os demais materiais ficam em "Mais materiais de leitura".
 - Os modos ainda sem conteúdo ("Sem cartões ainda") ficam em "Modos que liberam conforme você estuda".
 - Sem nenhum erro registrado, a seção "Consertar os erros" some.
 - Sem cartões para revisar, o quadro "Próximo bloco" some: o caminho está em Hoje.
 
 ## Barra de navegação
 
-Hoje · **Plano** (o Cronograma) · Estudar · Biblioteca · Lei seca · Progresso, e Tribunal na direção Tribunal. Informativos, Defensoria e Teses continuam em Estudar → Ler e aprender; abertos por lá, a barra marca Estudar.
+Hoje · **Plano** (o Cronograma) · Estudar · Biblioteca · Lei seca · Progresso. Informativos, Defensoria e Teses continuam em Estudar → Ler e aprender; abertos por lá, a barra marca Estudar.
 
 ## Atualização do app instalado
 

@@ -3,7 +3,7 @@
 // Hoje abre com o "Próximo passo": um botão para o que fazer agora (ler os trechos do assunto pendente, revisar,
 // retomar). Abaixo, um roteiro de três passos, na ordem em que o app funciona:
 //   1. Estude o assunto de hoje (cada assunto com botões diretos: trechos, lei seca, questões; e "Marcar como estudado");
-//   2. Revise os cartões (só entram cartões de assunto já estudado, na direção escolhida);
+//   2. Revise os cartões (só entram cartões de assunto já estudado);
 //   3. Pratique com questões (opcional).
 // O que é acompanhamento (semana, fila, reflexão, recursos, instalar) fica em "Mais", recolhido.
 // Estudar mostra primeiro o que está disponível; modos ainda sem conteúdo e leituras extras ficam recolhidos.
@@ -15,10 +15,8 @@
   if (window.__organizacaoInstalada) return;
   const $o = (s, r = document) => r.querySelector(s);
   const ABAS_RECOLHIDAS = ["informativos", "defensoria", "teses"];   // continuam em Estudar → Ler e aprender
-  const LEITURA_PRINCIPAL = ["goEb", "leiseca", "informativos", "tribunal"];
-  const direcao = () => (typeof S === "object" && S.ajustes && S.ajustes.direcao === "tj") ? "tj" : "dpe";
+  const LEITURA_PRINCIPAL = ["goEb", "leiseca", "informativos"];
   const escO = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const salvar = () => { try { if (typeof queue === "function") queue("ajustes"); } catch (e) {} };
 
   function estilo() {
     if ($o("#orgEstilo")) return;
@@ -29,10 +27,6 @@
 .hg-topo h2 { margin: 2px 0 0; font: 700 1.35rem/1.2 var(--f-ui); }
 .hg-topo small { color: var(--accent); font: 700 .72rem var(--f-ui); letter-spacing: .08em; text-transform: uppercase; }
 .hg-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-.hg-dir { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; margin: 8px 0 4px; background: var(--bg); }
-.hg-dir button { border: 0; background: none; color: var(--muted); font: 600 .82rem var(--f-ui); padding: 6px 12px; border-radius: 999px; cursor: pointer; min-height: 32px; }
-.hg-dir button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.hg-dir-txt { color: var(--muted); font-size: .8rem; margin: 0 0 6px; }
 .hg-progresso { color: var(--muted); font-size: .85rem; margin: 2px 0 10px; }
 .hg-proximo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 16px; padding: 14px 16px; margin: 4px 0 6px; }
 .hg-proximo-tx { display: grid; gap: 2px; min-width: 0; flex: 1 1 260px; }
@@ -97,7 +91,6 @@
   function navegacao() {
     const tabs = $o("#tabs"); if (!tabs) return;
     for (const aba of ABAS_RECOLHIDAS) { const b = $o(`#tab-${aba}`); if (b) b.hidden = true; }
-    const trib = $o("#tab-tribunal"); if (trib) trib.hidden = direcao() !== "tj";
     if (!$o("#tab-cronograma")) {   // o plano (Cronograma) com lugar fixo na barra, logo depois de Hoje
       const b = document.createElement("button");
       b.setAttribute("role", "tab"); b.dataset.tab = "cronograma"; b.id = "tab-cronograma"; b.setAttribute("aria-selected", String(typeof S === "object" && S.tab === "cronograma"));
@@ -158,11 +151,9 @@
         Object.assign(R, { restante: p.due.length + p.newToday.length, concluida: !!d.concluida, n: b.q.length, min: b.minutos, feitos: Math.min(d.feitos, d.meta), meta: d.meta });
         R.aberta = !!(S.session && S.session.ui && S.session.modo === "plano" && S.session.dia === today());
       } catch (e) {}
-      const dir = direcao();
       const h = new Date().getHours(), oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
       guia = document.createElement("section"); guia.className = "hoje-guia"; guia.setAttribute("aria-label", "Seu estudo de hoje");
       guia.innerHTML = `<div class="hg-topo"><div><small>${oi}</small><h2>Seu estudo de hoje</h2></div><span class="hg-pills"></span></div>
-        <div class="hg-dir" role="group" aria-label="Direcionamento do estudo"><button type="button" data-hg-dir="dpe" aria-pressed="${dir === "dpe"}">Defensoria</button><button type="button" data-hg-dir="tj" aria-pressed="${dir === "tj"}">Tribunal · TJPB</button></div>
         <p class="hg-progresso"></p><div class="hg-proximo" hidden></div><ol class="hg-passos"></ol>`;
       const pills = hero.querySelector(".pills");
       if (pills) {   // contadores com legenda
@@ -182,7 +173,7 @@
       // passo 1: estudar o conteúdo
       const p1 = temPlano
         ? passo(1, diaLivre ? "Dia livre no seu cronograma" : estudou ? (nAss > 1 ? "Assuntos de hoje estudados" : "Assunto de hoje estudado") : (nAss > 1 ? `Estude os ${nAss} assuntos de hoje` : "Estude o assunto de hoje"), diaLivre ? "Seu ciclo continua no próximo dia de estudo." : estudou ? "Os cartões deles já estão na sua revisão." : "Use os botões de cada assunto. Ao terminar, marque como estudado: os cartões dele entram na revisão.", estudou || diaLivre ? "feito" : "agora")
-        : passo(1, "Monte seu cronograma", dir === "tj" ? "Escolha o edital do TJPB, as horas e os dias. O app indica o assunto de cada dia." : "Escolha o edital da sua Defensoria, as horas e os dias. O app indica o assunto de cada dia.", "agora");
+        : passo(1, "Monte seu cronograma", "Escolha o edital da sua Defensoria, as horas e os dias. O app indica o assunto de cada dia.", "agora");
       if (cr && temPlano && (estudou || diaLivre)) {   // passo feito: o conteúdo fica recolhido para o passo 2 aparecer
         const det = document.createElement("details"); det.className = "hg-feito-det";
         det.innerHTML = `<summary>${diaLivre ? "Ver o cronograma" : "Ver o assunto de hoje"}</summary>`; det.appendChild(cr);
@@ -207,12 +198,6 @@
       ol.appendChild(p3);
       main.prepend(guia);
       proximoPasso(guia, { cr, temPlano, R });
-      guia.querySelectorAll("[data-hg-dir]").forEach(b => b.addEventListener("click", () => {
-        if (!S.ajustes || S.ajustes.direcao === b.dataset.hgDir) return;
-        S.ajustes.direcao = b.dataset.hgDir; salvar();
-        if (typeof toast === "function") toast(`Direção: ${b.dataset.hgDir === "tj" ? "Tribunal (TJPB)" : "Defensoria"}. Cartões novos vêm dos assuntos estudados nesta direção.`);
-        renderHoje();
-      }));
       guia.querySelectorAll("[data-hg-ir]").forEach(b => b.addEventListener("click", () => { if (b.dataset.hgIr === "sessao") S.session = null; go(b.dataset.hgIr); }));
       guia.querySelectorAll("[data-hg-start]").forEach(b => b.addEventListener("click", () => $o("#start")?.click()));
       guia.querySelectorAll("[data-hg-leve]").forEach(b => b.addEventListener("click", () => $o("#hojeLeve")?.click()));
@@ -254,7 +239,7 @@
     if (ler) {
       const tiles = [...ler.querySelectorAll(":scope > .es-t")];
       const chave = t => t.id || t.dataset.estab || "";
-      const extras = tiles.filter(t => !LEITURA_PRINCIPAL.includes(chave(t)) || (chave(t) === "tribunal" && direcao() !== "tj"));
+      const extras = tiles.filter(t => !LEITURA_PRINCIPAL.includes(chave(t)));
       // Aprofundamento (resumos por matéria) primeiro
       const eb = tiles.find(t => t.id === "goEb"); if (eb) ler.prepend(eb);
       recolher(ler, extras, "Mais materiais de leitura");
