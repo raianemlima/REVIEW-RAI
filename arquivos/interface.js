@@ -41,7 +41,7 @@
   // Título da página no cabeçalho: usa o rótulo da aba quando existe; rotas sem aba têm nome próprio.
   const TITULOS = { busca: "Busca", ajustes: "Ajustes", prova: "Provas", ouvir: "Ouvir", jogo: "Jogo", cronograma: "Cronograma", caderno: "Caderno", preparo: "Preparo", metodos: "Métodos de estudo", incidencia: "Incidência", estatisticas: "Progresso" };
   // Grupos do menu lateral: o rótulo aparece acima do primeiro item visível de cada grupo.
-  const GRUPOS = [["Rotina", ["hoje", "sessao"]], ["Conteúdo", ["biblioteca", "leiseca", "informativos", "novidades", "defensoria", "teses", "doutrina"]], ["Acompanhamento", ["estatisticas"]]];
+  const GRUPOS = [["Rotina", ["hoje", "sessao"]], ["Conteúdo", ["biblioteca", "leiseca", "informativos", "novidades", "defensoria", "teses", "tesesstj", "doutrina"]], ["Acompanhamento", ["estatisticas"]]];
   const MENU_KEY = "revisao-dpe-menu";
   function tituloDe(tab) {
     const rotulo = $rd("#tab-" + tab + " span")?.textContent?.trim();

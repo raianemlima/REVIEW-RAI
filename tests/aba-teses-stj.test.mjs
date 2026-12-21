@@ -74,6 +74,10 @@ test("aba Teses STJ publicada: menu, estilo, rota e atalho em Hoje, uma vez cada
   assert.equal(html.split('id="tab-teses"').length - 1, 1);
   assert.equal(html.split("/* ---- aba Teses STJ (Jurisprudência em Teses) ---- */").length - 1, 1);
   assert.equal(app.split("// ===================== aba Teses STJ: Jurisprudência em Teses").length - 1, 1);
-  assert.equal(app.split("teses: typeof renderTesesSTJ").length - 1, 1);
-  assert.equal(app.split('tab: "teses"').length - 1, 1);
+  // rota própria: "teses" é a aba Teses dos tribunais (RG/repetitivos); com a mesma chave a do STJ ficava inacessível
+  assert.equal(html.split('id="tab-tesesstj"').length - 1, 1);
+  assert.equal(app.split("tesesstj: typeof renderTesesSTJ").length - 1, 1);
+  assert.equal(app.split("typeof renderTesesSTJ ===").length - 1, 1, "só a rota tesesstj chama renderTesesSTJ");
+  assert.equal(app.split('tab: "tesesstj"').length - 1, 1);
+  assert.match(app, /teses: renderTeses\b/, "a aba Teses dos tribunais continua na rota teses");
 });

@@ -110,7 +110,18 @@ Resultados em quatro grupos, com contagem visível no cabeçalho do bloco:
 |---|---|---|
 | Assunto/tema | cartões conceito, comparativo, tese defensiva, certo/errado | Biblioteca filtrada pelo ID do cartão |
 | Lei e lei seca | cartões `lei_seca` e diplomas da Lei seca (com até 3 artigos sobre o assunto) | aba Lei seca no diploma/artigo |
-| Súmulas e jurisprudência | cartões `jurisprudencia`, teses (RG/repetitivos) e súmulas | Teses (busca pelo processo/tema) ou Defensoria (ramo) |
+| Súmulas e jurisprudência | cartões `jurisprudencia`, teses (RG/repetitivos), súmulas, julgados dos Informativos STF/STJ e teses da Jurisprudência em Teses do STJ | Teses (busca pelo processo/tema), Defensoria (ramo), Informativos (busca pelo processo) ou Teses STJ (edição aberta) |
 | Questões | questões reais das provas e cartões de múltipla escolha | Provas, abrindo a questão |
 
 Critérios: título do assunto (sem numeração e subitens) reduzido a raízes de palavras, números das leis citadas no item do edital (`Lei nº 11.343/2006` → `11343`), referências numeradas (Súmula/SV/Tema) e compatibilidade da disciplina (ID do baralho ou ramo/matéria). Itens de outra disciplina só entram por referência citada. É busca por correspondência, não curadoria: a interface avisa isso e, sem resultado interno, abre as fontes oficiais externas. Navegar pelos atalhos não cria nem altera estado FSRS. Testes: `tests/cronograma-busca.test.mjs`.
+
+### Informativos e Jurisprudência em Teses no Cronograma
+
+Os Informativos (8,7 MB) e a Jurisprudência em Teses do STJ (2,7 MB) só baixam quando a aba abre, então a ligação com os assuntos é calculada antes, com o mesmo critério das teses e súmulas (`relacionarJulgados` em `arquivos/cronograma-motor.js`), comparando o assunto com o título, a tese e o processo de cada julgado (sem o resumo, que trazia falsos acertos) e dando mais peso ao assunto no título. O resultado fica em `arquivos/cronograma-juris.json` (~770 KB: total por assunto e os 3 primeiros julgados), que o Cronograma baixa uma vez e o service worker guarda.
+
+- Gerar: `node ferramentas/conteudo/cronograma_juris.mjs` (cerca de 1 minuto). A publicação gera de novo a cada push, então o índice acompanha informativos, teses e editais novos. `--checar` só confere se o arquivo está em dia.
+- Sem o índice (primeira abertura sem internet), o Cronograma mostra só o conteúdo do baralho.
+- Cobertura medida em 21/12/2026 com as fontes públicas (sem os cartões cifrados do baralho): assuntos com alguma súmula ou julgado passaram de 38% para 69% (3.864 de 5.976 ganharam julgados). Restam 1.832 sem nada, 146 deles em matérias sem jurisprudência típica (Português, História, Geografia etc.); os demais concentram-se em Difusos e Coletivos, Civil, Direitos Humanos e Processo Penal.
+- Precisão numa amostra de 40 assuntos: o primeiro julgado era pertinente em cerca de 27, fraco em 5 e errado em 8. Os erros vêm de títulos de uma palavra ambígua ("Recursos" do processo × destinação de recursos). É busca por correspondência, não curadoria.
+
+Teste: `tests/cronograma-juris.test.mjs`.

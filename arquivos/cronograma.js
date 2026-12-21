@@ -139,14 +139,37 @@
     if (!_fontesApp || _fontesApp.k !== k || _fontesApp.f.cartoes !== deck.cartoes) _fontesApp = { k, f: { cartoes: deck.cartoes || [], leiseca: deck.leiseca || [], teses: teses || [], sumulas: sumulas || [], provas: provas || [] } };
     return _fontesApp.f;
   }
+  // julgados dos Informativos e da Jurisprudência em Teses do STJ: o índice é calculado na publicação
+  // (ferramentas/conteudo/cronograma_juris.mjs) e baixado uma vez; o service worker guarda para o uso offline
+  let _juris = null, _jurisTentou = 0;
+  function jurisIndice() {
+    if (_juris || typeof fetch !== 'function' || Date.now() - _jurisTentou < 60000) return _juris;
+    _jurisTentou = Date.now();
+    let pedido; try { pedido = fetch('arquivos/cronograma-juris.json'); } catch (_) { return _juris; }
+    Promise.resolve(pedido).then(r => r && r.ok ? r.json() : null).then(j => {
+      if (!j || !j.assuntos) return;
+      _juris = j; _relCache.clear();
+      const ativo = typeof document !== 'undefined' && document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+      if (!ativo && typeof S === 'object' && ['cronograma', 'hoje'].includes(S.tab) && typeof go === 'function') go(S.tab);
+    }).catch(() => {});
+    return _juris;
+  }
+  function julgadosDoAssunto(p, b) {
+    const J = jurisIndice(), cid = p.conteudoId || (p.editalId !== 'comum' ? p.editalId : '');
+    const a = J && J.assuntos[motor().chaveTopico(cid, b.disciplinaId, b.topicoId)];
+    if (!a) return null;
+    return { total: a[0], itens: a[1].map(i => { const x = J.itens[i] || []; return { fonte: x[0], k: 'j' + i, s: 0, item: { trib: x[1], rot: x[2], tit: x[3], txt: x[4], q: x[5], ed: x[6] }, motivo: 'mesmo assunto' }; }) };
+  }
   const _relCache = new Map();
   function conteudoRelacionado(p, b) {
-    const f = fontesApp(), t = b.objeto || {}, k = `${p.conteudoId}:${b.disciplinaId}:${b.topicoId}:${f.cartoes.length}:${f.teses.length}:${f.provas.length}`;
+    const f = fontesApp(), t = b.objeto || {}, k = `${p.conteudoId}:${b.disciplinaId}:${b.topicoId}:${f.cartoes.length}:${f.teses.length}:${f.provas.length}:${jurisIndice() ? 1 : 0}`;
     if (_relCache.has(k)) return _relCache.get(k);
     const d = disciplina(b.disciplinaId, p), ids = [...disciplinaDeckIds(b.disciplinaId, p)];
     const nomes = [d.nome, b.nome, ...(d.canonicais || []).map(c => DISC_MAP[c]?.nome), ...ids.map(id => (f.cartoes.length && typeof DISC === 'object' ? DISC[id]?.nome : ''))].filter(Boolean);
     const r = motor().relacionarConteudo ? motor().relacionarConteudo(f, { titulo: t.titulo, texto: t.texto, leis: t.leis, juris: t.juris, discIds: ids, discNomes: nomes }) : null;
     if (r) r.disciplinaId = ids.find(id => f.cartoes.some(c => c.disc === id)) || '';
+    const jul = r && julgadosDoAssunto(p, b);
+    if (jul) { r.juris = { total: r.juris.total + jul.total, itens: [...r.juris.itens, ...jul.itens] }; r.total += jul.total; }
     if (_relCache.size > 400) _relCache.clear(); _relCache.set(k, r); return r;
   }
   // ---- revisão depois do estudo: cartão novo só entra na revisão diária quando o assunto foi marcado "Estudei este assunto"
@@ -256,10 +279,12 @@
     if (x.fonte === 'leiseca') { const d = x.item, arts = x.artigos || []; return `<li><b>${escLocal(d.nome || d.curto || d.id)}</b><span>${arts.length ? 'Artigos sobre o assunto: ' + arts.map(a => escLocal(a.r || 'art. ' + a.a)).join(', ') : escLocal(x.motivo)}</span><button type="button" class="btn small ghost" ${irAttr({ v: 'lei', dip: d.id, gi: arts[0]?.gi || 0, q: arts.length === 1 ? String(arts[0].a) : '' })}>Ler na Lei seca</button>${arts.length > 1 ? arts.map(a => `<button type="button" class="btn small ghost" ${irAttr({ v: 'lei', dip: d.id, gi: a.gi, q: String(a.a) })}>${escLocal(a.r || 'Art. ' + a.a)}</button>`).join('') : ''}</li>`; }
     if (x.fonte === 'tese') { const t = x.item; return `<li><b>${escLocal(`${t.tribunal || ''} · ${t.tipo || ''}${t.num ? ' ' + t.num : ''}`)}</b><span>${escLocal(resumir(t.texto))}</span><button type="button" class="btn small ghost" ${irAttr({ v: 'tese', q: t.processo || (t.num ? 'tema ' + t.num : resumir(t.texto, 40)) })}>Ver em Teses</button></li>`; }
     if (x.fonte === 'sumula') { const s = x.item; return `<li><b>${escLocal(`${s.tribunal || ''} · ${s.tipo || 'Súmula'}`)}</b><span>${escLocal(resumir(s.enunciado))}</span><button type="button" class="btn small ghost" ${irAttr({ v: 'sum', ramo: s.ramo || '', tri: s.tribunal || '' })}>Ver em Defensoria</button></li>`; }
+    if (x.fonte === 'inf') { const j = x.item; return `<li><b>${escLocal(j.rot)}</b><span>${escLocal(j.tit)}${j.txt ? ' · ' + escLocal(resumir(j.txt)) : ''}</span><button type="button" class="btn small ghost" ${irAttr({ v: 'inf', trib: j.trib, q: j.q })}>Ver em Informativos</button></li>`; }
+    if (x.fonte === 'jt') { const j = x.item; return `<li><b>${escLocal(j.rot)}</b><span>${escLocal(j.tit)} · ${escLocal(resumir(j.txt))}</span><button type="button" class="btn small ghost" ${irAttr({ v: 'jt', q: j.q, ed: j.ed })}>Ver em Teses STJ</button></li>`; }
     if (x.fonte === 'prova') { const q = x.item, P = x.prova; return `<li><b>${escLocal(`${P.nome} · questão ${q.n}`)}</b><span>${escLocal(resumir(q.assunto || q.enunciado))}${q.fonte ? ' · ' + escLocal(q.fonte) : ''}</span><button type="button" class="btn small ghost" ${irAttr({ v: 'prova', id: P.id, mat: q.materia || '', n: q.n })}>Resolver questão</button></li>`; }
     return '';
   }
-  const GRUPOS_REL = [['tema', 'Assunto/tema', 'cartões de conceito, comparativos, teses defensivas e certo/errado', ''], ['lei', 'Lei e lei seca', 'dispositivos e cartões de lei seca', 'lei_seca'], ['juris', 'Súmulas e jurisprudência', 'teses, súmulas e cartões de jurisprudência', 'jurisprudencia'], ['questoes', 'Questões', 'questões reais de provas e cartões de múltipla escolha', 'multipla_escolha']];
+  const GRUPOS_REL = [['tema', 'Assunto/tema', 'cartões de conceito, comparativos, teses defensivas e certo/errado', ''], ['lei', 'Lei e lei seca', 'dispositivos e cartões de lei seca', 'lei_seca'], ['juris', 'Súmulas e jurisprudência', 'teses, súmulas, informativos e cartões de jurisprudência', 'jurisprudencia'], ['questoes', 'Questões', 'questões reais de provas e cartões de múltipla escolha', 'multipla_escolha']];
   function resumoRelacionado(r) {
     if (!r) return '';
     const partes = GRUPOS_REL.filter(([g]) => r[g].total).map(([g, nome]) => `${r[g].total} ${nome.toLowerCase()}`);
@@ -282,6 +307,8 @@
     else if (o.v === 'tese') { S.tsQ = o.q || ''; S.tsRamo = ''; S.tsTri = ''; S.tsTipo = ''; S.tsNovas = false; go('teses'); }
     else if (o.v === 'sum') { S.defTri = o.tri || ''; S.defRamo = o.ramo || ''; go('defensoria'); }
     else if (o.v === 'prova') { S.pvId = o.id; S.pvMat = o.mat || ''; const P = globalOu(() => provasDados(), []).find(x => x.id === o.id), lista = P ? P.questoes.filter(q => !S.pvMat || q.materia === S.pvMat) : []; S.pvI = Math.max(0, lista.findIndex(q => q.n === o.n)); go('prova'); }
+    else if (o.v === 'inf') { S.infF = { trib: o.trib || '', ano: '', area: '', q: o.q || '', tese: false, nao: false, n: globalOu(() => INF_PASSO, 25) }; go('informativos'); }
+    else if (o.v === 'jt') { S.tesF = { ramo: '', q: o.q || '', nao: false, n: globalOu(() => TES_PASSO, 15), abertos: o.ed ? { ['ed' + o.ed]: true } : {} }; go('tesesstj'); }
     else if (o.v === 'busca') { S.buscaQ = o.q || ''; go('busca'); }
     else if (o.v === 'eb') { S.libView = 'ebooks'; S.ebId = o.id; S.ebCap = Number(o.ci) || 0; S.ebAncora = o.a || null; go('biblioteca'); }
   }

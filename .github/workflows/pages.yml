@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Julgados (Informativos e Teses STJ) ligados aos assuntos do Cronograma
+        run: node ferramentas/conteudo/cronograma_juris.mjs
       - name: Montar a pasta do site (só o que é público)
         run: |
           mkdir _site

@@ -1361,6 +1361,7 @@ function renderEstudar() {
   const ler = [
     tile({ tab: "incidencia", i: "🗺️", t: "Mapa de incidência", d: "O que mais cai, o que o baralho cobre e onde você erra, por edital" }),
     tile({ tab: "informativos", i: "📰", t: "Informativos · STF e STJ", d: "Julgados recentes com busca e filtro por matéria" }),
+    tile({ tab: "tesesstj", i: "📚", t: "Teses STJ", d: "Jurisprudência em Teses, por edição, com os julgados" }),
     tile({ tab: "leiseca", i: "⚖️", t: "Lei seca", d: "Os artigos que mais caem, com questões de prova" }),
     tile({ tab: "novidades", i: "📰", t: "Novidades legislativas", d: "Leis, súmulas e teses recentes", n: nNov ? nNov + " novas" : "", novo: !!nNov }),
     nDef ? tile({ tab: "defensoria", i: "🛡️", t: "Defensoria", d: "Súmulas e teses institucionais", n: plural(nDef, "item", "itens") }) : "",
@@ -2837,7 +2838,7 @@ function render() {
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === abaNav)));
   $("#goAjustes")?.setAttribute("aria-pressed", String(S.tab === "ajustes"));
   setTimeout(bindMetodoMini, 0);
-  ({ hoje: renderHoje, sessao: renderSession, biblioteca: renderLib, novidades: renderNov, defensoria: renderDef, teses: typeof renderTesesSTJ === "function" ? renderTesesSTJ : () => {}, informativos: typeof renderInformativos === "function" ? renderInformativos : () => {}, teses: renderTeses, prova: renderProva, doutrina: renderDoutrina, estatisticas: renderStats, ajustes: renderAjustes, cronograma: typeof renderCronograma === "function" ? renderCronograma : () => {}, ouvir: renderOuvir, busca: renderBusca, preparo: renderPreparo, leiseca: renderLeiSeca, metodos: renderMetodos, jogo: renderJogo, caderno: renderCaderno, incidencia: typeof renderIncidencia === "function" ? renderIncidencia : () => {} })[S.tab]();
+  ({ hoje: renderHoje, sessao: renderSession, biblioteca: renderLib, novidades: renderNov, defensoria: renderDef, tesesstj: typeof renderTesesSTJ === "function" ? renderTesesSTJ : () => {}, informativos: typeof renderInformativos === "function" ? renderInformativos : () => {}, teses: renderTeses, prova: renderProva, doutrina: renderDoutrina, estatisticas: renderStats, ajustes: renderAjustes, cronograma: typeof renderCronograma === "function" ? renderCronograma : () => {}, ouvir: renderOuvir, busca: renderBusca, preparo: renderPreparo, leiseca: renderLeiSeca, metodos: renderMetodos, jogo: renderJogo, caderno: renderCaderno, incidencia: typeof renderIncidencia === "function" ? renderIncidencia : () => {} })[S.tab]();
   updNavBadge();
   if (S.tab === "leiseca" || S.tab === "novidades") lsSeletor();
   esVoltar();

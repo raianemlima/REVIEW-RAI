@@ -22,3 +22,5 @@ Apague `cache/` antes se quiser rebaixar edições que o STJ atualizou. Depois s
 ## Código da aba
 
 `python ferramentas/ajustes/aba_teses_stj.py index.html app-src.txt` insere (sem duplicar) o botão do menu, o estilo, a tela, a rota e o atalho em Hoje, a partir de `ferramentas/ajustes/aba_teses_stj/`. Teste: `tests/aba-teses-stj.test.mjs`.
+
+**Rota `tesesstj`.** A aba usava a rota `teses`, que já é a aba Teses dos tribunais (RG/repetitivos): a última chave vencia, e o script de instalação, vendo `tab: "teses"` já presente, também deixava de inserir o atalho em Hoje. Com isso a aba ficava inacessível. Agora a rota, o botão do menu (oculto, como os das outras abas secundárias) e o atalho "Teses STJ" em Hoje usam `tesesstj`, e o `aba.css` foi alinhado ao design system (rodar o script de novo não volta às cores antigas).

@@ -84,7 +84,7 @@ test('cabeçalho mostra o título da página real e o menu agrupa as abas sem cr
     assert.equal(doc.querySelector('#tab-biblioteca').dataset.rdGrupo, 'Conteúdo');
     assert.equal(doc.querySelector('#tab-estatisticas').dataset.rdGrupo, 'Acompanhamento');
     assert.equal(doc.querySelectorAll('[data-rd-grupo]').length, 3);
-    assert.equal(doc.querySelectorAll('#tabs button').length, 11, 'nenhum item de navegação foi criado ou removido');
+    assert.equal(doc.querySelectorAll('#tabs button').length, 12, 'nenhum item de navegação foi criado ou removido (12 com o botão oculto de Teses STJ)');
     a.run(interfaceDesign);
     assert.equal(doc.querySelectorAll('.rd-page').length, 1);
     assert.equal(doc.querySelectorAll('#rdCompactar').length, 1);

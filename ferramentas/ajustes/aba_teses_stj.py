@@ -12,15 +12,16 @@ Depois, suba CACHE/APP_CACHE no sw.js.
 import sys
 from pathlib import Path
 
+# A rota é "tesesstj": "teses" já é a aba Teses dos tribunais (RG/repetitivos); com a mesma chave a aba do STJ ficava inacessível.
 PASTA = Path(__file__).resolve().parent / "aba_teses_stj"
 
-NAV_BTN = ('\n      <button role="tab" data-tab="teses" aria-selected="false" id="tab-teses">'
+NAV_BTN = ('\n      <button role="tab" data-tab="tesesstj" aria-selected="false" id="tab-tesesstj" hidden>'
            '<svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" '
            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2z"/>'
            '<path d="M19 9h2v8a2 2 0 0 1-2 2"/><path d="M8 9h7M8 13h7M8 16h4"/></svg><span>Teses STJ</span></button>')
 CSS_INI, CSS_FIM = "/* ---- aba Teses STJ (Jurisprudência em Teses) ---- */", "/* ---- fim da aba Teses STJ ---- */"
 JS_INI, JS_FIM = "// ===================== aba Teses STJ", "// ===================== fim da aba Teses STJ ====================="
-TILE = '    tile({ tab: "teses", i: "📚", t: "Teses STJ", d: "Jurisprudência em Teses, por edição, com os julgados" }),\n'
+TILE = '    tile({ tab: "tesesstj", i: "📚", t: "Teses STJ", d: "Jurisprudência em Teses, por edição, com os julgados" }),\n'
 
 
 def trocar(txt, antes, depois, marca):
@@ -43,7 +44,7 @@ def bloco(txt, ini, fim, novo, antes_de):
 
 def aplica_menu(txt):
     n = 0
-    if 'id="tab-teses"' not in txt:
+    if 'id="tab-tesesstj"' not in txt:
         i = txt.index('id="tab-informativos"')
         j = txt.index("</button>", i) + len("</button>")
         txt = txt[:j] + NAV_BTN + txt[j:]
@@ -65,9 +66,9 @@ def aplica_codigo(txt):
     js = (PASTA / "aba.js").read_text(encoding="utf-8")
     txt, x = bloco(txt, JS_INI, JS_FIM, js, "function renderNov() {"); n += x
     txt, x = trocar(txt, "defensoria: renderDef,",
-                    'defensoria: renderDef, teses: typeof renderTesesSTJ === "function" ? renderTesesSTJ : () => {},',
-                    "teses: typeof renderTesesSTJ"); n += x
-    txt, x = trocar(txt, '    tile({ tab: "leiseca", i: "⚖️", t: "Lei seca"', TILE + '    tile({ tab: "leiseca", i: "⚖️", t: "Lei seca"', 'tab: "teses"'); n += x
+                    'defensoria: renderDef, tesesstj: typeof renderTesesSTJ === "function" ? renderTesesSTJ : () => {},',
+                    "tesesstj: typeof renderTesesSTJ"); n += x
+    txt, x = trocar(txt, '    tile({ tab: "leiseca", i: "⚖️", t: "Lei seca"', TILE + '    tile({ tab: "leiseca", i: "⚖️", t: "Lei seca"', 'tab: "tesesstj"'); n += x
     return txt, n
 
 
