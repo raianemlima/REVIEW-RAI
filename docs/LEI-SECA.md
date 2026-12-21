@@ -54,3 +54,11 @@ node ferramentas/conteudo/citacoes/citacoes_lei.mjs .
 ```
 
 Testes: `tests/leiseca-3em1.test.mjs` e `tests/citacoes-lei.test.mjs`.
+
+## Atalho pessoal para o DOD Leis
+
+Uso pessoal da titular, escondido dos assinantes. Abra o app com `#dod-on` no fim do endereço (ex.: `https://reviewdpe.com.br/#dod-on`) para ligar; `#dod-off` desliga. A escolha fica nos ajustes e sincroniza pela conta.
+
+Ligado, o leitor mostra **Abrir <lei> no DOD Leis ↗** no topo e um botão **DOD ↗** em cada artigo das leis que o DOD comenta (35 leis; mapa em `DOD_LEIS`, no `app-src.txt`). O botão abre a lei no site do DOD, com a sua própria assinatura, e copia "Art. N" para você colar em **Ir para item**: o DOD só tem endereço por lei, não por artigo. Nada do DOD é copiado para o app. Leis que o DOD não comenta (CDC, ECA, PcD etc.) ficam sem botão.
+
+Teste: `tests/leiseca-dod.test.mjs`.

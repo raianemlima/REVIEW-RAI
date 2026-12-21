@@ -1216,11 +1216,44 @@ function startLeiSeca(dip) {
   S.session = { queue: q, pos: 0, total: q.length, done: 0, again: 0, ui: null, results: { 1: 0, 2: 0, 3: 0, 4: 0 }, modo: "leiseca", label: "Lei seca: " + dip.curto, xp0: xpTotal(), sim: { c: 0, e: 0, b: 0 } };
   newCardUI(); go("sessao");
 }
+// ---- Atalho pessoal para o DOD Leis (Dizer o Direito) ----
+// Uso pessoal da titular: aparece só depois de abrir o app com #dod-on (desliga com #dod-off); fica em S.ajustes.dod e
+// sincroniza pela conta. O app não copia nada do DOD: o botão abre a lei no site (com a assinatura da própria usuária)
+// e copia "Art. N" para colar no campo "Ir para item", porque o DOD só tem endereço por lei, não por artigo.
+const DOD_BASE = "https://dodleis.iadod.com.br/leis/";
+const DOD_LEIS = [
+  [9, /\bcpc\b|codigo de processo civil|\b13105\b/], [11, /\bcpp\b|codigo de processo penal|\b3689\b/],
+  [12, /\bctn\b|tributario nacional|\b5172\b/], [10, /\bcp\b|codigo penal|\b2848\b/],
+  [67, /\bcc\b|codigo civil|\b10406\b/], [1, /\bcf\b|constituicao federal|constituicao da republica/],
+  [86, /\blep\b|execucao penal|\b7210\b/], [93, /improbidade|\b8429\b/], [78, /\blindb\b|\b4657\b/],
+  [2, /\b6830\b|execucao fiscal/], [3, /\b7347\b/], [4, /\b8038\b/], [5, /\b9099\b/], [6, /\b10259\b/],
+  [7, /\b12016\b|mandado de seguranca/], [8, /\b12153\b/], [53, /\b14133\b/], [76, /\b3365\b/],
+  [79, /decreto lei n? ?201\b|\bdl 201\b/], [80, /complementar n? ?76\b|\blc 76\b/], [81, /\b2889\b/], [82, /\b4132\b/],
+  [83, /\b4717\b/], [88, /\b7492\b/], [89, /\b8009\b/], [91, /\b8137\b/], [92, /\b8176\b/], [94, /\b8987\b/],
+  [96, /\b9507\b/], [97, /\b9613\b/], [98, /\b9868\b/], [99, /\b9882\b/], [103, /\b12562\b/], [104, /\b13300\b/], [105, /\b13344\b/],
+];
+function dodNorm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(\d)\.(?=\d{3}\b)/g, "$1").replace(/º|°/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\b[a-z]+(\d+)\b/g, "$&  $1").replace(/\s+/g, " "); }
+function dodLeiId(dip) { const t = dodNorm(`${dip.id} ${dip.curto} ${dip.nome}`); const m = DOD_LEIS.find(([, re]) => re.test(t)); return m ? m[0] : null; }
+function dodAtivo() {
+  const h = typeof location !== "undefined" ? location.hash : "";
+  if (h === "#dod-on" || h === "#dod-off") {
+    ensureAj(); S.ajustes.dod = h === "#dod-on"; queue("ajustes");
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+    toast(S.ajustes.dod ? "Atalho do DOD Leis ligado na sua conta." : "Atalho do DOD Leis desligado.");
+  }
+  return !!(S.ajustes && S.ajustes.dod);
+}
+async function dodAbrir(leiId, art) {
+  if (art) { try { await navigator.clipboard.writeText("Art. " + art); } catch (_) {} }
+  window.open(DOD_BASE + leiId, "_blank", "noopener");
+  toast(art ? `Lei aberta no DOD. Cole "Art. ${art}" em "Ir para item".` : "Lei aberta no DOD Leis.");
+}
 function renderLeiSeca() {
   ensureAj();
   const dips = LS_DIPS();
   if (!dips.length) { $("#main").innerHTML = `<h2>Lei seca</h2><p class="sub">Nenhum texto de lei carregado.</p>`; return; }
   const dip = dips.find(d => d.id === S.lsDip) || dips[0]; S.lsDip = dip.id;
+  const dod = dodAtivo() ? dodLeiId(dip) : null;
   const gi = Math.min(S.lsGrp || 0, dip.grupos.length - 1);
   const blocos = lsBlocos(dip, gi), lidos = new Set(S.ajustes.lsLidos || []);
   const q = norm(S.lsQ || ""), qn = q.replace(/^art\.?\s*/, "").replace(/[º°o]$/, "");
@@ -1237,7 +1270,7 @@ function renderLeiSeca() {
       if (!casa(b)) return "";
       const k = key(b), lido = lidos.has(k);
       return `<article class="ls-a ${lido ? "lido" : ""}" id="ls-${esc(b.a)}"><div class="ls-top"><span>${b.a ? `<b>${esc(b.r || "Art. " + b.a)}</b>` : ""} ${b.qs.length ? `<span class="badge caiu2">caiu ${b.qs.length}×</span>` : ""}${lsCitDe(cit, b).length ? `<span class="badge ls-cit-n" title="julgados e teses que citam o artigo">⚖️ ${lsCitDe(cit, b).length}</span>` : ""}${b.n ? `<span class="badge ls-nq${b.n >= 6 ? " raio" : ""}" title="questões sobre o artigo, de 2022 a 2026">${b.n >= 6 ? "⚡ " : ""}${plural(b.n, "questão", "questões")}</span>` : ""}</span>
-        <label class="ls-lido"><input type="checkbox" data-lido="${esc(k)}" ${lido ? "checked" : ""}> lido</label></div>
+        ${dod && b.a ? `<button class="btn small ghost ls-dod" data-dod="${esc(b.a)}" title="Abre a lei no DOD Leis e copia o número do artigo">DOD ↗</button>` : ""}        <label class="ls-lido"><input type="checkbox" data-lido="${esc(k)}" ${lido ? "checked" : ""}> lido</label></div>
         <div class="ls-x">${b.g ? lsFmtG(b.g, dip.grifos === "auto" ? LS_AUTO : LS_GRIFO) : lsFmt(b.x)}</div>${lsExtras(b)}${lsCitHtml(dip, b, cit)}${lsDoutHtml(dip, b)}
         ${b.qs.length ? `<details class="ls-qs"><summary>📝 Como caiu em prova (${b.qs.length})</summary>${b.qs.map(x => `<div class="ls-q"><p>${esc(x.q)}</p><small>${esc(x.b)}</small>
           ${x.g ? `<details><summary>Ver gabarito</summary><p><b>${x.g}.</b> ${esc(x.c || "")}</p></details>` : `<p class="ls-ok">Assertiva considerada correta pela banca.</p>`}</div>`).join("")}</details>` : ""}</article>`;
@@ -1260,6 +1293,7 @@ function renderLeiSeca() {
       <label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsC" ${S.lsCaiu ? "checked" : ""}> só o que já caiu</label>${temCit ? `<label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsJur" ${S.lsJur ? "checked" : ""}> com jurisprudência</label>` : ""}${temN ? `<label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsRaio" ${S.lsRaio ? "checked" : ""}> muito cobrado (6+)</label><label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsFgv" ${S.lsFgv ? "checked" : ""}> caiu na FGV</label>` : ""}</div>${temG ? (dip.grifos === "auto" ? `<p class="ls-legenda"><mark class="gv">prazo, número, quórum</mark><mark class="ga">exceção, vedação</mark><mark class="gd">dever, competência, nulidade</mark><mark class="gm">definição legal</mark><span>marcação automática do app</span></p>` : `<p class="ls-legenda"><mark class="gv">pegadinha</mark><mark class="ga">ponto cobrado</mark><mark class="gd">caiu dos dois jeitos</mark><mark class="gm">literal</mark></p>`) : ""}
     <p class="count">${esc(dip.grupos[gi].nome)} · ${plural(arts.length, "artigo", "artigos")} · ${plural(nQ, "questão de prova", "questões de prova")} · ${nLidos}/${arts.length} lidos</p>
     <div class="stack" style="margin-bottom:10px"><i class="s2" style="width:${arts.length ? nLidos / arts.length * 100 : 0}%;background:var(--ok)"></i></div>
+    ${dod ? `<button class="btn small ghost" id="lsDod" style="margin-bottom:8px">Abrir ${esc(dip.curto)} no DOD Leis ↗</button>` : ""}
     <button class="btn primary" id="lsRev" ${ncards ? "" : "disabled"} style="width:100%">Revisar os cartões de ${esc(dip.curto)} (${ncards})</button>
     <button class="btn" id="lsLz" style="width:100%;margin-top:8px" ${lzNovas.length ? "" : "disabled"}>${lzNovas.length ? `🧩 Criar lacunas dos artigos mais cobrados (+${Math.min(12, lzNovas.length)})` : "🧩 Lacunas dos mais cobrados: já criadas"}</button>
     <div id="lsList" class="ls-list ${lsCamadasCls()}">${html || `<p class="count" style="margin-top:14px">Nada encontrado.</p>`}</div>
@@ -1276,6 +1310,8 @@ function renderLeiSeca() {
   $("#lsFgv")?.addEventListener("change", e => { S.lsFgv = e.target.checked; renderLeiSeca(); });
   let deb; $("#lsQ").oninput = e => { clearTimeout(deb); deb = setTimeout(() => { S.lsQ = e.target.value; renderLeiSeca(); const i = $("#lsQ"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
   $("#lsRev").onclick = () => startLeiSeca(dip);
+  $("#lsDod")?.addEventListener("click", () => dodAbrir(dod));
+  document.querySelectorAll("[data-dod]").forEach(b => b.onclick = () => dodAbrir(dod, b.dataset.dod));
   $("#lsLz").onclick = () => { const k = criarLacunas(lzNovas.slice(0, 12)); toast(k ? `${plural(k, "cartão de lacuna criado", "cartões de lacuna criados")}: prazos, percentuais e quóruns de ${dip.curto}.` : "Nada novo para criar."); renderLeiSeca(); };
   document.querySelectorAll("[data-lido]").forEach(b => b.onchange = () => {
     ensureAj(); const k = b.dataset.lido, l = new Set(S.ajustes.lsLidos), em = (S.ajustes.lsEm = objPuro(S.ajustes.lsEm) ? S.ajustes.lsEm : {}), des = (S.ajustes.lsDes = objPuro(S.ajustes.lsDes) ? S.ajustes.lsDes : {});
