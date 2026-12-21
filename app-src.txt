@@ -3055,7 +3055,7 @@ async function cadDocx(lista, titulo) {
     + par(run(titulo), `<w:pStyle w:val="Title"/><w:jc w:val="center"/>`)
     + par(run(`${plural(lista.length, "trecho", "trechos")} · ${plural(g.size, "matéria", "matérias")} · gerado em ${hoje}`, `<w:color w:val="6B6890"/><w:sz w:val="20"/>`), `<w:jc w:val="center"/><w:spacing w:after="360"/>`);
   for (const [m, xs] of [...g.entries()].sort((a, b) => cadOrdem(a[0]) - cadOrdem(b[0]))) {
-    const cor = (m ? discColor(m) : "#6C5CE7").replace("#", "").toUpperCase();
+    const cor = (m ? discColor(m) : "#173B32").replace("#", "").toUpperCase();
     corpo += par(run(cadMatNome(m), `<w:color w:val="${cor}"/>`), `<w:pStyle w:val="Heading1"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="${cor}"/></w:pBdr>`);
     for (const x of xs) {
       corpo += par(run(x.txt), `<w:pStyle w:val="Trecho"/><w:pBdr><w:left w:val="single" w:sz="24" w:space="8" w:color="${cor}"/></w:pBdr>`);
@@ -3122,18 +3122,18 @@ async function cadPdf(lista, titulo) {
   // capa
   if (logo) { ops.push(`q 64 0 0 64 ${(PW / 2 - 32).toFixed(2)} ${(y - 64).toFixed(2)} cm /Im1 Do Q`); y -= 84; }
   const centro = (t, f, tam, cor) => { const c = pdfCod(t); texto(c, PW / 2 - pdfLarg(c, f, tam) / 2, y, f, tam, cor); };
-  centro("Review DPE", "b", 14, "#6C5CE7"); y -= 30; centro(titulo, "b", 24, "#1E1B4B"); y -= 20;
+  centro("Review DPE", "b", 14, "#173B32"); y -= 30; centro(titulo, "b", 24, "#252B29"); y -= 20;
   centro(`${plural(lista.length, "trecho", "trechos")} · ${plural(g.size, "matéria", "matérias")} · gerado em ${new Date().toLocaleDateString("pt-BR")}`, "r", 10, "#6B6890"); y -= 34;
   for (const [m, xs] of [...g.entries()].sort((a, b) => cadOrdem(a[0]) - cadOrdem(b[0]))) {
-    const cor = m ? discColor(m) : "#6C5CE7";
+    const cor = m ? discColor(m) : "#173B32";
     cabe(70); y -= 10; texto(pdfCod(cadMatNome(m).toUpperCase()), M, y, "b", 13, cor); y -= 8; linha(M, y, PW - M, cor, 1.2); y -= 20;
     for (const x of xs) {
       const L = pdfQuebra(x.txt, "r", 10.5, LARG - 24), lh = 14.5;
       cabe(Math.min(L.length, 3) * lh + 30); y -= 4;
-      L.forEach((l, i) => { if (y - lh < BASE) { nova(); } ret(M, y - lh + 10, LARG, lh, "#F7F6FF"); ret(M, y - lh + 10, 3, lh, cor); texto(l, M + 14, y - 1, "r", 10.5, "#1E1B4B"); y -= lh; });
+      L.forEach((l, i) => { if (y - lh < BASE) { nova(); } ret(M, y - lh + 10, LARG, lh, "#F4F1E9"); ret(M, y - lh + 10, 3, lh, cor); texto(l, M + 14, y - 1, "r", 10.5, "#252B29"); y -= lh; });
       y -= 6;
       for (const l of pdfQuebra("— " + [x.fonte, CAD_ABAS[x.aba] || x.aba, new Date(x.t).toLocaleDateString("pt-BR")].filter(Boolean).join(" · "), "r", 8.5, LARG - 14)) { cabe(12); texto(l, M + 14, y, "i", 8.5, "#6B6890"); y -= 11; }
-      if (x.nota) { const N = pdfQuebra("Minha anotação: " + x.nota, "r", 10, LARG - 14); N.forEach((l, i) => { cabe(14); if (i === 0) { const rot = pdfCod("Minha anotação:"); texto(rot, M + 14, y, "b", 10, "#4B3FC4"); texto(l.slice(rot.length), M + 14 + pdfLarg(rot, "b", 10), y, "r", 10, "#1E1B4B"); } else texto(l, M + 14, y, "r", 10, "#1E1B4B"); y -= 13.5; }); }
+      if (x.nota) { const N = pdfQuebra("Minha anotação: " + x.nota, "r", 10, LARG - 14); N.forEach((l, i) => { cabe(14); if (i === 0) { const rot = pdfCod("Minha anotação:"); texto(rot, M + 14, y, "b", 10, "#7D6334"); texto(l.slice(rot.length), M + 14 + pdfLarg(rot, "b", 10), y, "r", 10, "#252B29"); } else texto(l, M + 14, y, "r", 10, "#252B29"); y -= 13.5; }); }
       y -= 12;
     }
   }
@@ -3143,7 +3143,7 @@ async function cadPdf(lista, titulo) {
   paginas.forEach((p, i) => {
     const o = [];
     if (logo) o.push(`q 20 0 0 20 ${M.toFixed(2)} ${(PH - 50).toFixed(2)} cm /Im1 Do Q`);
-    o.push(`BT ${rgb("#6C5CE7")} rg /F2 11 Tf ${(M + (logo ? 26 : 0)).toFixed(2)} ${(PH - 44).toFixed(2)} Td (Review DPE) Tj ET`);
+    o.push(`BT ${rgb("#173B32")} rg /F2 11 Tf ${(M + (logo ? 26 : 0)).toFixed(2)} ${(PH - 44).toFixed(2)} Td (Review DPE) Tj ET`);
     const t = pdfCod(titulo); o.push(`BT ${rgb("#6B6890")} rg /F1 9 Tf ${(PW - M - pdfLarg(t, "r", 9)).toFixed(2)} ${(PH - 44).toFixed(2)} Td (${esc(t)}) Tj ET`);
     o.push(`${rgb("#E6E3FB")} RG 0.8 w ${M} ${(PH - 58).toFixed(2)} m ${(PW - M).toFixed(2)} ${(PH - 58).toFixed(2)} l S`);
     const r = pdfCod(`Review DPE é um produto Multiversão · página ${i + 1} de ${tot}`); o.push(`BT ${rgb("#8582A8")} rg /F1 8 Tf ${(PW / 2 - pdfLarg(r, "r", 8) / 2).toFixed(2)} 32 Td (${esc(r)}) Tj ET`);
@@ -3514,7 +3514,7 @@ function renderSession() {
         <span class="chip plain">${esc(c.tema)}</span>
         ${c.prova ? `<span class="chip caiu">Caiu: ${esc(c.prova)}</span>` : ""}
         ${c.abr !== "nucleo_comum" ? `<span class="chip">${esc(ESTADOS[c.abr] || c.abr)}</span>` : ""}
-        ${c.nov ? `<span class="chip" style="background:#e8452a22;color:#c23a1f">novidade</span>` : ""}${c.meu ? `<span class="chip">meu cartão</span>` : ""}
+        ${c.nov ? `<span class="chip" style="background:var(--bad-soft);color:var(--bad)">novidade</span>` : ""}${c.meu ? `<span class="chip">meu cartão</span>` : ""}
         ${isNew ? `<span class="chip plain">novo</span>` : ""}
       </div>
       ${body}
@@ -3983,7 +3983,7 @@ function readBackup(file) {
 .inc-barra { height: 8px; border-radius: 4px; background: var(--border, #e1e8e4); overflow: hidden; } .inc-barra i { display: block; height: 100%; background: var(--primary, #155e4a); }
 .inc-cab { font-size: .75rem; opacity: .7; border-top: 0; }
 .inc-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .72rem; margin-left: 6px; background: var(--surface, #eef2ef); }
-.inc-tag.l { background: #f6d9d3; color: #7a2519; } .inc-tag.f { background: #fbe7c2; color: #7a5200; } .inc-tag.c { background: #d6eddc; color: #1d5e30; }
+.inc-tag.l { background: var(--bad-soft); color: var(--bad); } .inc-tag.f { background: var(--amber-soft); color: var(--amber); } .inc-tag.c { background: var(--ok-soft); color: var(--ok); }
 @media (max-width: 560px) { .inc-linha { grid-template-columns: minmax(0, 1fr) 54px 44px 44px; font-size: .82rem; } }
 `;
   document.head.appendChild(s);

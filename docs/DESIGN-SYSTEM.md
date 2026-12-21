@@ -90,3 +90,11 @@ A pré-visualização não usa conta nem conteúdo real; o service worker guarda
 - Ícones em emoji nos atalhos de Estudar e nos botões de tema no Ajustes; trocar por ícones de traço.
 - Página de vendas (`conheca.html`), páginas legais e capturas (`screenshots/`) ainda mostram a paleta anterior.
 - PDF exportado (`app-src.txt`) segue com cores antigas.
+
+## Fase 2 (dezembro de 2026): módulos, páginas públicas e capturas
+
+- **Módulos internos na mesma paleta.** Os blocos de estilo históricos do `index.html` (`visual-moderno`, `hero-futuro`, `gamificado`) e os cabeçalhos de Informativos, Teses, Defensoria e Lei seca passaram a usar só os tokens (`--accent`, `--ouro`, `--ok`, `--amber`, `--bad`, `--info` e seus `-soft`). O bloco de paleta violeta do `gamificado` foi removido; a fonte única continua em `arquivos/interface.css`. O teste `fase 2` em `tests/design-system.test.mjs` falha se um hex voltar a aparecer fora dos blocos `:root`, da marca ou de um SVG.
+- **Glifos no lugar dos emoji.** `interface.js` troca o emoji dos atalhos de Estudar (`.es-t > .es-i`), dos links Ler/Treinar/Erros e do seletor de tema por ícones de linha (`glifo()`), guardando o emoji original em `data-rd-emoji`. Um `MutationObserver` em `#main` cobre os módulos que redesenham sem passar por `render()`. Os emoji por disciplina (`DISC_UI`) e as missões ficam como estão: são dados, não decoração.
+- **PDF exportado, página de vendas e páginas legais** usam o verde profundo, o marfim, o grafite e o dourado; o ícone do app (`icons/icon.svg`) tem o fundo na cor da marca.
+- **Capturas.** `ferramentas/ajustes/previa_visual.mjs` aceita `?aba=`, `?modo=` e `?tema=` na URL da pré-visualização, o que permite gerar as capturas sem conta: `msedge --headless=new --window-size=540,1170 --virtual-time-budget=15000 --screenshot=... "http://localhost:8765/_preview_fixture.html?aba=sessao"`. As imagens de `screenshots/` (página de vendas e manifesto) foram refeitas assim; a de Doutrina deu lugar à de Informativos, porque os pacotes de doutrina só existem com conta.
+- **Ficou para depois:** chips de emoji dentro dos módulos de Provas e Lei seca (`fchip`), a imagem Open Graph (`screenshots/og-review-dpe.png`) e o cronograma, que já usa tokens mas ainda tem a própria hierarquia tipográfica.

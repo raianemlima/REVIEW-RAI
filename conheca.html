@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Review DPE · Revisão espaçada para a Defensoria Pública</title>
 <meta name="description" content="Pare de reler e comece a lembrar. App de revisão espaçada para o concurso da Defensoria Pública: plano de estudos a cada edital, novidades legislativas diárias, temas repetitivos e de repercussão geral, provas reais com gabarito e doutrina essencial. Funciona offline.">
-<meta name="theme-color" content="#08775c">
+<meta name="theme-color" content="#173b32">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Review DPE · Pare de reler. Comece a lembrar.">
@@ -17,13 +17,13 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* Review DPE: verde-esmeralda = marca · verde profundo = confiança · dourado = destaque */
-:root { --bg: #f5f8f5; --surface: #ffffff; --ink: #173b32; --muted: #53685f; --line: #ccddd3;
-  --accent: #08775c; --accent-deep: #055642; --accent-soft: #e5f1ea; --ok: #08775c; --ok-vivo: #0b8761; --ok-soft: #d3ebdf;
-  --ouro: #e9bf63; --fogo: #ff7a00; --info: #0b7f7a; --f: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #061f1b; --surface: #0d352c; --ink: #f5fbf7; --muted: #c3dcd0; --line: #245143;
-  --accent: #4dd6a6; --accent-deep: #70e0ba; --accent-soft: #123f31; --ok-soft: #123f31; color-scheme: dark; } }
-:root[data-theme="dark"] { --bg: #061f1b; --surface: #0d352c; --ink: #f5fbf7; --muted: #c3dcd0; --line: #245143; --accent: #4dd6a6; --accent-deep: #70e0ba; --accent-soft: #123f31; --ok-soft: #123f31; color-scheme: dark; }
+/* Review DPE: verde profundo = marca · marfim = fundo · grafite = texto · dourado discreto = destaque (mesma paleta de arquivos/interface.css) */
+:root { --bg: #f4f1e9; --surface: #fcfbf8; --ink: #252b29; --muted: #5c6660; --line: #dad5c8;
+  --accent: #173b32; --accent-deep: #0f2a23; --accent-soft: #e2eae5; --ok: #1f6b43; --ok-vivo: #2a8a58; --ok-soft: #e1efe5;
+  --ouro: #b99a62; --ouro-escuro: #7d6334; --fogo: #8a5a00; --info: #2f4f86; --hero-ink: #f4f1e9; --hero-muted: #cfd8d2; --f: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #151917; --surface: #1e2422; --ink: #ece9e1; --muted: #a7b0ab; --line: #2f3835;
+  --accent: #8fc7ae; --accent-deep: #0f2a23; --accent-soft: #1e332b; --ok: #7ccb98; --ok-soft: #17302a; --ouro: #d2b77f; --ouro-escuro: #d2b77f; --info: #9db8ee; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #151917; --surface: #1e2422; --ink: #ece9e1; --muted: #a7b0ab; --line: #2f3835; --accent: #8fc7ae; --accent-deep: #0f2a23; --accent-soft: #1e332b; --ok: #7ccb98; --ok-soft: #17302a; --ouro: #d2b77f; --ouro-escuro: #d2b77f; --info: #9db8ee; color-scheme: dark; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--f); -webkit-font-smoothing: antialiased; }
@@ -38,9 +38,9 @@ section { padding: 72px 0; }
 /* botões "apertáveis", como no app */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border-radius: 16px; font: 800 1rem var(--f); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; border: 0; cursor: pointer; transition: transform .08s, box-shadow .08s; }
 .btn:active { transform: translateY(3px); }
-.btn.cta1 { background: var(--ouro); color: #072d27; box-shadow: 0 5px 0 #b78a32; }
-.btn.cta1:active { box-shadow: 0 2px 0 #b78a32; }
-.btn.alt { background: #fff; color: #055642; box-shadow: 0 5px 0 rgba(7,45,39,.25); }
+.btn.cta1 { background: var(--ouro); color: var(--accent-deep); box-shadow: 0 5px 0 var(--ouro-escuro); }
+.btn.cta1:active { box-shadow: 0 2px 0 var(--ouro-escuro); }
+.btn.alt { background: var(--surface); color: var(--accent-deep); box-shadow: 0 5px 0 rgba(7,45,39,.25); }
 .btn.solid { background: var(--accent); color: #fff; box-shadow: 0 5px 0 var(--accent-deep); }
 .logo-c { width: 30px; height: 30px; flex: none; }
 
@@ -57,19 +57,19 @@ section { padding: 72px 0; }
 
 /* herói verde profundo */
 .hero { position: relative; overflow: hidden; isolation: isolate; color: #fff; padding: 52px 0 76px;
-  background: radial-gradient(50% 60% at 90% 0%, rgba(255,255,255,.18), transparent 60%), linear-gradient(160deg, #0b3b30 0%, #08775c 45%, #055642 100%); }
+  background: radial-gradient(50% 60% at 90% 0%, rgba(255,255,255,.18), transparent 60%), linear-gradient(160deg, var(--accent-deep) 0%, #173b32 55%, var(--accent-deep) 100%); }
 .hero::before, .hero::after { content: ""; position: absolute; z-index: -1; border-radius: 28px; opacity: .22; }
-.hero::before { width: 220px; height: 220px; background: #0b8761; right: -60px; bottom: -70px; transform: rotate(18deg); }
-.hero::after { width: 140px; height: 140px; background: #e9bf63; left: -40px; top: 70px; transform: rotate(-14deg); }
+.hero::before { width: 220px; height: 220px; background: color-mix(in srgb, #173b32 70%, #8fc7ae); right: -60px; bottom: -70px; transform: rotate(18deg); }
+.hero::after { width: 140px; height: 140px; background: var(--ouro); left: -40px; top: 70px; transform: rotate(-14deg); }
 .hero .wrap { display: grid; gap: 40px; align-items: center; }
 @media (min-width: 900px) { .hero .wrap { grid-template-columns: 1.15fr .85fr; } }
 .tag { display: inline-flex; gap: 8px; align-items: center; font: 700 .8rem var(--f); letter-spacing: .06em; text-transform: uppercase; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.3); padding: 6px 12px; border-radius: 999px; }
 .hero h1 { font: 800 clamp(2.5rem, 8.5vw, 4.4rem)/1.04 var(--f); margin: 18px 0 0; }
-.hero h1 em { font-style: normal; color: #e9bf63; }
-.hero p.lead { font-size: clamp(1.05rem, 2.6vw, 1.22rem); color: #e5f1ea; max-width: 32em; margin: 18px 0 0; }
+.hero h1 em { font-style: normal; color: var(--ouro); }
+.hero p.lead { font-size: clamp(1.05rem, 2.6vw, 1.22rem); color: var(--hero-ink); max-width: 32em; margin: 18px 0 0; }
 .cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
-.micro { font-size: .88rem; color: #c3dcd0; margin-top: 16px; }
-.phone { justify-self: center; width: min(290px, 76vw); border-radius: 40px; padding: 9px; background: #072d27; box-shadow: 0 8px 0 #055642, 0 30px 70px -20px rgba(4,27,22,.6); transform: rotate(3deg); }
+.micro { font-size: .88rem; color: var(--hero-muted); margin-top: 16px; }
+.phone { justify-self: center; width: min(290px, 76vw); border-radius: 40px; padding: 9px; background: var(--accent-deep); box-shadow: 0 8px 0 #173b32, 0 30px 70px -20px rgba(4,27,22,.6); transform: rotate(3deg); }
 .phone img { border-radius: 32px; width: 100%; }
 .badge-xp { position: absolute; }
 
@@ -90,7 +90,7 @@ section { padding: 72px 0; }
 .curva small { color: var(--muted); }
 .lista { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 14px; }
 .lista li { display: flex; gap: 12px; align-items: flex-start; }
-.lista li span { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: #08775c; color: #fff; font-weight: 800; font-size: .9rem; box-shadow: 0 3px 0 var(--accent-deep); }
+.lista li span { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; font-size: .9rem; box-shadow: 0 3px 0 var(--accent-deep); }
 
 /* recursos */
 .cards { display: grid; gap: 14px; margin-top: 32px; grid-template-columns: 1fr; }
@@ -114,25 +114,25 @@ section { padding: 72px 0; }
 .passos { display: grid; gap: 14px; margin-top: 28px; }
 @media (min-width: 860px) { .passos { grid-template-columns: repeat(3, 1fr); } }
 .passo { background: var(--surface); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 22px; padding: 20px; }
-.passo i { font-style: normal; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--ok-vivo); color: #fff; font-weight: 800; box-shadow: 0 3px 0 #15803d; }
+.passo i { font-style: normal; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--ok-vivo); color: #fff; font-weight: 800; box-shadow: 0 3px 0 var(--accent-deep); }
 .passo b { display: block; font-size: 1.1rem; margin-top: 10px; }
 .passo p { margin: 4px 0 0; color: var(--muted); }
 
 /* preço */
-.preco { display: grid; gap: 22px; align-items: center; background: linear-gradient(160deg, #0b3b30, #055642); color: #fff; border-radius: 30px; padding: 32px 22px; position: relative; overflow: hidden; box-shadow: 0 8px 0 #042b22; }
-.preco::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 36px; background: #e9bf63; opacity: .2; transform: rotate(20deg); }
+.preco { display: grid; gap: 22px; align-items: center; background: linear-gradient(160deg, #173b32, var(--accent-deep)); color: #fff; border-radius: 30px; padding: 32px 22px; position: relative; overflow: hidden; box-shadow: 0 8px 0 var(--accent-deep); }
+.preco::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 36px; background: var(--ouro); opacity: .2; transform: rotate(20deg); }
 @media (min-width: 860px) { .preco { grid-template-columns: 1.2fr .8fr; padding: 44px; } }
-.preco ul { padding-left: 0; list-style: none; color: #e5f1ea; display: grid; gap: 8px; }
-.preco li::before { content: "✓ "; color: #86efac; font-weight: 800; }
-.valor { background: #fff; color: #173b32; border-radius: 24px; padding: 24px; text-align: center; position: relative; z-index: 1; box-shadow: 0 6px 0 rgba(7,45,39,.3); }
-.valor .v { font: 800 2.4rem var(--f); color: #08775c; }
-.valor small { display: block; color: #53685f; margin: 6px 0 18px; }
+.preco ul { padding-left: 0; list-style: none; color: var(--hero-ink); display: grid; gap: 8px; }
+.preco li::before { content: "✓ "; color: var(--ouro); font-weight: 800; }
+.valor { background: var(--surface); color: var(--ink); border-radius: 24px; padding: 24px; text-align: center; position: relative; z-index: 1; box-shadow: 0 6px 0 rgba(7,45,39,.3); }
+.valor .v { font: 800 2.4rem var(--f); color: var(--accent); }
+.valor small { display: block; color: var(--muted); margin: 6px 0 18px; }
 .planos { display: grid; gap: 14px; position: relative; z-index: 1; }
 .plano { position: relative; }
-.plano .v small { display: inline; font-size: 1rem; color: #53685f; margin: 0; }
-.plano .selo { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #e9bf63; color: #072d27; font: 800 .78rem var(--f); padding: 4px 12px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 0 #b78a32; }
-.plano.destaque { outline: 3px solid #e9bf63; }
-.plano .btn.sec { background: #e5f1ea; color: #055642; box-shadow: 0 4px 0 #b6d6c5; }
+.plano .v small { display: inline; font-size: 1rem; color: var(--muted); margin: 0; }
+.plano .selo { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--ouro); color: var(--accent-deep); font: 800 .78rem var(--f); padding: 4px 12px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 0 var(--ouro-escuro); }
+.plano.destaque { outline: 3px solid var(--ouro); }
+.plano .btn.sec { background: var(--accent-soft); color: var(--accent-deep); box-shadow: 0 4px 0 var(--line); }
 
 /* faq */
 .faq { max-width: 780px; }
@@ -143,7 +143,7 @@ section { padding: 72px 0; }
 .faq details[open] summary::after { content: "–"; }
 .faq p { color: var(--muted); margin: 10px 0 0; }
 
-footer { background: #072d27; color: #c3dcd0; padding: 40px 0 90px; font-size: .88rem; }
+footer { background: var(--accent-deep); color: var(--hero-muted); padding: 40px 0 90px; font-size: .88rem; }
 footer .wrap { display: grid; gap: 14px; }
 footer a { color: #fff; }
 footer .links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; }
@@ -162,14 +162,14 @@ footer .links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; }
 .gratis h2 { font-size: clamp(1.35rem, 3.6vw, 1.8rem); }
 .gratis p { margin: 8px 0 0; color: var(--muted); }
 /* cupom de parceiro */
-.cupom { margin: 0 0 18px; background: #e9bf63; color: #072d27; border-radius: 16px; padding: 12px 16px; font-weight: 600; }
+.cupom { margin: 0 0 18px; background: var(--ouro); color: var(--accent-deep); border-radius: 16px; padding: 12px 16px; font-weight: 600; }
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><svg class="logo-c" viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="30" width="62" height="62" rx="16" fill="#08775c" opacity=".95"/><rect x="29" y="18" width="62" height="62" rx="16" fill="#0b7f7a" opacity=".8"/><rect x="50" y="6" width="62" height="62" rx="16" fill="#e9bf63" opacity=".7"/></svg><span>Review <b>DPE</b></span></a>
+    <a class="brand" href="#"><svg class="logo-c" viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="30" width="62" height="62" rx="16" fill="#173b32"/><rect x="29" y="18" width="62" height="62" rx="16" fill="#b99a62" opacity=".8"/><rect x="50" y="6" width="62" height="62" rx="16" fill="#b99a62" opacity=".45"/></svg><span>Review <b>DPE</b></span></a>
     <nav>
       <a class="link" href="#recursos">O que tem</a>
       <a class="link" href="#como">Como funciona</a>
@@ -221,11 +221,11 @@ footer .links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; }
         <title>Curva do esquecimento com e sem revisão espaçada</title>
         <line x1="40" y1="20" x2="40" y2="190" stroke="currentColor" opacity=".25"/><line x1="40" y1="190" x2="390" y2="190" stroke="currentColor" opacity=".25"/>
         <text x="8" y="28" font-size="11" fill="currentColor" opacity=".6">100%</text><text x="44" y="210" font-size="11" fill="currentColor" opacity=".6">dia 1</text><text x="340" y="210" font-size="11" fill="currentColor" opacity=".6">dia 30</text>
-        <path d="M40 30 C 90 150, 140 172, 390 182" fill="none" stroke="#e03131" stroke-width="3" stroke-dasharray="6 5"/>
-        <path d="M40 30 C 60 75, 70 85, 80 92 L80 32 C 110 70, 125 78, 140 82 L140 30 C 190 62, 210 68, 230 70 L230 28 C 290 50, 330 56, 390 58" fill="none" stroke="#08775c" stroke-width="4"/>
-        <circle cx="80" cy="32" r="6" fill="#0b8761"/><circle cx="140" cy="30" r="6" fill="#0b8761"/><circle cx="230" cy="28" r="6" fill="#0b8761"/>
-        <text x="250" y="48" font-size="12" fill="#08775c" font-weight="700">com o Review DPE</text>
-        <text x="250" y="176" font-size="12" fill="#e03131" font-weight="700">só relendo</text>
+        <path d="M40 30 C 90 150, 140 172, 390 182" fill="none" stroke="#a3321f" stroke-width="3" stroke-dasharray="6 5"/>
+        <path d="M40 30 C 60 75, 70 85, 80 92 L80 32 C 110 70, 125 78, 140 82 L140 30 C 190 62, 210 68, 230 70 L230 28 C 290 50, 330 56, 390 58" fill="none" stroke="#173b32" stroke-width="4"/>
+        <circle cx="80" cy="32" r="6" fill="#1f6b43"/><circle cx="140" cy="30" r="6" fill="#1f6b43"/><circle cx="230" cy="28" r="6" fill="#1f6b43"/>
+        <text x="250" y="48" font-size="12" fill="#173b32" font-weight="700">com o Review DPE</text>
+        <text x="250" y="176" font-size="12" fill="#a3321f" font-weight="700">só relendo</text>
       </svg>
       <small>Ilustração da curva do esquecimento: cada bolinha verde é uma revisão no momento certo.</small>
     </figure>
@@ -276,7 +276,7 @@ footer .links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; }
       <figure><img loading="lazy" src="screenshots/site-estudar.webp" width="540" height="1170" alt="Tela Estudar"><figcaption>Tudo num lugar só</figcaption></figure>
       <figure><img loading="lazy" src="screenshots/site-prova.webp" width="540" height="1170" alt="Questão de prova corrigida"><figcaption>Prova real, correção na hora</figcaption></figure>
       <figure><img loading="lazy" src="screenshots/site-teses.webp" width="540" height="1170" alt="Teses dos tribunais"><figcaption>439 teses com busca</figcaption></figure>
-      <figure><img loading="lazy" src="screenshots/site-doutrina.webp" width="540" height="1170" alt="Conceito de doutrina"><figcaption>Doutrina que cai</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/site-informativos.webp" width="540" height="1170" alt="Informativos do STF e do STJ"><figcaption>Doutrina que cai</figcaption></figure>
     </div>
   </div>
 </section>
@@ -305,7 +305,7 @@ footer .links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; }
   <div class="wrap">
     <div class="preco">
       <div>
-        <p class="kicker" style="color:#e9bf63">Assinatura</p>
+        <p class="kicker" style="color:var(--ouro)">Assinatura</p>
         <h2>Seu próximo cargo pode ser de Defensor(a). 💚</h2>
         <ul>
           <li>Acesso a tudo: revisão, lei seca, teses, doutrina, provas e novidades</li>

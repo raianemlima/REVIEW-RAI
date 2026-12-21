@@ -118,3 +118,45 @@ test('estado recolhido salvo é reaplicado ao montar o shell', async () => {
     assert.equal(a.doc.querySelector('#rdCompactar').getAttribute('aria-pressed'), 'true');
   } finally { a.close(); }
 });
+
+// Fase 2: os módulos, a página de vendas e as páginas legais usam a mesma paleta; emoji dos atalhos viram glifos.
+test('fase 2: index.html, conheca.html e páginas legais só têm hex nos tokens, na marca e em SVG', () => {
+  const soToken = (html, nome, extra = () => false) => {
+    const linhas = html.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => /#[0-9a-f]{6}\b/i.test(l) && !/^\s*(:root|@media \(prefers-color-scheme|<meta name="theme-color")/.test(l) && !/^\s*--/.test(l) && !/<(rect|path|circle|text|stop|svg)\b/.test(l) && !extra(l));
+    assert.deepEqual(linhas.map(([n, l]) => n + ': ' + l.trim().slice(0, 80)), [], `${nome}: hex fora dos tokens`);
+  };
+  soToken(index, 'index.html', l => /^(\s*--|\s*html\b|\s*:root\b|<!doctype)/.test(l) || l.startsWith('<!doctype'));
+  for (const arq of ['conheca.html', 'termos.html', 'privacidade.html']) {
+    const html = readFileSync(new URL('../' + arq, import.meta.url), 'utf8');
+    soToken(html, arq, l => /linear-gradient\(160deg, (var\(--accent-deep\) 0%, )?#173b32|color-mix\(in srgb, #173b32|box-shadow: 0 8px 0 #173b32|<!doctype/.test(l));
+    assert.ok(/#173b32/.test(html) && /#f4f1e9/.test(html), `${arq}: paleta da fase 1 ausente`);
+    assert.ok(!/#08775c|#055642|#e9bf63|#155e4a/.test(html), `${arq}: paleta antiga ainda presente`);
+  }
+  const app = readFileSync(new URL('../app-src.txt', import.meta.url), 'utf8');
+  assert.ok(!/#6C5CE7|#1E1B4B|#F7F6FF|#4B3FC4/.test(app), 'o PDF exportado ainda usa a paleta violeta');
+  assert.match(app, /"#173B32"/);
+});
+
+test('fase 2: os atalhos de Estudar e o seletor de tema trocam emoji por glifos de linha, guardando o emoji', async () => {
+  const a = ambiente(); await pronto(a);
+  try {
+    const { doc } = a;
+    a.run(`go('sessao')`);
+    await new Promise(r => setTimeout(r, 20));
+    const tiles = [...doc.querySelectorAll('#main .es-t > .es-i')];
+    assert.ok(tiles.length >= 10, 'esperava os atalhos de Estudar');
+    const comGlifo = tiles.filter(i => i.querySelector('svg.rd-glifo'));
+    assert.ok(comGlifo.length >= 10, `só ${comGlifo.length} de ${tiles.length} atalhos receberam glifo`);
+    assert.ok(comGlifo.every(i => i.dataset.rdEmoji && !/[\u{1F300}-\u{1FAFF}]/u.test(i.textContent)), 'emoji deve sair do texto e ficar em data-rd-emoji');
+    const rel = doc.querySelector('#main .es-t[data-modo="relampago"] .es-i');
+    assert.ok([...doc.querySelectorAll('#main .es-atalhos a')].every(a => a.querySelector('svg.rd-glifo') && a.dataset.rdEmoji), 'atalhos Ler/Treinar/Erros sem glifo');
+    assert.equal(rel.dataset.rdEmoji, '⚡');
+    a.run(`go('ajustes')`);
+    await new Promise(r => setTimeout(r, 20));
+    const tema = [...doc.querySelectorAll('#main .tema-seg button > span')];
+    assert.equal(tema.length, 3);
+    assert.ok(tema.every(s => s.querySelector('svg.rd-glifo') && s.dataset.rdEmoji));
+    a.run(`document.querySelector('.tema-seg button[data-tema-op="escuro"]').click()`);
+    assert.equal(doc.documentElement.dataset.theme, 'dark');
+  } finally { a.close(); }
+});
