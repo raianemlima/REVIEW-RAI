@@ -67,6 +67,14 @@ test("aba Teses STJ: lista, filtra por ramo e busca, e guarda a edição lida em
   caixa.checked = true; caixa.dispatchEvent(new w.Event("change"));
   assert.equal(Object.keys(w.getS().ajustes.teses.lidos).length, 1);
   assert.ok(caixa.closest(".tes-item").classList.contains("lido"));
+  // a marca guarda a hora; desmarcar tira a marca e guarda a hora da desmarcação (a sincronização usa as duas)
+  const id = caixa.dataset.tesLido, teses = w.getS().ajustes.teses;
+  assert.ok(teses.lidos[id] > 1e12 && !(id in teses.des));
+  caixa.checked = false; caixa.dispatchEvent(new w.Event("change"));
+  assert.equal(Object.keys(teses.lidos).length, 0); assert.ok(teses.des[id] > 1e12);
+  assert.ok(!caixa.closest(".tes-item").classList.contains("lido"));
+  caixa.checked = true; caixa.dispatchEvent(new w.Event("change"));
+  assert.ok(teses.lidos[id] && !(id in teses.des), "marcar de novo apaga a desmarcação");
 });
 
 test("aba Teses STJ publicada: menu, estilo, rota e atalho em Hoje, uma vez cada", () => {

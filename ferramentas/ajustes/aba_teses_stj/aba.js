@@ -12,6 +12,13 @@ async function tesJson(arq) {
   return (tesCache[arq] = await r.json());
 }
 function tesLidos() { ensureAj(); S.ajustes.teses ||= {}; S.ajustes.teses.lidos ||= {}; return S.ajustes.teses.lidos; }
+// Marcar grava a hora; desmarcar tira a marca e guarda a hora em teses.des. Na sincronização (mesclar), as marcas dos dois
+// aparelhos se somam e, para a mesma edição, vale o gesto mais recente.
+function tesMarcar(id, lida) {
+  const l = tesLidos(), des = (S.ajustes.teses.des ||= {});
+  if (lida) { l[id] = Date.now(); delete des[id]; } else { delete l[id]; des[id] = Date.now(); }
+  queue("ajustes");
+}
 const tesNome = r => String(r || "").toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Do|Da|De|E|Dos|Das)\b/g, m => m.toLowerCase());
 const tesData = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
 function tesCard(ed, lidos, abertos) {
@@ -64,8 +71,8 @@ async function renderTesesSTJ() {
   $("#tesMais")?.addEventListener("click", () => { F.n += TES_PASSO; renderTesesSTJ(); });
   document.querySelectorAll("[data-tes-ed]").forEach(d => d.addEventListener("toggle", () => { F.abertos[d.dataset.tesEd] = d.open; }));
   document.querySelectorAll("[data-tes-lido]").forEach(b => b.onchange = () => {
-    const l = tesLidos(); if (b.checked) l[b.dataset.tesLido] = 1; else delete l[b.dataset.tesLido];
-    b.closest(".tes-item").classList.toggle("lido", b.checked); queue("ajustes");
+    tesMarcar(b.dataset.tesLido, b.checked);
+    b.closest(".tes-item").classList.toggle("lido", b.checked);
   });
 }
 // ===================== fim da aba Teses STJ =====================

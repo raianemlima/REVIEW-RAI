@@ -440,7 +440,23 @@ function mesclar(L, R) {
   const la = L.ajustes || {}, ra = R.ajustes || {}, remotoNovo = (ra.atualizadoEm || 0) > (la.atualizadoEm || 0);
   const j = { ...(remotoNovo ? { ...la, ...ra } : { ...ra, ...la }) };
   const un = (x, y) => [...new Set([...(x || []), ...(y || [])])];
-  j.conq = un(la.conq, ra.conq); j.nvLidas = un(la.nvLidas, ra.nvLidas); j.nvFeitas = un(la.nvFeitas, ra.nvFeitas); j.caderno = cadMesclar(la.caderno, ra.caderno); j.lsLidos = un(la.lsLidos, ra.lsLidos);
+  // Marcas de "lido" com hora (Informativos, Teses do STJ, Lei seca): as dos dois aparelhos se somam e, no mesmo item, vale o
+  // gesto mais recente, marcar ou desmarcar. Marca antiga, sem hora, vale 1: perde para qualquer desmarcação registrada.
+  const mapa = v => v && typeof v === "object" && !Array.isArray(v) ? v : {}, recentes = (m, n) => Object.fromEntries(Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, n));
+  const marcas = (la, da, lb, db) => {
+    la = mapa(la); lb = mapa(lb); da = mapa(da); db = mapa(db); const lidos = {}, des = {};
+    for (const id of new Set([...Object.keys(la), ...Object.keys(lb), ...Object.keys(da), ...Object.keys(db)])) {
+      const lido = Math.max(+la[id] || 0, +lb[id] || 0), fora = Math.max(+da[id] || 0, +db[id] || 0);
+      if (lido > fora) lidos[id] = lido; else if (fora) des[id] = fora;
+    }
+    return { lidos, des: recentes(des, 2000) };   // desmarcações antigas já chegaram a todo aparelho
+  };
+  j.conq = un(la.conq, ra.conq); j.nvLidas = un(la.nvLidas, ra.nvLidas); j.nvFeitas = un(la.nvFeitas, ra.nvFeitas); j.caderno = cadMesclar(la.caderno, ra.caderno);
+  // Lei seca: lsLidos continua uma lista; lsEm guarda a hora das marcas recentes e lsDes a das desmarcações, para a marca
+  // desfeita num aparelho não voltar pelo outro
+  { const comHora = a => Object.fromEntries((Array.isArray(a.lsLidos) ? a.lsLidos : []).map(id => [id, +mapa(a.lsEm)[id] || 1]));
+    const m = marcas(comHora(la), la.lsDes, comHora(ra), ra.lsDes);
+    j.lsLidos = Object.keys(m.lidos); j.lsEm = recentes(Object.fromEntries(Object.entries(m.lidos).filter(([, t]) => t > 1)), 3000); j.lsDes = m.des; }
   const cv = new Map(); for (const e of [...(ra.calib || []), ...(la.calib || [])]) cv.set(e[0] + "|" + e[1], e); j.calib = [...cv.values()].sort((a, b) => a[0] - b[0]).slice(-4000);
   const pv = new Map(); for (const e of [...(ra.pares || []), ...(la.pares || [])]) pv.set([e[0], e[1]].sort().join("|"), e); j.pares = [...pv.values()];
   j.desafios = { ...(ra.desafios || {}), ...(la.desafios || {}) };
@@ -453,7 +469,8 @@ function mesclar(L, R) {
   const qv = new Map(); for (const e of [...(ra.errosQ || []), ...(la.errosQ || [])]) qv.set(e[0] + "|" + e[1], e); j.errosQ = [...qv.values()].sort((a, b) => a[0] - b[0]).slice(-2000);
   if (la.simProva || ra.simProva) { const x = la.simProva || {}, y = ra.simProva || {}, hm = new Map(); for (const h of [...(y.hist || []), ...(x.hist || [])]) hm.set(h.em, h); j.simProva = { ...(remotoNovo ? { ...x, ...y } : { ...y, ...x }), hist: [...hm.values()].sort((p, q) => p.em - q.em).slice(-60), vistas: [...new Set([...(x.vistas || []), ...(y.vistas || [])])].slice(-3000) }; }
   // "lido" dos Informativos: antes ficava inteiro o do aparelho mais novo e as marcas do outro se perdiam
-  if (la.inf || ra.inf) j.inf = { ...(remotoNovo ? { ...infMapa(la.inf), ...infMapa(ra.inf) } : { ...infMapa(ra.inf), ...infMapa(la.inf) }), ...infJunta(la.inf, ra.inf) };
+  if (la.teses || ra.teses) { const x = mapa(la.teses), y = mapa(ra.teses); j.teses = { ...(remotoNovo ? { ...x, ...y } : { ...y, ...x }), ...marcas(x.lidos, x.des, y.lidos, y.des) }; }
+  if (la.inf || ra.inf) j.inf = { ...(remotoNovo ? { ...mapa(la.inf), ...mapa(ra.inf) } : { ...mapa(ra.inf), ...mapa(la.inf) }), ...infJunta(la.inf, ra.inf) };
   j.nvTreino = { ...(ra.nvTreino || {}) }; for (const [k, v] of Object.entries(la.nvTreino || {})) if (!j.nvTreino[k] || (v[0] || 0) >= (j.nvTreino[k][0] || 0)) j.nvTreino[k] = v;
   if (la.jogo || ra.jogo) { const a = la.jogo || {}, b = ra.jogo || {}, rec = { ...(a.rec || {}) }; for (const [k, v] of Object.entries(b.rec || {})) rec[k] = Math.max(rec[k] || 0, v); j.jogo = { ...(remotoNovo ? b : a), rec, partidas: Math.max(a.partidas || 0, b.partidas || 0), acertos: Math.max(a.acertos || 0, b.acertos || 0), comboMax: Math.max(a.comboMax || 0, b.comboMax || 0), perfeitas: Math.max(a.perfeitas || 0, b.perfeitas || 0), dosiPerf: Math.max(a.dosiPerf || 0, b.dosiPerf || 0) }; }
   if (la.dtLidos || ra.dtLidos) j.dtLidos = [...new Set([...(la.dtLidos || []), ...(ra.dtLidos || [])])];
@@ -1253,8 +1270,9 @@ function renderLeiSeca() {
   $("#lsRev").onclick = () => startLeiSeca(dip);
   $("#lsLz").onclick = () => { const k = criarLacunas(lzNovas.slice(0, 12)); toast(k ? `${plural(k, "cartão de lacuna criado", "cartões de lacuna criados")}: prazos, percentuais e quóruns de ${dip.curto}.` : "Nada novo para criar."); renderLeiSeca(); };
   document.querySelectorAll("[data-lido]").forEach(b => b.onchange = () => {
-    ensureAj(); const k = b.dataset.lido, l = new Set(S.ajustes.lsLidos);
-    if (b.checked) l.add(k); else l.delete(k); S.ajustes.lsLidos = [...l]; queue("ajustes");
+    ensureAj(); const k = b.dataset.lido, l = new Set(S.ajustes.lsLidos), em = (S.ajustes.lsEm = objPuro(S.ajustes.lsEm) ? S.ajustes.lsEm : {}), des = (S.ajustes.lsDes = objPuro(S.ajustes.lsDes) ? S.ajustes.lsDes : {});
+    if (b.checked) { l.add(k); em[k] = Date.now(); delete des[k]; } else { l.delete(k); delete em[k]; des[k] = Date.now(); }   // a hora decide na sincronização (mesclar)
+    S.ajustes.lsLidos = [...l]; queue("ajustes");
     const art = b.closest(".ls-a"); art.classList.toggle("lido", b.checked);
     if (b.checked && !art.querySelector(".ls-quiz")) { const a = k.split(":").slice(2).join(":"), cs = lsQuizHtml(dip, gi, a); if (cs.length) { const box = document.createElement("div"); box.className = "ls-quiz"; art.appendChild(box); lsQuizRender(box, cs, 0); } }
   });
@@ -2293,6 +2311,13 @@ async function tesJson(arq) {
   return (tesCache[arq] = await r.json());
 }
 function tesLidos() { ensureAj(); S.ajustes.teses ||= {}; S.ajustes.teses.lidos ||= {}; return S.ajustes.teses.lidos; }
+// Marcar grava a hora; desmarcar tira a marca e guarda a hora em teses.des. Na sincronização (mesclar), as marcas dos dois
+// aparelhos se somam e, para a mesma edição, vale o gesto mais recente.
+function tesMarcar(id, lida) {
+  const l = tesLidos(), des = (S.ajustes.teses.des ||= {});
+  if (lida) { l[id] = Date.now(); delete des[id]; } else { delete l[id]; des[id] = Date.now(); }
+  queue("ajustes");
+}
 const tesNome = r => String(r || "").toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Do|Da|De|E|Dos|Das)\b/g, m => m.toLowerCase());
 const tesData = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
 function tesCard(ed, lidos, abertos) {
@@ -2345,8 +2370,8 @@ async function renderTesesSTJ() {
   $("#tesMais")?.addEventListener("click", () => { F.n += TES_PASSO; renderTesesSTJ(); });
   document.querySelectorAll("[data-tes-ed]").forEach(d => d.addEventListener("toggle", () => { F.abertos[d.dataset.tesEd] = d.open; }));
   document.querySelectorAll("[data-tes-lido]").forEach(b => b.onchange = () => {
-    const l = tesLidos(); if (b.checked) l[b.dataset.tesLido] = 1; else delete l[b.dataset.tesLido];
-    b.closest(".tes-item").classList.toggle("lido", b.checked); queue("ajustes");
+    tesMarcar(b.dataset.tesLido, b.checked);
+    b.closest(".tes-item").classList.toggle("lido", b.checked);
   });
 }
 // ===================== fim da aba Teses STJ =====================
@@ -2935,7 +2960,7 @@ function limparProgresso(d) {
   for (const k of ["calib", "pares", "erros", "t2f", "errosQ"]) if (k in aj) { if (Array.isArray(aj[k])) aj[k] = aj[k].filter(Array.isArray); else delete aj[k]; }
   for (const k of ["caderno", "meus"]) if (k in aj) { if (Array.isArray(aj[k])) aj[k] = aj[k].filter(x => objPuro(x) && typeof x.id === "string"); else delete aj[k]; }
   if (Array.isArray(aj.meus)) aj.meus = aj.meus.filter(m => typeof m.frente === "string" && typeof m.verso === "string");
-  for (const k of ["notas", "desafios", "jogo", "nvTreino"]) if (k in aj && !objPuro(aj[k])) delete aj[k];
+  for (const k of ["notas", "desafios", "jogo", "nvTreino", "inf", "teses", "lsEm", "lsDes"]) if (k in aj && !objPuro(aj[k])) delete aj[k];
   const logs = {}, flags = {};
   if (objPuro(d.logs)) for (const [m, v] of Object.entries(d.logs)) if (objPuro(v)) logs[m] = v;
   if (objPuro(d.flags)) for (const [id, v] of Object.entries(d.flags)) if (objPuro(v)) flags[id] = v;
