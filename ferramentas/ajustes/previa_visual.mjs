@@ -35,6 +35,12 @@ const DECK = ${JSON.stringify(deck)};
   const hoje = today(); for (const c of DECK.cartoes) S.cards[c.id] = { s: 2, d: 5, due: hoje, last: hoje - 3, reps: 1, lapses: 0, f: hoje - 3 };
   S.logs = {}; S.logs[monthKey(Date.now() - 86400000)] = { fixture: [Date.now() - 86400000, "c0", 3, 0, 1] };
   render();
+  // ?aba=sessao&tema=escuro abre direto em uma tela (serve para capturas automáticas).
+  const q = new URLSearchParams(location.search);
+  if (q.get("tema")) { localStorage.setItem("revisao-dpe-tema", q.get("tema")); temaAplicar(); }
+  if (q.get("aba")) go(q.get("aba"));
+  if (q.get("modo")) { S.ajustes.mcPerguntadoDia = today(); go("sessao"); startModo(q.get("modo")); }
+  document.documentElement.dataset.previaPronta = "1";
 })();
 </script>`;
 html = html.slice(0, ini) + harness + html.slice(fim);

@@ -14,7 +14,30 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
     moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
     chevron: '<path d="M15 6l-6 6 6 6"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    undo: '<path d="M4 10h10a5 5 0 0 1 0 10h-4M4 10l4-4M4 10l4 4"/>',
+    clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/>',
+    landmark: '<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10 12 3l10 7z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 7h7M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    columns: '<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/>',
+    map: '<path d="M3 6 9 3l6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+    news: '<path d="M4 4h13v16H4zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/>',
+    shield: '<path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z"/>',
+    notebook: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/>',
+    pen: '<path d="m4 20 4-1L19 8a2 2 0 0 0-3-3L5 16zM14 7l3 3"/>',
+    message: '<path d="M4 5h16v11H9l-5 4z"/>',
+    monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    sparkles: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/>',
   };
+  // Emoji → glifo de linha, pelo que o botão representa (modo, aba, atalho). O emoji fica em data-rd-emoji.
+  const GLIFO_MODO = { relampago: "bolt", errados: "undo", juris: "scale", simulado: "clipboard", provas: "landmark", intercalado: "shuffle", hiper: "target", sanguessuga: "drop", pares: "columns", noite: "moon" };
+  const GLIFO_ABA = { incidencia: "map", informativos: "news", leiseca: "scale", novidades: "sparkles", defensoria: "shield", teses: "landmark", doutrina: "book", caderno: "notebook", prova: "landmark" };
+  const GLIFO_ID = { goEb: "library", goEnc: "link", goFCC: "target", goOuvir: "headphones", goT2F: "pen" };
+  const GLIFO_TEMA = { auto: "monitor", claro: "sun", escuro: "moon" };
   // Título da página no cabeçalho: usa o rótulo da aba quando existe; rotas sem aba têm nome próprio.
   const TITULOS = { busca: "Busca", ajustes: "Ajustes", prova: "Provas", ouvir: "Ouvir", jogo: "Jogo", cronograma: "Cronograma", caderno: "Caderno", preparo: "Preparo", metodos: "Métodos de estudo", incidencia: "Incidência", estatisticas: "Progresso" };
   // Grupos do menu lateral: o rótulo aparece acima do primeiro item visível de cada grupo.
@@ -44,6 +67,26 @@
   }
   function icone(nome) {
     return `<svg class="rd-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${caminhos[nome] || caminhos.book}</svg>`;
+  }
+  function glifo(nome) {
+    return `<svg class="rd-glifo" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${caminhos[nome]}</svg>`;
+  }
+  function trocarIcones(raiz) {
+    if (!raiz) return;
+    raiz.querySelectorAll(".es-t > .es-i:not([data-rd-emoji])").forEach(i => {
+      const b = i.parentElement, nome = GLIFO_MODO[b.dataset.modo] || GLIFO_ABA[b.dataset.estab] || GLIFO_ID[b.id] || (b.dataset.pvcom ? "message" : "");
+      if (!nome) return;
+      i.dataset.rdEmoji = i.textContent.trim(); i.innerHTML = glifo(nome);
+    });
+    raiz.querySelectorAll(".es-atalhos a:not([data-rd-emoji])").forEach(a => {
+      const nome = { "#es-ler": "book", "#es-treinar": "target", "#es-erros": "undo" }[a.getAttribute("href")], m = a.textContent.match(/^\s*(\p{Extended_Pictographic}\uFE0F?)\s*/u);
+      if (!nome || !m) return;
+      a.dataset.rdEmoji = m[1]; a.innerHTML = glifo(nome) + " " + a.textContent.slice(m[0].length);
+    });
+    raiz.querySelectorAll(".tema-seg button[data-tema-op] > span:not([data-rd-emoji])").forEach(s => {
+      const nome = GLIFO_TEMA[s.parentElement.dataset.temaOp]; if (!nome) return;
+      s.dataset.rdEmoji = s.textContent.trim(); s.innerHTML = glifo(nome);
+    });
   }
   function atributosNavegacao() {
     const tabs = $rd("#tabs");
@@ -207,8 +250,15 @@
       const out = antesRender.apply(this, arguments);
       atualizarShell();
       $rd("#main")?.classList.toggle("rd-studying", S.tab === "sessao" && !!S.session);
+      trocarIcones($rd("#main"));
       return out;
     };
+    // Módulos que redesenham partes de #main sem passar por render() também recebem os glifos.
+    const principal = $rd("#main");
+    if (principal && typeof MutationObserver === "function") {
+      let agendado = false;
+      new MutationObserver(() => { if (agendado) return; agendado = true; setTimeout(() => { agendado = false; trocarIcones(principal); }, 0); }).observe(principal, { childList: true, subtree: true });
+    }
     const antesTema = temaAplicar;
     temaAplicar = function () {
       const out = antesTema.apply(this, arguments), btn = $rd("#goTema");

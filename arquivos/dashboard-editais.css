@@ -22,7 +22,7 @@ html[data-rd-design="figma"] body.rd-shell .rd-edital-card { background: var(--r
 html[data-rd-design="figma"] body.rd-shell .rd-edital-card-heading { align-items: flex-start; display: flex; gap: 12px; justify-content: space-between; }
 html[data-rd-design="figma"] body.rd-shell .rd-edital-card h3 { color: var(--rd-ink); font-size: 18px; letter-spacing: -.35px; line-height: 1.2; margin: 6px 0 0; }
 html[data-rd-design="figma"] body.rd-shell .rd-edital-chip { background: var(--rd-ok-soft); border-radius: 999px; color: var(--rd-ok); flex: 0 0 auto; font-size: 10px; font-weight: 800; letter-spacing: .45px; padding: 6px 8px; text-transform: uppercase; }
-html[data-rd-design="figma"] body.rd-shell .rd-edital-chip-amber { background: var(--rd-amber-soft); color: #9b5d00; }
+html[data-rd-design="figma"] body.rd-shell .rd-edital-chip-amber { background: var(--rd-amber-soft); color: var(--rd-amber); }
 html[data-rd-design="figma"][data-theme="dark"] body.rd-shell .rd-edital-chip-amber { color: var(--rd-amber); }
 html[data-rd-design="figma"] body.rd-shell .rd-edital-intro { font-size: 12px; margin: 12px 0 17px; }
 html[data-rd-design="figma"] body.rd-shell .rd-edital-frequency ol, html[data-rd-design="figma"] body.rd-shell .rd-edital-profile-list { list-style: none; margin: 0; padding: 0; }
