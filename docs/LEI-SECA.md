@@ -37,3 +37,11 @@ O modo antigo, com chave simétrica, continua aceito: com a variável `LEISECA_C
 Leis reconhecidas pelo extrator: CF, CPC, CPP, CP, CC, CDC (Lei 8.078/1990), Lei 14.133/2021, Lei 8.429/1992, Lei 8.112/1990, LEP (Lei 7.210/1984), ECA (Lei 8.069/1990), Lei Maria da Penha (Lei 11.340/2006), Lei de Drogas (Lei 11.343/2006), Estatuto da Pessoa Idosa e Estatuto do Desarmamento. Os volumes que juntam mais de uma lei ("3 em 1") são reconhecidos pela capa.
 
 Testes: `tests/aplicar-leiseca.test.mjs` e `tests/leiseca-leitor.test.mjs`.
+
+## Atalho pessoal para o DOD Leis
+
+Uso pessoal da titular, escondido dos assinantes. Abra o app com `#dod-on` no fim do endereço (ex.: `https://reviewdpe.com.br/#dod-on`) para ligar; `#dod-off` desliga. A escolha fica nos ajustes e sincroniza pela conta.
+
+Ligado, o leitor mostra **Abrir <lei> no DOD Leis ↗** no topo e um botão **DOD ↗** em cada artigo das leis que o DOD comenta (35 leis; mapa em `DOD_LEIS`, no `app-src.txt`). O botão abre a lei no site do DOD, com a sua própria assinatura, e copia "Art. N" para você colar em **Ir para item**: o DOD só tem endereço por lei, não por artigo. Nada do DOD é copiado para o app. Leis que o DOD não comenta (CDC, ECA, PcD etc.) ficam sem botão.
+
+Teste: `tests/leiseca-dod.test.mjs`.
