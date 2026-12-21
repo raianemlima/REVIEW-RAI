@@ -11,6 +11,7 @@ import vm from "node:vm";
 import { webcrypto as crypto, randomBytes } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { JSDOM } from "jsdom";
+import { PYTHON } from "./python.mjs";
 import { parDaSenha, selar, ehSelado } from "../ferramentas/ci/leiseca_selada.mjs";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -36,8 +37,8 @@ async function lerDeck(pasta, senha) {
 }
 const ebookFicticio = (id, titulo = "Direito Fictício") => ({
   id, titulo, subtitulo: "Fixture", disc: "dc", grupo: "Resumos por matéria", atualizado: "2026-11-01",
-  caps: [{ id: "c1", t: "Teoria fictícia", md: "## Assunto fictício\n\n*No edital: TJPB 1*\n\nResumo fictício.\n" }],
-  editais: { "tjpb-2026": { d001_t001: [0, 0, 1] } },
+  caps: [{ id: "c1", t: "Teoria fictícia", md: "## Assunto fictício\n\n*No edital: DPDF 1*\n\nResumo fictício.\n" }],
+  editais: { "df-2026": { d001_t001: [0, 0, 1] } },
 });
 
 test("aplicar_ebooks abre os e-books selados com a senha do app e troca pelo id, mantendo o sal do baralho", async () => {
@@ -52,7 +53,7 @@ test("aplicar_ebooks abre os e-books selados com a senha do app e troca pelo id,
   assert.equal(payload.s, antes.s, "o sal não muda: quem já entrou continua abrindo offline");
   assert.deepEqual(deck.ebooks.map(e => e.id), ["ce-x", "dh", "ce-y"]);
   assert.equal(deck.ebooks[0].titulo, "Direito Fictício");
-  assert.deepEqual(deck.ebooks[0].editais, { "tjpb-2026": { d001_t001: [0, 0, 1] } });
+  assert.deepEqual(deck.ebooks[0].editais, { "df-2026": { d001_t001: [0, 0, 1] } });
 });
 
 test("aplicar_ebooks sem senha, sem e-books ou com .bin de outra chave não mexe no baralho", async () => {
@@ -102,23 +103,23 @@ function ambiente(ebooks) {
   const submit = () => d.querySelector("#crForm").dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
   return { dom, d, run, change, submit, close: () => dom.window.close() };
 }
-// e-book "Resumos por matéria" de fixture: um capítulo por disciplina do TJPB, um título por assunto; "sem" = assuntos sem resumo
-function ebookDoEdital(sem, edital = "tjpb-2026") {
+// e-book "Resumos por matéria" de fixture: um capítulo por disciplina da DPDF, um título por assunto; "sem" = assuntos sem resumo
+function ebookDoEdital(sem, edital = "df-2026") {
   const ctx = { window: {} }; vm.runInNewContext(fontes[2], ctx);
   const ed = ctx.window.DPE_CONTEUDOS_EDITAIS[edital], mapa = {}, caps = [];
   ed.disciplinas.forEach((d, ci) => {
     const com = d.topicos.filter(t => !sem.has(t.id));
     d.topicos.forEach(t => { mapa[t.id] = sem.has(t.id) ? null : [ci, com.indexOf(t), 1]; });
-    caps.push({ id: "c" + (ci + 1), t: d.nome, md: com.map(t => `## ${t.titulo}\n\n*No edital: TJPB*\n\nResumo fictício de ${t.id}.\n`).join("\n") || "Sem resumos." });
+    caps.push({ id: "c" + (ci + 1), t: d.nome, md: com.map(t => `## ${t.titulo}\n\n*No edital: DPDF*\n\nResumo fictício de ${t.id}.\n`).join("\n") || "Sem resumos." });
   });
-  return { id: "rm-fixture", titulo: "Matéria fictícia", subtitulo: "Resumos por assunto · TJPB", disc: "dc", grupo: "Resumos por matéria", atualizado: "2026-11-01", caps, editais: { [edital]: mapa } };
+  return { id: "rm-fixture", titulo: "Matéria fictícia", subtitulo: "Resumos por assunto · DPDF", disc: "dc", grupo: "Resumos por matéria", atualizado: "2026-11-01", caps, editais: { [edital]: mapa } };
 }
 
 test("Cronograma: cada assunto com resumo ganha o botão que abre o e-book da matéria no ponto certo do Aprofundamento", async () => {
   const eb = ebookDoEdital(new Set());
   const a = ambiente([{ id: "outro", titulo: "Material antigo", subtitulo: "", disc: "dc", atualizado: "2026-01-01", caps: [{ id: "c1", t: "Cap", md: "Texto" }] }, eb]);
   try {
-    a.change("#crEdital", "tjpb-2026"); a.submit(); a.run("S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];");
+    a.change("#crEdital", "df-2026"); a.submit(); a.run("S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];");
     a.run("renderHoje()");
     const btn = [...a.d.querySelectorAll("#cronogramaHoje [data-cr-ir]")].find(x => JSON.parse(x.dataset.crIr).v === "eb");
     assert.ok(btn, "botão Ler o resumo no bloco do dia");
@@ -126,7 +127,7 @@ test("Cronograma: cada assunto com resumo ganha o botão que abre o e-book da ma
     assert.ok(btn.classList.contains("primary"), "é a ação principal do assunto");
     const o = JSON.parse(btn.dataset.crIr);
     const b = a.run('(()=>{const p=S.ajustes.cronograma,ag=window.DPE_CRONOGRAMA_MOTOR.gerarAgenda(p,0);const d=ag.dias[(dayToDate(today()).getDay()||7)-1];return d.blocos.find(b=>b.disciplinaId);})()');
-    const [ci, k] = eb.editais["tjpb-2026"][b.topicoId];
+    const [ci, k] = eb.editais["df-2026"][b.topicoId];
     assert.deepEqual([o.id, o.ci, o.a], ["rm-fixture", ci, `eb${ci}-${k}`]);
     btn.click();
     assert.equal(a.run("S.tab"), "biblioteca");
@@ -144,10 +145,10 @@ test("Cronograma: cada assunto com resumo ganha o botão que abre o e-book da ma
 
 test("Cronograma: assunto sem resumo avisa, sem botão; edital sem e-book não mostra nada", () => {
   const ctx = { window: {} }; vm.runInNewContext(fontes[2], ctx);
-  const todos = new Set(ctx.window.DPE_CONTEUDOS_EDITAIS["tjpb-2026"].disciplinas.flatMap(d => d.topicos.map(t => t.id)));
+  const todos = new Set(ctx.window.DPE_CONTEUDOS_EDITAIS["df-2026"].disciplinas.flatMap(d => d.topicos.map(t => t.id)));
   const a = ambiente([ebookDoEdital(todos)]);
   try {
-    a.change("#crEdital", "tjpb-2026"); a.submit(); a.run("S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];"); a.run("renderHoje()");
+    a.change("#crEdital", "df-2026"); a.submit(); a.run("S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];"); a.run("renderHoje()");
     assert.ok(!a.d.querySelector('#cronogramaHoje [data-cr-ir*="\\"eb\\""]'));
     assert.match(a.d.querySelector("#cronogramaHoje [data-cr-resumo]").textContent, /Sem resumo deste assunto/);
     a.run('go("cronograma")'); a.change("#crEdital", "sc-2026");
@@ -169,13 +170,13 @@ test("Aprofundamento: os resumos por matéria vêm primeiro, com a etiqueta do g
 
 test("Cronograma: o mesmo e-book da matéria serve a outro edital, e um e-book sem o resumo não esconde o que tem", () => {
   const ctx = { window: {} }; vm.runInNewContext(fontes[2], ctx);
-  const todos = new Set(ctx.window.DPE_CONTEUDOS_EDITAIS["tjpb-2026"].disciplinas.flatMap(d => d.topicos.map(t => t.id)));
+  const todos = new Set(ctx.window.DPE_CONTEUDOS_EDITAIS["df-2026"].disciplinas.flatMap(d => d.topicos.map(t => t.id)));
   const vazio = { ...ebookDoEdital(todos), id: "rm-vazio", titulo: "Outra matéria" };   // todos os assuntos null
   const cheio = ebookDoEdital(new Set());
   cheio.editais["rn-2025"] = {};   // mesmo e-book também ligado ao edital da DPE/RN
   const a = ambiente([vazio, cheio]);
   try {
-    a.change("#crEdital", "tjpb-2026"); a.submit(); a.run("S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];"); a.run("renderHoje()");
+    a.change("#crEdital", "df-2026"); a.submit(); a.run("S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];"); a.run("renderHoje()");
     const btn = [...a.d.querySelectorAll("#cronogramaHoje [data-cr-ir]")].find(x => JSON.parse(x.dataset.crIr).v === "eb");
     assert.ok(btn, "o resumo do e-book que tem o assunto aparece");
     assert.equal(JSON.parse(btn.dataset.crIr).id, "rm-fixture");
@@ -190,13 +191,13 @@ async function gerar(clusters, resumos) {
   await mkdir(res); await mkdir(out);
   await writeFile(join(pasta, "clusters.json"), JSON.stringify(clusters));
   await writeFile(join(res, "lote-01.md"), resumos);
-  try { const r = await run("python3", ["-I", gerador, join(pasta, "clusters.json"), res, out]); return { ok: true, out, stdout: r.stdout }; }
+  try { const r = await run(PYTHON, ["-I", gerador, join(pasta, "clusters.json"), res, out]); return { ok: true, out, stdout: r.stdout }; }
   catch (e) { return { ok: false, stderr: String(e.stderr || e.message) }; }
 }
 const topico = (ref, texto) => ({ ref, titulo: texto, texto });
 const clustersFicticios = {
   constitucional: [
-    { id: "constitucional-001", topicos: [topico("rn-2025:d001_t001", "1. Constitucionalismo."), topico("tjpb-2026:d002_t001", "2. Constitucionalismo e neoconstitucionalismo.")], pass: [{ id: "1" }] },
+    { id: "constitucional-001", topicos: [topico("rn-2025:d001_t001", "1. Constitucionalismo."), topico("df-2026:d002_t001", "2. Constitucionalismo e neoconstitucionalismo.")], pass: [{ id: "1" }] },
     { id: "constitucional-002", topicos: [topico("df-2026:d001_t005", "5. Tema sem material.")], pass: [] },
     { id: "constitucional-003", topicos: [topico("rn-2025:d001_t009", "9. Controle de constitucionalidade.")], pass: [{ id: "2" }] },
     { id: "constitucional-004", topicos: [topico("rn-2025:d001_t002", "2. Poder constituinte.")], pass: [{ id: "3" }] },
@@ -216,9 +217,9 @@ test("gerar_resumos: um e-book por matéria, capítulos na ordem lógica, âncor
   const dc = JSON.parse(readFileSync(join(r.out, "rm-constitucional.json"), "utf8"));
   assert.equal(dc.grupo, "Resumos por matéria"); assert.equal(dc.disc, "dc"); assert.equal(dc.titulo, "Direito Constitucional");
   assert.deepEqual(dc.caps.map(c => c.t), ["Teoria da Constituição", "Controle de constitucionalidade"], "capítulos na ordem da matéria, sem capítulo vazio");
-  assert.deepEqual(dc.editais, { "rn-2025": { d001_t001: [0, 0, 1], d001_t009: [1, 0, 1], d001_t002: [0, 1, 1] }, "tjpb-2026": { d002_t001: [0, 0, 1] }, "df-2026": { d001_t005: null } });
-  assert.match(dc.caps[0].md, /^## Constitucionalismo\n\n\*No edital: DPE\/RN 1 · TJPB 2\*\n\n\*\*Ideia central:\*\*/);
-  assert.match(dc.subtitulo, /DPE\/RN, TJPB e DPDF/);
+  assert.deepEqual(dc.editais, { "rn-2025": { d001_t001: [0, 0, 1], d001_t009: [1, 0, 1], d001_t002: [0, 1, 1] }, "df-2026": { d002_t001: [0, 0, 1], d001_t005: null } });
+  assert.match(dc.caps[0].md, /^## Constitucionalismo\n\n\*No edital: DPE\/RN 1 · DPDF 2\*\n\n\*\*Ideia central:\*\*/);
+  assert.match(dc.subtitulo, /DPE\/RN e DPDF/);
   const pp = JSON.parse(readFileSync(join(r.out, "rm-processo-penal.json"), "utf8"));
   assert.deepEqual(pp.caps.map(c => c.t), ["Execução penal"], "Execução Penal entra como capítulo de Processo Penal");
   assert.deepEqual(pp.editais, { "df-2026": { d009_t001: [0, 0, 1] } });

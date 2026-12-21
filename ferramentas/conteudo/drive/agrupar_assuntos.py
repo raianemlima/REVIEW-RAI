@@ -1,4 +1,4 @@
-# Agrupa por matéria os assuntos dos editais (DPE/RN, DPDF e TJPB), une os assuntos repetidos (mesmos trechos) e
+# Agrupa por matéria os assuntos dos editais (DPE/RN e DPDF), une os assuntos repetidos (mesmos trechos) e
 # escreve os pacotes de leitura usados para redigir os resumos (passo anterior ao gerar_resumos.py).
 # Uso: python3 -I agrupar_assuntos.py ligacoes.json pasta_saida      (ligacoes.json sai do buscar.py)
 # Saída: pasta_saida/clusters.json e pasta_saida/work/<matéria>-NN.txt (trechos sem nome de fonte). Tudo fora do Git.
@@ -30,7 +30,7 @@ MAT = {  # disciplina do edital -> matéria
     "direitos_difusos_coletivos": "difusos", "direitos_difusos_e_coletivos": "difusos", "direito_crianca_adolescente": "eca",
     "direito_da_crianca_e_adolescente": "eca", "principios_institucionais": "defensoria", "direito_institucional_defensoria_publica": "defensoria",
 }
-ORDEM_ED = ["rn-2025", "df-2026", "tjpb-2026"]
+ORDEM_ED = ["rn-2025", "df-2026"]
 tops = collections.defaultdict(list)
 for ed in ORDEM_ED:
     for t in LIG[ed]:

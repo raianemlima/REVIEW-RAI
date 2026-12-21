@@ -119,9 +119,9 @@ test("o perfil por questões soma 60 (20 + 40), vale igual por questão e casa c
   assert.match(perfil.nota, /divisão igual/);
 });
 
-test("o validador aceita o catálogo com 22 editais e o edital novo fica fora do relatório de Defensor", () => {
+test("o validador aceita o catálogo com 21 editais e o edital novo fica fora do relatório de Defensor", () => {
   const base = catalogos();
-  assert.equal(validarCatalogoConteudo(base).editais, 22);
+  assert.equal(validarCatalogoConteudo(base).editais, 21);
   assert.equal(base.programas[ID].cargo, "servidor");
   assert.match(ler("arquivos/dashboard-editais.js"), /programa\?\.cargo !== "servidor"/);
 });
@@ -132,7 +132,7 @@ test("o plano é publicado, guardado offline e a edição de cache fica sincroni
   assert.match(ler("arquivos/cronograma.js"), /\["am-2026-servidor","AM",2026,"DPE\/AM · Analista Jurídico \(servidor\) · Edital 1\/2026"\]/);
   const versoes = [ler("sw.js").match(/const CACHE = "([^"]+)"/)[1], ler("gate.js").match(/APP_CACHE = "([^"]+)"/)[1], ler("index.html").match(/APP_CACHE = "([^"]+)"/)[1]];
   assert.equal(new Set(versoes).size, 1, `versões de cache divergentes: ${versoes}`);
-  assert.equal(versoes[0], "review-dpe-assuntos-v32");
+  assert.equal(versoes[0], "review-dpe-assuntos-v33");
 });
 
 async function abrirPagina() {

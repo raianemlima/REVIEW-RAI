@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { PYTHON } from "./python.mjs";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sincronizador = join(raiz, "ferramentas/ajustes/sincronizar_fonte.py");
@@ -32,7 +33,7 @@ function indexPublicado() {
 }
 
 function executar(fonte, index) {
-  return spawnSync("python3", [sincronizador, fonte, index], { encoding: "utf8" });
+  return spawnSync(PYTHON, [sincronizador, fonte, index], { encoding: "utf8" });
 }
 
 async function pastaTemporaria(t) {

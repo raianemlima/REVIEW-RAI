@@ -13,7 +13,7 @@ O casamento enunciado × cartão usa palavras raras em comum (pelo menos 2, peso
 
 ## 2. Mapa de incidência (Estudar › Mapa de incidência)
 
-Para o edital escolhido (padrão: o do seu estado em Ajustes, ou TJPB na direção Tribunal), mostra por assunto: **questões do banco** (filtro por banca), **cartões do baralho**, **seu acerto** nas provas resolvidas, e marca "Cai muito, pouco coberto", "Você erra" e "Bem coberto". No topo, "Comece por aqui" ordena por incidência × falta de cobertura × erro.
+Para o edital escolhido (padrão: o do seu estado em Ajustes), mostra por assunto: **questões do banco** (filtro por banca), **cartões do baralho**, **seu acerto** nas provas resolvidas, e marca "Cai muito, pouco coberto", "Você erra" e "Bem coberto". No topo, "Comece por aqui" ordena por incidência × falta de cobertura × erro.
 
 - Cada questão vai para **um** assunto do edital: o da disciplina dela (campo `d`) cujas palavras do título aparecem no enunciado ou nas alternativas.
 - A disciplina `d` de cada questão vem de `ferramentas/conteudo/questoes/materias.py`: usa a matéria do caderno quando ela nomeia uma disciplina só e, nas demais, palavras-chave. **Medida: 79% de acerto em 58% das questões de matéria conhecida**; hoje 64% do banco tem `d` e o resto fica de fora do mapa. Trate os números como tendência. `para_banco.py` já chama o classificador; para reclassificar o banco inteiro: `python ferramentas/conteudo/questoes/materias.py app-src.txt --gravar`.

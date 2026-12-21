@@ -11,7 +11,6 @@
   // 18 editais para a carreira de Defensor(a) Público(a), publicados entre 2021 e 2026,
   // e o Edital nº 1 – DPDF/2026 (servidor: Analista de Apoio à Assistência Judiciária – Direito e Legislação),
   // identificado como cargo de servidor e excluído do relatório de frequência dos editais de Defensor.
-  // O Edital nº 01/2026 – TJPB (Analista Judiciário – Área Judiciária) segue a mesma regra de servidor.
   // O Edital nº 01/2026 – DPE/AM (VI Concurso de servidores, FCC; cargo R, Analista Jurídico – Ciência Jurídica) também.
   // O III Concurso da DPE/RN entra pelo regulamento (Res. nº 344/2025), ainda sem edital: fica no Cronograma e fora do
   // relatório de frequência (relatorio: false) enquanto o programa recebido estiver incompleto.
@@ -37,7 +36,6 @@
     ["sp-2026","SP",2026,"DPE/SP · X Concurso"],
     ["to-2021","TO",2021,"DPE/TO · Edital 01/2021"],
     ["df-2026","DF",2026,"DPDF · Analista Direito e Legislação (servidor) · Edital 1/2026"],
-    ["tjpb-2026","PB",2026,"TJPB · Analista Judiciário – Área Judiciária (servidor) · Edital 1/2026"],
     ["am-2026-servidor","AM",2026,"DPE/AM · Analista Jurídico (servidor) · Edital 1/2026"]
   ].map(([id, estado, ano, nome]) => {
     const canonicas = window.DPE_CONTEUDOS_EDITAIS?.[id]?.disciplinas.flatMap(d => d.canonicais || []) || [];
@@ -152,11 +150,7 @@
     if (_relCache.size > 400) _relCache.clear(); _relCache.set(k, r); return r;
   }
   // ---- revisão depois do estudo: cartão novo só entra na revisão diária quando o assunto foi marcado "Estudei este assunto"
-  // num edital da direção escolhida em Ajustes (Defensoria ou Tribunal). O que já está em revisão segue o FSRS normalmente.
-  const EDITAIS_TRIBUNAL = new Set(['tjpb-2026']);
-  const direcaoDe = conteudoId => EDITAIS_TRIBUNAL.has(conteudoId) ? 'tj' : 'dpe';
-  const direcaoAtual = () => (typeof S === 'object' && S.ajustes?.direcao === 'tj') ? 'tj' : 'dpe';
-  const NOME_DIRECAO = { dpe: 'Defensoria', tj: 'Tribunal (TJPB)' };
+  // num edital do Cronograma. O que já está em revisão segue o FSRS normalmente.
   const _cartoesTopico = new Map();
   function cartoesDoTopico(k) {
     const f = fontesApp(), memo = _cartoesTopico.get(k);
@@ -175,13 +169,13 @@
   let _liberados = null;
   function cartoesLiberados() {
     if (typeof DECK === 'undefined' || !motor()?.cartoesDoAssunto) return null;
-    const dir = direcaoAtual(), reg = registros(), f = fontesApp();
-    const chaves = Object.keys(reg).filter(k => reg[k]?.concluido && direcaoDe(k.split(':')[0]) === dir).sort();
-    const assinatura = dir + '|' + f.cartoes.length + '|' + chaves.join(',');
+    const reg = registros(), f = fontesApp();
+    const chaves = Object.keys(reg).filter(k => reg[k]?.concluido).sort();
+    const assinatura = f.cartoes.length + '|' + chaves.join(',');
     if (_liberados && _liberados.assinatura === assinatura && _liberados.ref === f.cartoes) return _liberados.r;
     const ids = new Set();
     for (const k of chaves) for (const id of cartoesDoTopico(k)) ids.add(id);
-    _liberados = { assinatura, ref: f.cartoes, r: { ids, assuntos: chaves.length, direcao: dir, nome: NOME_DIRECAO[dir] } };
+    _liberados = { assinatura, ref: f.cartoes, r: { ids, assuntos: chaves.length } };
     return _liberados.r;
   }
   window.DPE_CARTOES_LIBERADOS = cartoesLiberados;
@@ -196,14 +190,11 @@
     S.ajustes.cronogramaProgresso = { ...registros(), [k]: { concluido: feito, em: Math.max(Date.now(), (registros()[k]?.em || 0) + 1) } };
     queue('ajustes');
     if (!feito || typeof toast !== 'function') return;
-    const dir = direcaoDe(String(k).split(':')[0]);
-    if (dir !== direcaoAtual()) { toast(`Assunto registrado. Ele libera cartões quando o direcionamento em Ajustes for ${NOME_DIRECAO[dir]}.`); return; }
     const novos = cartoesDoTopico(k).filter(id => !S.cards[id]).length;
     toast(novos ? `${novos} ${novos === 1 ? 'cartão deste assunto entrou' : 'cartões deste assunto entraram'} na sua revisão.` : 'Assunto registrado. Não há cartão novo ligado a ele.');
   }
   function liberaHtml(p, b) {
-    const k = chave(p, b), dir = direcaoDe(p.conteudoId);
-    if (dir !== direcaoAtual()) return `<small class="cr-libera" data-cr-libera="outra">Libera cartões na direção ${escLocal(NOME_DIRECAO[dir])} (Ajustes).</small>`;
+    const k = chave(p, b);
     const ids = cartoesDoTopico(k), novos = ids.filter(id => !S.cards[id]).length, feito = !!registros()[k]?.concluido;
     if (!ids.length) return `<small class="cr-libera" data-cr-libera="0">Nenhum cartão ligado a este assunto.</small>`;
     return `<small class="cr-libera" data-cr-libera="${ids.length}">${feito ? `${ids.length} ${ids.length === 1 ? 'cartão deste assunto está' : 'cartões deste assunto estão'} na sua revisão` : `Ao marcar, ${novos} ${novos === 1 ? 'cartão novo entra' : 'cartões novos entram'} na revisão`}.</small>`;

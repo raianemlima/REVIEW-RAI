@@ -1,6 +1,6 @@
-# Resumos por matéria · DPE/RN, TJPB 2026 e DPDF 2026
+# Resumos por matéria · DPE/RN e DPDF 2026
 
-Onze e-books no **Aprofundamento** (Biblioteca), um por matéria, com resumos curtos e objetivos escritos assunto por assunto. Cada resumo junta os assuntos equivalentes dos três editais: o mesmo texto serve à DPE/RN, ao TJPB e à DPDF, e a linha *No edital* mostra os itens de cada concurso que ele cobre.
+Onze e-books no **Aprofundamento** (Biblioteca), um por matéria, com resumos curtos e objetivos escritos assunto por assunto. Cada resumo junta os assuntos equivalentes dos editais: o mesmo texto serve à DPE/RN e à DPDF, e a linha *No edital* mostra os itens de cada concurso que ele cobre. Os e-books publicados foram gerados quando o edital do TJPB ainda constava no app; até a próxima geração (`ferramentas/conteudo/drive/gerar_resumos.py`), a linha *No edital* ainda pode citar o TJPB.
 
 | E-book | Capítulos | Resumos | Assuntos de edital com resumo |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Os resumos não citam curso, editora nem material de origem: são texto de apoio
 
 ## No Cronograma
 
-Em cada bloco de assunto da DPE/RN, do TJPB ou da DPDF (na tela do Cronograma e nos assuntos de hoje, em Hoje):
+Em cada bloco de assunto da DPE/RN ou da DPDF (na tela do Cronograma e nos assuntos de hoje, em Hoje):
 
 - assunto com resumo: botão **📖 Ler o resumo** (em Hoje é a ação principal do assunto). Ele abre o e-book da matéria no capítulo certo, rola até o resumo e o destaca;
 - assunto sem resumo: aviso para estudar pela lei seca, pelos cartões e pelas fontes oficiais.

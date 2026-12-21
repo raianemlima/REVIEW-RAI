@@ -117,7 +117,7 @@ def sincronizar(fonte: Path, index_path: Path):
         return
     copia = fonte.with_name(f"fonte-antes-{time.strftime('%Y%m%d-%H%M')}.html")
     shutil.copy2(fonte, copia)
-    fonte.write_text(novo, encoding="utf-8")
+    fonte.write_text(novo, encoding="utf-8", newline="\n")   # sempre LF, também no Windows (o build e os testes comparam o texto)
     print(f"{fonte}: código atualizado a partir de {index_path.name} e app-src.txt (baralho mantido). Cópia do anterior: {copia.name}")
 
 

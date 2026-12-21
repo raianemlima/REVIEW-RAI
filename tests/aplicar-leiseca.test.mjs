@@ -5,7 +5,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { webcrypto as crypto, randomBytes } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
@@ -37,8 +37,8 @@ async function cifrarLei(pasta, chave, lei) {
   await writeFile(join(pasta, lei.id + ".bin"), Buffer.concat([iv, ct]));
 }
 
-// lei seca pública no repositório (texto oficial): resoluções do CNJ e leis federais do normas.leg.br
-const PUBLICAS = ["l10259", "l12846", "l12850", "l12965", "l13146", "l13431", "l13869", "l14344", "l4717", "l7347", "l7716", "l8009", "l8072", "l8245", "l9099", "l9296", "l9455", "l9605", "l9613", "l9784", "l9807", "lgpd", "lindb", "res-cnj-351", "res-cnj-363", "res-cnj-400", "res-cnj-401"];
+// lei seca pública no repositório (texto oficial): leis federais do normas.leg.br
+const PUBLICAS = ["l10259", "l12846", "l12850", "l12965", "l13146", "l13431", "l13869", "l14344", "l4717", "l7347", "l7716", "l8009", "l8072", "l8245", "l9099", "l9296", "l9455", "l9605", "l9613", "l9784", "l9807", "lgpd", "lindb"];
 
 const leiFicticia = {
   id: "cp-dls", nome: "Código Penal · Decodificado", curto: "CP", disc: "@penal", completa: true, fonte: "Fixture",
@@ -107,7 +107,7 @@ test("a publicação aplica a lei seca depois das revisões e a chave nunca entr
   assert.match(await readFile(join(raiz, ".gitignore"), "utf8"), /^chave-leiseca\*\.txt$/m);
 });
 
-test("a lei seca pública (resoluções do CNJ) entra só com APP_SENHA, sem a chave do curso", async () => {
+test("a lei seca pública (texto oficial) entra só com APP_SENHA, sem a chave do curso", async () => {
   const pasta = await mkdtemp(join(tmpdir(), "leiseca-")), bins = join(pasta, "bins");
   await mkdir(bins);
   await cifrarLei(bins, randomBytes(32).toString("base64"), leiFicticia);
@@ -119,13 +119,13 @@ test("a lei seca pública (resoluções do CNJ) entra só com APP_SENHA, sem a c
   assert.match(stdout, /LEISECA_CHAVE não configurado/);
   const { deck } = await lerDeck(pasta, senha);
   assert.deepEqual(deck.leiseca.map(l => l.id).sort(), PUBLICAS);
-  const r351 = deck.leiseca.find(l => l.id === "res-cnj-351");
-  assert.equal(r351.completa, true);
-  assert.equal(r351.disc, "", "sem disciplina de Administrativo no baralho de teste, a lei entra sem disciplina");
-  assert.ok(r351.grupos[0].itens.some(i => i.a === "1" && /^Art\. 1º Instituir a Política de Prevenção e Enfrentamento do Assédio/.test(i.x)));
+  const l9784 = deck.leiseca.find(l => l.id === "l9784");
+  assert.equal(l9784.completa, true);
+  assert.equal(l9784.disc, "", "sem disciplina de Administrativo no baralho de teste, a lei entra sem disciplina");
+  assert.ok(l9784.grupos[0].itens.some(i => i.a === "1" && /^Art\. 1º Esta Lei estabelece normas básicas sobre o processo administrativo/.test(i.x)));
 });
 
-test("a lei seca pública usa o texto vigente: nada tachado, revogado só como (Revogado.), a Res. 230/2016 fica de fora", async () => {
+test("a lei seca pública usa o texto vigente: nada tachado, revogado só como (Revogado.)", async () => {
   const pasta = join(raiz, "ferramentas/conteudo/dados/leiseca-publica");
   const ids = (await import("node:fs")).readdirSync(pasta).map(f => f.replace(".json", "")).sort();
   assert.deepEqual(ids, PUBLICAS);
@@ -136,13 +136,12 @@ test("a lei seca pública usa o texto vigente: nada tachado, revogado só como (
     for (const a of arts) assert.match(a.x, /^Art\. \d+º?(-[A-Z])?\.? /, `${id} art. ${a.a}`);
     assert.doesNotMatch(JSON.stringify(lei), /<\/?s>|§ \d+ o /);
   }
-  assert.match(JSON.parse(await readFile(join(pasta, "res-cnj-401.json"), "utf8")).nome, /substituiu a Res\. 230\/2016/);
 });
 
 // Caso real da Lei 9.784: o texto oficial (leiseca-publica/l9784.json) e a versão grifada (leiseca-cifrada/l9784-dls.bin) entram na
 // MESMA publicação, as públicas primeiro. A grifada precisa tirar a pública da lista; sem isso o leitor mostraria a lei duas vezes.
 test("a lei do curso tira a versão pública da mesma lei que entra na mesma publicação, e só ela", async () => {
-  const { parDaSenha, selar } = await import(join(raiz, "ferramentas/ci/leiseca_selada.mjs"));
+  const { parDaSenha, selar } = await import(pathToFileURL(join(raiz, "ferramentas/ci/leiseca_selada.mjs")).href);
   const pasta = await mkdtemp(join(tmpdir(), "leiseca-")), bins = join(pasta, "bins"), publicas = join(pasta, "publicas");
   await mkdir(bins); await mkdir(publicas);
   const senha = "senha-de-teste", publica = parDaSenha(senha).publica.toString("base64");
@@ -161,7 +160,7 @@ test("a lei do curso tira a versão pública da mesma lei que entra na mesma pub
 });
 
 test("lei seca selada com a chave pública: cifra sem segredo e abre só com a senha do app", async () => {
-  const { parDaSenha } = await import(join(raiz, "ferramentas/ci/leiseca_selada.mjs"));
+  const { parDaSenha } = await import(pathToFileURL(join(raiz, "ferramentas/ci/leiseca_selada.mjs")).href);
   const pasta = await mkdtemp(join(tmpdir(), "leiseca-")), bins = join(pasta, "bins"), saida = join(pasta, "saida");
   await mkdir(bins); await mkdir(saida);
   const senha = "senha-de-teste", publica = parDaSenha(senha).publica.toString("base64");
@@ -234,7 +233,7 @@ test("leis federais do normas.leg.br: nome com o número da lei, texto compilado
 });
 
 test("marcação automática: prazo, exceção, dever e definição; nota de alteração fica sem marca", async () => {
-  const { marcar, marcarLei } = await import(join(raiz, "ferramentas/ci/grifos_auto.mjs"));
+  const { marcar, marcarLei } = await import(pathToFileURL(join(raiz, "ferramentas/ci/grifos_auto.mjs")).href);
   const segs = marcar("Art. 9º O prazo é de 30 (trinta) dias, salvo disposição em contrário, e compete ao juiz decidir de ofício. (Redação dada pela Lei nº 1.234, de 2020)");
   const marcados = segs.filter(s => s[1]).map(s => s[1] + ":" + s[0]);
   assert.deepEqual(marcados, ["v:30 (trinta) dias", "a:salvo", "d:compete", "d:de ofício"]);
@@ -270,7 +269,7 @@ test("na publicação: a lei do curso tira a seleção antiga do leitor e as lei
   assert.deepEqual(cdc.grupos[0].itens[0].g, curso.grupos[0].itens[0].g);
 });
 
-test("lote de leis do edital do TJPB: completas até o último artigo, e as completas tiram as seleções antigas (JEC e PcD)", async () => {
+test("lote de leis federais públicas: completas até o último artigo, e as completas tiram as seleções antigas (JEC e PcD)", async () => {
   const pasta = join(raiz, "ferramentas/conteudo/dados/leiseca-publica"), ler = id => JSON.parse(readFileSync(join(pasta, id + ".json"), "utf8"));
   const ultimo = { l12850: "27", l9807: "21", l13431: "29", l14344: "34", l9613: "18", l8072: "13", l9455: "4", l13869: "45", l9296: "12", l7716: "22",
     l9605: "82", l9099: "97", l10259: "27", l8009: "8", l8245: "90", l12965: "32", l4717: "22", l7347: "23", l13146: "127" };
