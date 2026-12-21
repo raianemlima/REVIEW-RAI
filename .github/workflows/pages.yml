@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths-ignore: ["docs/**", "README.md"]
+    # Atenção: commit vazio (sem arquivo alterado) não dispara este fluxo. Para repetir uma publicação que falhou na
+    # etapa do GitHub Pages, use "Re-run jobs" na aba Actions ou "Run workflow" na branch main.
   workflow_dispatch:
 permissions:
   contents: read
