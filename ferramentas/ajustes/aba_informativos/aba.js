@@ -15,15 +15,32 @@ async function infJson(arq) {
 // julgamento conjunto virava um item) e, nas edições 804 e 880, o STJ mudou a ordem da página. A marca de "lido" é guardada pela
 // posição do julgado na edição: aqui ela acompanha o julgado, uma vez (id antigo -> id novo; 0 = o item era falso e saiu).
 const INF_REPOS = {"STF1121-2":0,"STF1121-3":"STF1121-2","STF1121-4":"STF1121-3","STF1121-5":"STF1121-4","STF1121-6":"STF1121-5","STF1121-7":"STF1121-6","STF1121-8":"STF1121-7","STF1121-9":"STF1121-8","STF1121-10":"STF1121-9","STF1126-2":0,"STF1126-3":"STF1126-2","STF1129-1":0,"STF1129-2":"STF1129-1","STF1129-3":"STF1129-2","STF1129-4":"STF1129-3","STF1131-6":0,"STF1132-5":0,"STF1135-3":0,"STF1135-4":"STF1135-3","STF1135-5":"STF1135-4","STF1136-1":0,"STF1136-2":"STF1136-1","STF1136-3":"STF1136-2","STF1136-4":"STF1136-3","STF1143-2":0,"STF1143-3":"STF1143-2","STF1143-4":"STF1143-3","STF1143-5":"STF1143-4","STF1143-6":"STF1143-5","STF1143-7":"STF1143-6","STF1143-8":"STF1143-7","STF1143-9":"STF1143-8","STF1143-10":"STF1143-9","STF1146-3":0,"STF1146-4":"STF1146-3","STF1146-5":"STF1146-4","STF1146-6":"STF1146-5","STF1146-7":"STF1146-6","STF1146-8":"STF1146-7","STF1146-9":"STF1146-8","STF1154-5":0,"STF1158-5":0,"STF1158-6":"STF1158-5","STF1158-7":"STF1158-6","STF1162-3":0,"STF1162-4":"STF1162-3","STF1163-7":0,"STF1163-8":"STF1163-7","STF1163-9":"STF1163-8","STF1163-10":"STF1163-9","STF1163-11":"STF1163-10","STF1168-1":0,"STF1168-2":"STF1168-1","STF1171-7":0,"STF1184-4":0,"STF1184-5":"STF1184-4","STF1184-6":"STF1184-5","STF1198-3":0,"STF1203-5":0,"STF1203-6":"STF1203-5","STF1203-7":"STF1203-6","STF1203-8":"STF1203-7","STF1203-9":"STF1203-8","STF1203-10":"STF1203-9","STF1203-11":"STF1203-10","STF1207-5":0,"STF1207-6":"STF1207-5","STF1207-7":0,"STF1210-1":0,"STF1210-2":0,"STF1210-3":"STF1210-1","STF1210-4":"STF1210-2","STF1210-5":"STF1210-3","STF1210-6":"STF1210-4","STF1210-7":"STF1210-5","STF1213-2":0,"STF1213-3":0,"STF1214-2":0,"STF1214-3":"STF1214-2","STF1214-4":"STF1214-3","STF1217-2":0,"STF1224-4":0,"STF1225-4":0,"STF1231-4":0,"STF1231-5":"STF1231-4","STF1231-6":"STF1231-5","STF1231-7":0,"STJ804-0":"STJ804-1","STJ804-1":"STJ804-2","STJ804-2":"STJ804-3","STJ804-3":"STJ804-0","STJ880-0":"STJ880-1","STJ880-1":"STJ880-2","STJ880-2":"STJ880-3","STJ880-3":"STJ880-4","STJ880-4":"STJ880-5","STJ880-5":"STJ880-6","STJ880-6":"STJ880-7","STJ880-7":"STJ880-8","STJ880-8":"STJ880-9","STJ880-9":"STJ880-10","STJ880-10":"STJ880-11","STJ880-11":"STJ880-12","STJ880-12":"STJ880-13","STJ880-13":"STJ880-14","STJ880-14":"STJ880-15","STJ880-15":"STJ880-0"};
+const infMapa = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+function infConv(inf) {   // as marcas de um aparelho na posição atual dos julgados, sem mexer no que foi recebido
+  const antes = infMapa(infMapa(inf).lidos); if (infMapa(inf).pos === 2) return { ...antes };
+  const depois = {}; for (const k of Object.keys(antes)) { const d = k in INF_REPOS ? INF_REPOS[k] : k; if (d) depois[d] = antes[k]; }
+  return depois;
+}
 function infLidos() {
-  ensureAj(); S.ajustes.inf ||= {}; S.ajustes.inf.lidos ||= {};
-  if (S.ajustes.inf.pos !== 2) {
-    const antes = S.ajustes.inf.lidos, depois = {};
-    for (const k of Object.keys(antes)) { const d = k in INF_REPOS ? INF_REPOS[k] : k; if (d) depois[d] = 1; }
-    S.ajustes.inf.lidos = depois; S.ajustes.inf.pos = 2;
-    if (Object.keys(antes).some(k => k in INF_REPOS)) queue("ajustes");
+  ensureAj(); const inf = (S.ajustes.inf = infMapa(S.ajustes.inf)); inf.lidos = infMapa(inf.lidos);
+  if (inf.pos !== 2) { const mudou = Object.keys(inf.lidos).some(k => k in INF_REPOS); inf.lidos = infConv(inf); inf.pos = 2; if (mudou) queue("ajustes"); }
+  return inf.lidos;
+}
+// Marcar grava a hora; desmarcar tira a marca e guarda a hora em inf.des. Na sincronização, as marcas dos dois aparelhos se
+// somam e, para o mesmo julgado, vale o gesto mais recente: sem a hora da desmarcação, a marca do outro aparelho voltava.
+function infMarcar(id, lido) {
+  const l = infLidos(), des = (S.ajustes.inf.des = infMapa(S.ajustes.inf.des));
+  if (lido) { l[id] = Date.now(); delete des[id]; } else { delete l[id]; des[id] = Date.now(); }
+  queue("ajustes");
+}
+function infJunta(a, b) {   // a e b: ajustes.inf de cada aparelho
+  const la = infConv(a), lb = infConv(b), da = infMapa(infMapa(a).des), db = infMapa(infMapa(b).des), lidos = {}, des = {};
+  for (const id of new Set([...Object.keys(la), ...Object.keys(lb), ...Object.keys(da), ...Object.keys(db)])) {
+    const lido = Math.max(+la[id] || 0, +lb[id] || 0), fora = Math.max(+da[id] || 0, +db[id] || 0);
+    if (lido > fora) lidos[id] = lido; else if (fora) des[id] = fora;
   }
-  return S.ajustes.inf.lidos;
+  const tarde = Object.entries(des).sort((x, y) => y[1] - x[1]).slice(0, 2000);   // desmarcações antigas já chegaram a todo aparelho
+  return { lidos, des: Object.fromEntries(tarde), pos: 2 };
 }
 // "DIREITO PENAL – CÓDIGO PENAL; ..." ou "DIREITO PENAL, DIREITO PROCESSUAL PENAL" -> ["Direito Penal", ...]
 function infAreas(ramo) {
@@ -99,8 +116,8 @@ async function renderInformativos() {
   $("#infNao").onchange = e => { F.nao = e.target.checked; vol(); };
   $("#infMais")?.addEventListener("click", () => { F.n += INF_PASSO; renderInformativos(); });
   document.querySelectorAll("[data-inf-lido]").forEach(b => b.onchange = () => {
-    const l = infLidos(); if (b.checked) l[b.dataset.infLido] = 1; else delete l[b.dataset.infLido];
-    b.closest(".inf-item").classList.toggle("lido", b.checked); queue("ajustes");
+    infMarcar(b.dataset.infLido, b.checked);
+    b.closest(".inf-item").classList.toggle("lido", b.checked);
   });
 }
 // ===================== fim da aba Informativos =====================

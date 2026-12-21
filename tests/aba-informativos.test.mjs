@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import vm from "node:vm";
 import { JSDOM } from "jsdom";
 
 const raiz = new URL("../", import.meta.url);
@@ -24,7 +25,7 @@ function ambiente() {
     try { const txt = readFileSync(new URL("arquivos/informativos/" + nome, raiz), "utf8"); return { ok: true, status: 200, json: async () => JSON.parse(txt) }; }
     catch { return { ok: false, status: 404 }; }
   };
-  w.eval(helpers + aba + "\nwindow.renderInformativos = renderInformativos; window.infAreas = infAreas; window.getS = () => S;");
+  w.eval(helpers + aba + "\nwindow.renderInformativos = renderInformativos; window.infAreas = infAreas; window.getS = () => S; window.infJunta = infJunta; window.infMarcar = infMarcar;");
   return w;
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -83,6 +84,58 @@ test("aba Informativos: lista, filtra por tribunal e busca, e guarda o lido em S
   caixa.checked = true; caixa.dispatchEvent(new w.Event("change"));
   assert.equal(Object.keys(w.getS().ajustes.inf.lidos).length, 1);
   assert.ok(caixa.closest(".inf-item").classList.contains("lido"));
+  // a marca guarda a hora; desmarcar tira a marca e guarda a hora da desmarcação
+  const id = caixa.dataset.infLido, inf = w.getS().ajustes.inf;
+  assert.ok(inf.lidos[id] > 1e12 && !inf.des[id]);
+  caixa.checked = false; caixa.dispatchEvent(new w.Event("change"));
+  assert.equal(Object.keys(inf.lidos).length, 0); assert.ok(inf.des[id] > 1e12);
+  assert.ok(!caixa.closest(".inf-item").classList.contains("lido"));
+  caixa.checked = true; caixa.dispatchEvent(new w.Event("change"));
+  assert.ok(inf.lidos[id] && !(id in inf.des), "marcar de novo apaga a desmarcação");
+});
+
+test("sincronização: as marcas de lido dos dois aparelhos se somam e, no mesmo julgado, vale o gesto mais recente", () => {
+  const w = ambiente(), junta = (a, b) => JSON.parse(JSON.stringify(w.infJunta(a, b)));
+  // cada aparelho marcou um julgado: ficam os dois (antes ficava só o do aparelho com ajustes mais novos)
+  assert.deepEqual(junta({ lidos: { "STF1125-0": 1 }, pos: 2 }, { lidos: { "STJ900-0": 1 }, pos: 2 }), { lidos: { "STF1125-0": 1, "STJ900-0": 1 }, des: {}, pos: 2 });
+  // um lado só abriu a aba, ou nunca abriu: as marcas do outro continuam
+  assert.deepEqual(junta({ lidos: { "STF1125-0": 1 }, pos: 2 }, { lidos: {}, pos: 2 }).lidos, { "STF1125-0": 1 });
+  assert.deepEqual(junta(undefined, { lidos: { "STF1125-0": 1 }, pos: 2 }).lidos, { "STF1125-0": 1 });
+  // o lado que ainda está na posição antiga é convertido antes de somar (STF1162-4 antigo é o STF1162-3 de hoje; o 3 antigo era falso)
+  assert.deepEqual(junta({ lidos: { "STF1162-3": 5 }, pos: 2 }, { lidos: { "STF1162-4": 1, "STF1162-3": 1, "STJ880-15": 1 } }).lidos, { "STF1162-3": 5, "STJ880-0": 1 });
+  assert.deepEqual(junta({ lidos: { "STF1162-4": 1 } }, { lidos: { "STF1162-4": 1 } }), { lidos: { "STF1162-3": 1 }, des: {}, pos: 2 });
+  // desmarcar depois de marcar vence, nos dois sentidos; marcar depois de desmarcar também
+  assert.deepEqual(junta({ lidos: {}, des: { "STJ900-0": 200 }, pos: 2 }, { lidos: { "STJ900-0": 100 }, pos: 2 }), { lidos: {}, des: { "STJ900-0": 200 }, pos: 2 });
+  assert.deepEqual(junta({ lidos: { "STJ900-0": 100 }, pos: 2 }, { lidos: {}, des: { "STJ900-0": 200 }, pos: 2 }).lidos, {});
+  assert.deepEqual(junta({ lidos: { "STJ900-0": 300 }, pos: 2 }, { lidos: {}, des: { "STJ900-0": 200 }, pos: 2 }), { lidos: { "STJ900-0": 300 }, des: {}, pos: 2 });
+  // marca antiga (valor 1, sem hora) perde para qualquer desmarcação e ganha da falta de registro
+  assert.deepEqual(junta({ lidos: { "STJ900-0": 1 }, pos: 2 }, { lidos: {}, des: { "STJ900-0": 200 }, pos: 2 }).lidos, {});
+  // dado estranho vindo de fora não quebra
+  assert.deepEqual(junta("x", { lidos: ["a"], des: 3, pos: 2 }), { lidos: {}, des: {}, pos: 2 });
+});
+
+test("sincronização no app: mesclar() soma as marcas de lido e mantém a desmarcação", () => {
+  const html = ler("index.html"), app = ler("app-src.txt").replace(/\nboot\(\);\s*$/, "\n");
+  const m0 = html.indexOf("// Motor de revisão:"), motor = html.slice(m0, html.indexOf("</script>", m0));
+  const dom = new JSDOM('<!doctype html><html><body><header><button id="goBusca"></button><button id="goAjustes"></button><span id="save"></span><nav id="tabs"></nav></header><main id="main"></main></body></html>', { url: "https://fixture.invalid/", runScripts: "outside-only", pretendToBeVisual: true });
+  dom.window.scrollTo = () => {}; dom.window.fetch = () => Promise.reject(Error("Rede bloqueada"));
+  const run = s => vm.runInContext(s, dom.getInternalVMContext());
+  try {
+    run(`const DECK = ${JSON.stringify({ versao: "f", disciplinas: [{ id: "dc", nome: "Direito Constitucional", curto: "Constitucional", peso: 1 }], cartoes: [], leiseca: [] })};`);
+    run(motor); run(app); run("S.mode = 'local'; ensureAj();");
+    const mescla = (local, remoto) => JSON.parse(run(`JSON.stringify(mesclar({ ajustes: ${JSON.stringify(local)} }, { ajustes: ${JSON.stringify(remoto)} }).ajustes)`));
+    // o celular (ajustes mais antigos) marcou dois julgados; o computador (mais novo) marcou outro e desmarcou um dos do celular
+    const celular = { atualizadoEm: 10, inf: { lidos: { "STF1125-0": 100, "STJ900-0": 100 }, pos: 2 } };
+    const computador = { atualizadoEm: 20, inf: { lidos: { "STF1200-1": 150 }, des: { "STJ900-0": 180 }, pos: 2 } };
+    for (const [a, b] of [[celular, computador], [computador, celular]]) assert.deepEqual(mescla(a, b).inf, { lidos: { "STF1125-0": 100, "STF1200-1": 150 }, des: { "STJ900-0": 180 }, pos: 2 });
+    // quem nunca abriu os Informativos não ganha o campo; quem abriu e não marcou não apaga as marcas do outro
+    assert.equal("inf" in mescla({ atualizadoEm: 1 }, { atualizadoEm: 2 }), false);
+    assert.deepEqual(mescla(celular, { atualizadoEm: 30, inf: { lidos: {} } }).inf.lidos, { "STF1125-0": 100, "STJ900-0": 100 });
+    // depois da mesclagem, a tela lê as marcas sem converter de novo
+    run(`S.ajustes = { ...DEFAULTS, ...mesclar({ ajustes: ${JSON.stringify({ atualizadoEm: 1, inf: { lidos: { "STF1162-4": 1 } } })} }, { ajustes: { atualizadoEm: 2 } }).ajustes }`);
+    assert.deepEqual(JSON.parse(run("JSON.stringify(infLidos())")), { "STF1162-3": 1 });
+    assert.deepEqual(JSON.parse(run("JSON.stringify(infLidos())")), { "STF1162-3": 1 });
+  } finally { dom.window.close(); }
 });
 
 test("aba Informativos: a marca de lido acompanha o julgado que mudou de posição na recoleta, uma vez só", async () => {
