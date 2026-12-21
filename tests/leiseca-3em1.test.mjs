@@ -87,7 +87,7 @@ test("os botões dos julgados e da doutrina abrem Informativos, Teses e Doutrina
     await a.tick();   // a tela de Informativos termina de desenhar (sem rede, mostra o aviso) antes de voltar
     a.run('go("leiseca")'); await a.tick();
     a.d.querySelector('#ls-5 [data-ls-ir="tes"]').click();
-    assert.equal(a.run("S.tab"), "teses"); assert.match(a.run("S.tesF.q"), /^Tese fictícia do STJ sobre assistência jurídica/);
+    assert.equal(a.run("S.tab"), "tesesstj"); assert.match(a.run("S.tesF.q"), /^Tese fictícia do STJ sobre assistência jurídica/);
     await a.tick(); a.run('go("leiseca")'); await a.tick();
     // processo em segredo de justiça não serve de busca: vão o tribunal e as primeiras palavras da tese
     a.d.querySelector('#ls-134 [data-ls-ir="inf"]').click();

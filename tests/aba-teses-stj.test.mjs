@@ -74,6 +74,6 @@ test("aba Teses STJ publicada: menu, estilo, rota e atalho em Hoje, uma vez cada
   assert.equal(html.split('id="tab-teses"').length - 1, 1);
   assert.equal(html.split("/* ---- aba Teses STJ (Jurisprudência em Teses) ---- */").length - 1, 1);
   assert.equal(app.split("// ===================== aba Teses STJ: Jurisprudência em Teses").length - 1, 1);
-  assert.equal(app.split("teses: typeof renderTesesSTJ").length - 1, 1);
+  assert.equal(app.split("tesesstj: typeof renderTesesSTJ").length - 1, 1);
   assert.equal(app.split('tab: "teses"').length - 1, 1);
 });

@@ -77,7 +77,7 @@ test('cabeçalho mostra o título da página real e o menu agrupa as abas sem cr
     a.run(`go('biblioteca')`);
     assert.equal(doc.querySelector('#rdTitulo').textContent, 'Biblioteca');
     a.run(`go('busca')`);
-    assert.equal(doc.querySelector('#rdTitulo').textContent, 'Busca');
+    assert.equal(doc.querySelector('#rdTitulo').textContent, 'Pesquisar');
     a.run(`go('estatisticas')`);
     assert.equal(doc.querySelector('#rdTitulo').textContent, 'Progresso');
     assert.equal(doc.querySelector('#tab-hoje').dataset.rdGrupo, 'Rotina');

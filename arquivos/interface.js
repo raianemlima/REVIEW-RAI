@@ -35,11 +35,11 @@
   };
   // Emoji → glifo de linha, pelo que o botão representa (modo, aba, atalho). O emoji fica em data-rd-emoji.
   const GLIFO_MODO = { relampago: "bolt", errados: "undo", juris: "scale", simulado: "clipboard", provas: "landmark", intercalado: "shuffle", hiper: "target", sanguessuga: "drop", pares: "columns", noite: "moon" };
-  const GLIFO_ABA = { incidencia: "map", informativos: "news", leiseca: "scale", novidades: "sparkles", defensoria: "shield", teses: "landmark", doutrina: "book", caderno: "notebook", prova: "landmark" };
+  const GLIFO_ABA = { incidencia: "map", informativos: "news", leiseca: "scale", novidades: "sparkles", defensoria: "shield", teses: "landmark", tesesstj: "landmark", simprova: "clipboard", busca: "search", doutrina: "book", caderno: "notebook", prova: "landmark" };
   const GLIFO_ID = { goEb: "library", goEnc: "link", goFCC: "target", goOuvir: "headphones", goT2F: "pen" };
   const GLIFO_TEMA = { auto: "monitor", claro: "sun", escuro: "moon" };
   // Título da página no cabeçalho: usa o rótulo da aba quando existe; rotas sem aba têm nome próprio.
-  const TITULOS = { busca: "Busca", ajustes: "Ajustes", prova: "Provas", ouvir: "Ouvir", jogo: "Jogo", cronograma: "Cronograma", caderno: "Caderno", preparo: "Preparo", metodos: "Métodos de estudo", incidencia: "Incidência", estatisticas: "Progresso" };
+  const TITULOS = { simprova: "Simulado", tesesstj: "Teses do STJ", busca: "Pesquisar", ajustes: "Ajustes", prova: "Provas", ouvir: "Ouvir", jogo: "Jogo", cronograma: "Cronograma", caderno: "Caderno", preparo: "Preparo", metodos: "Métodos de estudo", incidencia: "Incidência", estatisticas: "Progresso" };
   // Grupos do menu lateral: o rótulo aparece acima do primeiro item visível de cada grupo.
   const GRUPOS = [["Rotina", ["hoje", "sessao"]], ["Conteúdo", ["biblioteca", "leiseca", "informativos", "novidades", "defensoria", "teses", "doutrina"]], ["Acompanhamento", ["estatisticas"]]];
   const MENU_KEY = "revisao-dpe-menu";
