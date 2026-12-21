@@ -1,6 +1,6 @@
 // Review DPE · service worker
 // Offline: o app e as fontes ficam guardados no aparelho. Atualização: a versão nova espera o aviso "Atualizar".
-const CACHE = "review-dpe-assuntos-v38", DADOS = "revisao-dpe-dados";
+const CACHE = "review-dpe-assuntos-v39", DADOS = "revisao-dpe-dados";
 const CORE = ["./", "index.html", "deck.enc", "app-src.txt", "arquivos/metacognicao.js", "arquivos/cronograma-taxonomia.js", "arquivos/cronograma-conteudo.js", "arquivos/cronograma-motor.js", "arquivos/cronograma.js", "arquivos/cronograma-pesos.js", "arquivos/cronograma.css", "arquivos/interface.js", "arquivos/organizacao.js", "arquivos/interface.css", "arquivos/dashboard-editais.js", "arquivos/dashboard-editais.css", "manifest.webmanifest", "privacidade.html", "termos.html", "direitos-humanos-dpesp.html", "plano-dpdf-2026.html", "plano-dpeam-2026.html", "plano-dpern-2027.html", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
   "fonts/fonts.css", "fonts/ibm-plex-sans-latin-400-normal.woff2", "fonts/ibm-plex-sans-latin-500-normal.woff2", "fonts/ibm-plex-sans-latin-600-normal.woff2",
   "fonts/ibm-plex-mono-latin-400-normal.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2",
@@ -28,11 +28,56 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match("index.html"))));
     return;
   }
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(r => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-    return r;
-  }).catch(() => e.request.mode === "navigate" ? caches.match("index.html") : Response.error())));   // só a navegação cai no app offline; dado (JSON, módulo) falha de verdade em vez de virar HTML
+  // dados da Pesquisa: cache próprio, que não é apagado a cada versão do app (ver dadoGuardado)
+  if (DADO_RX.test(new URL(e.request.url).pathname)) {
+    e.respondWith(dadoGuardado(e.request).then(r => r || comum(e.request), () => comum(e.request)));
+    return;
+  }
+  e.respondWith(comum(e.request));
 });
+// caminho comum: o que já está guardado; senão a rede, guardando a resposta no cache desta versão do app
+function comum(request) {
+  return caches.match(request, { ignoreSearch: true }).then(hit => hit || fetch(request).then(r => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(request, copy)); }
+    return r;
+  }).catch(() => request.mode === "navigate" ? caches.match("index.html") : Response.error()));   // só a navegação cai no app offline; dado (JSON, módulo) falha de verdade em vez de virar HTML
+}
+
+// ---- dados da Pesquisa (Informativos, Teses do STJ, súmulas, citações por artigo) ----
+// São dezenas de MB que quase nunca mudam. No cache do app, que troca de nome a cada publicação, eram baixados de novo a
+// cada versão. Aqui ficam no cache DADOS, que o "activate" preserva, e a versão de cada arquivo vem de
+// arquivos/dados-versao.json (gerado na publicação por ferramentas/ci/versao_dados.mjs): só o arquivo que mudou é baixado
+// outra vez. Sem o manifesto, ou para arquivo fora dele, vale o caminho comum.
+const DADO_RX = /\/arquivos\/(informativos|jurisprudencia-em-teses|sumulas|citacoes)\/[^/]+\.json$/, MANIFESTO = "arquivos/dados-versao.json";
+let _mani = null, _maniEm = 0;
+async function manifestoDados() {   // rede primeiro (arquivo pequeno), cópia guardada quando não há internet; relido a cada 5 minutos
+  if (_mani && Date.now() - _maniEm < 300000) return _mani;
+  const c = await caches.open(DADOS);
+  let m = null;
+  try { const r = await fetch(MANIFESTO, { cache: "no-store" }); if (r.ok) { const copia = r.clone(); m = (await r.json()).arquivos || {}; await c.put(MANIFESTO, copia); } } catch (e) {}
+  if (!m) { try { const g = await c.match(MANIFESTO); m = g ? ((await g.json()).arquivos || {}) : null; } catch (e) {} }
+  _mani = m || {}; _maniEm = m ? Date.now() : 0;   // sem manifesto, tenta de novo no próximo pedido
+  return _mani;
+}
+async function dadoGuardado(request) {
+  const url = new URL(request.url), base = new URL("./", self.location.href).pathname;
+  const v = (await manifestoDados())[url.pathname.slice(base.length)];
+  if (!v) return null;
+  const c = await caches.open(DADOS), chave = url.origin + url.pathname + "?v=" + v;
+  const hit = await c.match(chave);
+  if (hit) return hit;
+  let r;
+  try { r = await fetch(request); }
+  catch (e) {   // sem rede, com versão nova no manifesto: serve a cópia anterior do mesmo arquivo, se houver
+    for (const k of await c.keys()) if (new URL(k.url).pathname === url.pathname) return c.match(k);
+    throw e;
+  }
+  if (r.ok) {
+    await c.put(chave, r.clone());
+    for (const k of await c.keys()) if (new URL(k.url).pathname === url.pathname && k.url !== chave) await c.delete(k);   // a versão anterior sai
+  }
+  return r;
+}
 
 // ---- lembrete diário (Android/Chrome com o app instalado: Periodic Background Sync) ----
 const dia = ts => { const d = new Date(ts - 4 * 3600000); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };

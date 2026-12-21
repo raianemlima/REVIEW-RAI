@@ -25,3 +25,5 @@ leiseca-extraida/
 
 # pré-visualização local gerada por ferramentas/ajustes/previa_visual.mjs
 _preview_fixture.html
+# manifesto dos dados da Pesquisa: gerado na publicação (ferramentas/ci/versao_dados.mjs)
+arquivos/dados-versao.json

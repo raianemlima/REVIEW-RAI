@@ -42,6 +42,16 @@ Os julgados da pesquisa vêm de `arquivos/informativos/` (16 arquivos, 6.265 jul
 
 Sem rede, as bases já baixadas respondem, as súmulas do pacote público também, e o que falhou é tentado de novo a cada pesquisa (`pqFalta`).
 
+## Dados da Pesquisa guardados entre as atualizações
+
+Informativos, Jurisprudência em Teses, súmulas e citações por artigo somam mais de 25 MB. O cache do app troca de nome a cada publicação (`carimbar_cache.mjs`), e esses arquivos eram baixados de novo na primeira pesquisa depois de cada versão. Agora:
+
+- a publicação roda `node ferramentas/ci/versao_dados.mjs _site`, que grava `arquivos/dados-versao.json` com a versão de cada arquivo (começo do SHA-256 do conteúdo publicado). O arquivo não fica no repositório;
+- o `sw.js` (`dadoGuardado`) guarda esses arquivos no cache `revisao-dpe-dados`, que a ativação de uma versão nova preserva, com a versão na chave (`...stf-2019.json?v=abc123`). Mesmo conteúdo, nada é baixado; arquivo alterado, só ele é baixado e a cópia anterior sai;
+- o manifesto é pequeno e vem da rede primeiro (relido a cada 5 minutos), com a cópia guardada quando não há internet. Sem manifesto (prévia local) ou para arquivo fora dele, vale o caminho comum do service worker.
+
+Uma pasta nova de dados precisa entrar em `PASTAS_DE_DADOS` (`versao_dados.mjs`) e em `DADO_RX` (`sw.js`); o teste `tests/dados-persistentes.test.mjs` confere que as duas listas casam e executa o service worker com cache e rede de mentira.
+
 ## Hoje como painel
 
 `organizacao.js` (`painelHoje`) reorganiza o roteiro sem trocar os nós originais (os três passos, os assuntos do Cronograma e o botão da revisão continuam os mesmos):
