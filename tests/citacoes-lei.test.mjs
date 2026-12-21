@@ -35,7 +35,7 @@ test("há um arquivo por lei, o índice bate com os arquivos e cada citação ap
   }
   // as leis centrais do edital da DPE/RN estão cobertas
   for (const l of ["cf", "cpc", "cp", "cpp", "cc", "cdc", "eca", "lep", "lc80", "lmp", "lia", "l14133", "cadh"]) assert.ok(indice.leis[l], `sem índice para ${l}`);
-  // com os Informativos de 2019 a 2023, o índice passou de 1.784 para 2.699 artigos com jurisprudência
+  // com os Informativos de 2019 a 2023 e a recoleta de 2024 a 2026, o índice passou de 1.784 para 2.752 artigos com jurisprudência
   assert.ok(indice.leis.cpc.artigos > 600 && indice.leis.cf.artigos > 250 && indice.leis.cc.artigos > 500 && indice.leis.cpp.artigos > 250);
   assert.ok(Object.values(indice.leis).reduce((n, l) => n + l.artigos, 0) > 2500);
   // a citação ao art. 1.022 do CPC (embargos de declaração) existe e vem com texto
@@ -55,8 +55,7 @@ test("o índice cobre os Informativos de 2019 em diante: cada citação aponta p
       if (c.s !== "inf") continue;
       assert.ok(edicoes[c.a] && edicoes[c.a].has(c.i), `${lei} art. ${art}: ${c.a} não tem a edição ${c.i}`);
       const ano = c.a.slice(4, 8); porAno[ano] = (porAno[ano] || 0) + 1;
-      // os arquivos do STJ de 2024 e 2025 ainda têm trechos com "Ã§" da coleta antiga (docs/INFORMATIVOS.md): só os anos novos são cobrados
-      if (ano < "2024") assert.ok(!/Ã[§£©¡³ª]/.test(c.x + c.h + (c.p || "")), `${lei} art. ${art}: texto com acento corrompido`);
+      assert.ok(!/Ã[§£©¡³ª]/.test(c.x + c.h + (c.p || "")), `${lei} art. ${art}: texto com acento corrompido`);
       assert.ok(ano <= antes, `${lei} art. ${art}: citações fora da ordem (mais recente primeiro)`); antes = ano;
     }
   }

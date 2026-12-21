@@ -45,13 +45,15 @@ test("dados dos informativos: indice confere com os arquivos e há STF e STJ des
       assert.ok(e.data >= "2019-01-01", `${i.tribunal} ${e.info} anterior a 2019`);
       for (const it of e.itens) assert.ok(it.titulo || it.tema, `${i.tribunal} ${e.info}: item sem título`);
     }
-    // de 2019 a 2023 (coleta de dezembro de 2026): sem acento corrompido; no STF, todo julgado tem corpo e a linha do processo,
+    // coleta de dezembro de 2026 (todos os anos): sem acento corrompido; no STF, todo julgado tem corpo e a linha do processo,
     // que não vira título de outro julgado (no STJ, afetação de repetitivo vem só com o tema)
-    if (i.ano < "2024") for (const e of eds) for (const it of e.itens) {
+    for (const e of eds) for (const it of e.itens) {
       assert.ok(!/Ã[§£©¡³ª]|[\u0080-\u009f]/.test(JSON.stringify(it)), `${i.tribunal} ${e.info}: texto com acento corrompido`);
       if (i.tribunal === "STJ") { assert.ok(it.processo, `STJ ${e.info}: item sem processo`); continue; }
       assert.ok(it.resumo || it.tese, `STF ${e.info}: julgado sem resumo nem tese`);
-      assert.ok(it.fecho, `STF ${e.info}: julgado sem a linha do processo`); assert.ok(!/^[A-Z][A-Za-z]{1,7} \d.*(rel\.|relator)/.test(it.titulo), `STF ${e.info}: linha de processo no título`);
+      assert.ok(it.fecho || e.info === 1185, `STF ${e.info}: julgado sem a linha do processo`);   // na 1185, um julgado saiu sem a linha na própria página
+      assert.ok(!/^[A-Z][A-Za-z]{1,7} \d.*(rel\.|relator)/.test(it.titulo), `STF ${e.info}: linha de processo no título`);
+      assert.ok(!/^Com base ness|^Supremo Tribunal Federal/.test(it.titulo), `STF ${e.info}: parágrafo do resumo ou rodapé no título`);
     }
   }
 });
@@ -81,6 +83,31 @@ test("aba Informativos: lista, filtra por tribunal e busca, e guarda o lido em S
   caixa.checked = true; caixa.dispatchEvent(new w.Event("change"));
   assert.equal(Object.keys(w.getS().ajustes.inf.lidos).length, 1);
   assert.ok(caixa.closest(".inf-item").classList.contains("lido"));
+});
+
+test("aba Informativos: a marca de lido acompanha o julgado que mudou de posição na recoleta, uma vez só", async () => {
+  const mapa = JSON.parse(aba.match(/^const INF_REPOS = (\{.*\});$/m)[1]);
+  assert.ok(Object.keys(mapa).length > 90);
+  const edicoes = {};
+  for (const i of JSON.parse(ler("arquivos/informativos/indice.json"))) if (i.ano >= "2024") for (const e of JSON.parse(ler("arquivos/informativos/" + i.arquivo))) edicoes[i.tribunal + e.info] = e.itens.length;
+  for (const [de, para] of Object.entries(mapa)) {
+    assert.match(de, /^ST[FJ]\d+-\d+$/); if (para === 0) continue;
+    const [ed, pos] = para.split("-");
+    assert.equal(ed, de.split("-")[0], "a marca não muda de edição"); assert.ok(+pos < edicoes[ed], `${de} -> ${para}: posição que não existe`);
+  }
+  const destinos = Object.values(mapa).filter(Boolean);
+  assert.equal(new Set(destinos).size, destinos.length, "dois itens antigos não caem no mesmo julgado");
+  assert.equal(mapa["STF1162-3"], 0); assert.equal(mapa["STF1162-4"], "STF1162-3"); assert.equal(mapa["STJ880-15"], "STJ880-0");
+  // no app: STF1162-3 era um item falso (sai), STF1162-4 era o julgado que hoje está na posição 3, STF1125-0 não mudou
+  const w = ambiente();
+  w.getS().ajustes.inf = { lidos: { "STF1162-3": 1, "STF1162-4": 1, "STJ880-15": 1, "STF1125-0": 1, "STF950-2": 1 } };
+  await w.renderInformativos(); await espera(20);
+  assert.deepEqual(Object.keys(w.getS().ajustes.inf.lidos).sort(), ["STF1125-0", "STF1162-3", "STF950-2", "STJ880-0"]);
+  assert.equal(w.getS().ajustes.inf.pos, 2);
+  // já convertido: uma marca nova em posição que consta do mapa não é mexida de novo
+  w.getS().ajustes.inf.lidos["STF1162-4"] = 1;
+  await w.renderInformativos(); await espera(20);
+  assert.ok(w.getS().ajustes.inf.lidos["STF1162-4"] && w.getS().ajustes.inf.lidos["STF1162-3"]);
 });
 
 test("aba Informativos: áreas do ramo viram nomes legíveis", () => {

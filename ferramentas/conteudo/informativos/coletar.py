@@ -164,7 +164,7 @@ ORGAO = re.compile(r"^\d+(?:\.\d+)?\s+(PLENÁRIO|PRIMEIRA TURMA|SEGUNDA TURMA|TU
 FIM_CORPO = re.compile(r"^\d+(?:\.\d+)?\s+(INOVAÇÕES NORMATIVAS|PLENÁRIO VIRTUAL EM EVIDÊNCIA|ÍNDICE|SESSÕES|AGENDA|CLIPPING|REPERCUSSÃO GERAL EM EVIDÊNCIA)", re.I)
 ODS = re.compile(r"^ODS:\s*[\d, e]+?\s*(?=[A-ZÀ-Ú“]|$)")
 RAMO = re.compile(r"^(DIREITO|DIREITOS|SISTEMA|PROCESSO|ADMINISTRAÇÃO|ASSUNTOS|ORDEM|TRIBUTAÇÃO)\b[^a-zçãõáéíóú]*$")
-FECHA = re.compile(r"(relator|relatora|rel\.|redator).{0,200}(julgamento|julgado|j\.|sessão)|(julgamento (finalizado|iniciado|em)|julgado em)\b", re.I)
+FECHA = re.compile(r"(relator|relatora|rel\.|redator).{0,200}(julgamento|julgado|j\.|sessão|finalizado)|(julgamento (finalizado|iniciado|em)|julgado em)\b", re.I)
 PROCESSO = re.compile(r"^(?:QO n[oa] )?[A-Z][A-Za-z]{1,7} \d")   # "ADI 6.536/DF, relator ...": linha de processo no fim do julgado
 TRAVESSAO = re.compile(r" [–—-] ")
 PARTES = re.compile(r"^(?:(?:\d+ª )?Parte(?: \d+)?\s*[:\-–—]?\s*|\(parte (?:inicial|final) do julgamento\)\s*)+$", re.I)   # atalhos de áudio e vídeo: "Parte 1 - Parte 2 -"
@@ -218,7 +218,7 @@ def parse_stf(html_bytes, n):
 
     for p in ps[ini:]:
         up = p.upper()
-        if FIM_CORPO.match(p) or up.startswith("INOVAÇÕES NORMATIVAS"):
+        if FIM_CORPO.match(p) or up.startswith("INOVAÇÕES NORMATIVAS") or p.startswith("Supremo Tribunal Federal - STF"):   # o último é o rodapé
             fecha()
             break
         mo = ORGAO.match(p)
@@ -256,7 +256,8 @@ def parse_stf(html_bytes, n):
         if modo == "tese":
             atual["tese"] = (atual.get("tese", "") + " " + p).strip()
             continue
-        if eh_fecho(p) and len(atual["_res"]) >= 1 and not p.startswith("“"):
+        # só linha que começa pelo processo: parágrafo do resumo com "relator" e "julgamento" não fecha o julgado
+        if PROCESSO.match(p) and eh_fecho(p) and len(atual["_res"]) >= 1:
             atual["fecho"] = p
             atual["_fechado"] = True
             fecha()

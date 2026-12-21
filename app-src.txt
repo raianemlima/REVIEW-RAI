@@ -2167,7 +2167,20 @@ async function infJson(arq) {
   if (!r.ok) throw new Error("HTTP " + r.status);
   return (infCache[arq] = await r.json());
 }
-function infLidos() { ensureAj(); S.ajustes.inf ||= {}; S.ajustes.inf.lidos ||= {}; return S.ajustes.inf.lidos; }
+// Recoleta de dezembro de 2026: em 26 edições do STF de 2024 a 2026 saíram itens falsos (a segunda linha de processo de um
+// julgamento conjunto virava um item) e, nas edições 804 e 880, o STJ mudou a ordem da página. A marca de "lido" é guardada pela
+// posição do julgado na edição: aqui ela acompanha o julgado, uma vez (id antigo -> id novo; 0 = o item era falso e saiu).
+const INF_REPOS = {"STF1121-2":0,"STF1121-3":"STF1121-2","STF1121-4":"STF1121-3","STF1121-5":"STF1121-4","STF1121-6":"STF1121-5","STF1121-7":"STF1121-6","STF1121-8":"STF1121-7","STF1121-9":"STF1121-8","STF1121-10":"STF1121-9","STF1126-2":0,"STF1126-3":"STF1126-2","STF1129-1":0,"STF1129-2":"STF1129-1","STF1129-3":"STF1129-2","STF1129-4":"STF1129-3","STF1131-6":0,"STF1132-5":0,"STF1135-3":0,"STF1135-4":"STF1135-3","STF1135-5":"STF1135-4","STF1136-1":0,"STF1136-2":"STF1136-1","STF1136-3":"STF1136-2","STF1136-4":"STF1136-3","STF1143-2":0,"STF1143-3":"STF1143-2","STF1143-4":"STF1143-3","STF1143-5":"STF1143-4","STF1143-6":"STF1143-5","STF1143-7":"STF1143-6","STF1143-8":"STF1143-7","STF1143-9":"STF1143-8","STF1143-10":"STF1143-9","STF1146-3":0,"STF1146-4":"STF1146-3","STF1146-5":"STF1146-4","STF1146-6":"STF1146-5","STF1146-7":"STF1146-6","STF1146-8":"STF1146-7","STF1146-9":"STF1146-8","STF1154-5":0,"STF1158-5":0,"STF1158-6":"STF1158-5","STF1158-7":"STF1158-6","STF1162-3":0,"STF1162-4":"STF1162-3","STF1163-7":0,"STF1163-8":"STF1163-7","STF1163-9":"STF1163-8","STF1163-10":"STF1163-9","STF1163-11":"STF1163-10","STF1168-1":0,"STF1168-2":"STF1168-1","STF1171-7":0,"STF1184-4":0,"STF1184-5":"STF1184-4","STF1184-6":"STF1184-5","STF1198-3":0,"STF1203-5":0,"STF1203-6":"STF1203-5","STF1203-7":"STF1203-6","STF1203-8":"STF1203-7","STF1203-9":"STF1203-8","STF1203-10":"STF1203-9","STF1203-11":"STF1203-10","STF1207-5":0,"STF1207-6":"STF1207-5","STF1207-7":0,"STF1210-1":0,"STF1210-2":0,"STF1210-3":"STF1210-1","STF1210-4":"STF1210-2","STF1210-5":"STF1210-3","STF1210-6":"STF1210-4","STF1210-7":"STF1210-5","STF1213-2":0,"STF1213-3":0,"STF1214-2":0,"STF1214-3":"STF1214-2","STF1214-4":"STF1214-3","STF1217-2":0,"STF1224-4":0,"STF1225-4":0,"STF1231-4":0,"STF1231-5":"STF1231-4","STF1231-6":"STF1231-5","STF1231-7":0,"STJ804-0":"STJ804-1","STJ804-1":"STJ804-2","STJ804-2":"STJ804-3","STJ804-3":"STJ804-0","STJ880-0":"STJ880-1","STJ880-1":"STJ880-2","STJ880-2":"STJ880-3","STJ880-3":"STJ880-4","STJ880-4":"STJ880-5","STJ880-5":"STJ880-6","STJ880-6":"STJ880-7","STJ880-7":"STJ880-8","STJ880-8":"STJ880-9","STJ880-9":"STJ880-10","STJ880-10":"STJ880-11","STJ880-11":"STJ880-12","STJ880-12":"STJ880-13","STJ880-13":"STJ880-14","STJ880-14":"STJ880-15","STJ880-15":"STJ880-0"};
+function infLidos() {
+  ensureAj(); S.ajustes.inf ||= {}; S.ajustes.inf.lidos ||= {};
+  if (S.ajustes.inf.pos !== 2) {
+    const antes = S.ajustes.inf.lidos, depois = {};
+    for (const k of Object.keys(antes)) { const d = k in INF_REPOS ? INF_REPOS[k] : k; if (d) depois[d] = 1; }
+    S.ajustes.inf.lidos = depois; S.ajustes.inf.pos = 2;
+    if (Object.keys(antes).some(k => k in INF_REPOS)) queue("ajustes");
+  }
+  return S.ajustes.inf.lidos;
+}
 // "DIREITO PENAL – CÓDIGO PENAL; ..." ou "DIREITO PENAL, DIREITO PROCESSUAL PENAL" -> ["Direito Penal", ...]
 function infAreas(ramo) {
   const base = String(ramo || "").split(/\s+[–—-]\s+/)[0];   // "DIREITO X – tema; tema" (o STF usa –, — ou -)

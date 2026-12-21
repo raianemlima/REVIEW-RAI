@@ -39,7 +39,7 @@
   "tribunal": "STF",
   "ano": "2023",
   "edicoes": 41,
-  "itens": 308,
+  "itens": 307,
   "de": 1080,
   "ate": 1120,
   "arquivo": "stf-2023.json"
@@ -48,7 +48,7 @@
   "tribunal": "STF",
   "ano": "2024",
   "edicoes": 42,
-  "itens": 226,
+  "itens": 214,
   "de": 1121,
   "ate": 1162,
   "arquivo": "stf-2024.json"
@@ -57,7 +57,7 @@
   "tribunal": "STF",
   "ano": "2025",
   "edicoes": 40,
-  "itens": 240,
+  "itens": 235,
   "de": 1163,
   "ate": 1202,
   "arquivo": "stf-2025.json"
@@ -65,10 +65,10 @@
  {
   "tribunal": "STF",
   "ano": "2026",
-  "edicoes": 32,
-  "itens": 170,
+  "edicoes": 39,
+  "itens": 190,
   "de": 1203,
-  "ate": 1234,
+  "ate": 1241,
   "arquivo": "stf-2026.json"
  },
  {
@@ -137,10 +137,10 @@
  {
   "tribunal": "STJ",
   "ano": "2026",
-  "edicoes": 33,
-  "itens": 534,
+  "edicoes": 40,
+  "itens": 624,
   "de": 875,
-  "ate": 907,
+  "ate": 914,
   "arquivo": "stj-2026.json"
  }
 ]

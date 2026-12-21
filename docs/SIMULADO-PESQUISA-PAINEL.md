@@ -38,7 +38,7 @@ Três recursos que conversam entre si e usam o edital padrão do app (DPE/RN, `r
 
 ### Informativos de 2019 em diante
 
-Os julgados da pesquisa vêm de `arquivos/informativos/` (16 arquivos, 6.265 julgados, 22,2 MB; ver [Informativos](INFORMATIVOS.md)). `pqCarregar` baixa tudo na primeira pesquisa e o service worker guarda. Julgado mais recente continua subindo um pouco na ordenação (`pqBuscar`), então o de 2019 só passa à frente quando cobre melhor a pergunta. O índice "jurisprudência que cita o artigo" da Lei seca foi regerado com esses anos: 41 leis, 2.699 artigos e 9.252 citações (eram 1.784 artigos e 4.719 citações).
+Os julgados da pesquisa vêm de `arquivos/informativos/` (16 arquivos, 6.357 julgados, 22,9 MB; ver [Informativos](INFORMATIVOS.md)). `pqCarregar` baixa tudo na primeira pesquisa e o service worker guarda. Julgado mais recente continua subindo um pouco na ordenação (`pqBuscar`), então o de 2019 só passa à frente quando cobre melhor a pergunta. O índice "jurisprudência que cita o artigo" da Lei seca foi regerado com esses anos: 41 leis, 2.752 artigos e 9.522 citações (eram 1.784 artigos e 4.719 citações).
 
 Sem rede, as bases já baixadas respondem, as súmulas do pacote público também, e o que falhou é tentado de novo a cada pesquisa (`pqFalta`).
 
