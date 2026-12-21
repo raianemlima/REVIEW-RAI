@@ -451,15 +451,16 @@ function mesclar(L, R) {
     }
     return { lidos, des: recentes(des, 2000) };   // desmarcações antigas já chegaram a todo aparelho
   };
-  j.conq = un(la.conq, ra.conq); j.nvLidas = un(la.nvLidas, ra.nvLidas); j.nvFeitas = un(la.nvFeitas, ra.nvFeitas); j.caderno = cadMesclar(la.caderno, ra.caderno);
-  // Lei seca (lsLidos, lsEm, lsDes) e Doutrina (dtLidos, dtEm, dtDes): os lidos continuam uma lista; o segundo campo guarda a
-  // hora das marcas recentes e o terceiro a das desmarcações, para a marca desfeita num aparelho não voltar pelo outro
+  j.conq = un(la.conq, ra.conq); j.nvLidas = un(la.nvLidas, ra.nvLidas); j.caderno = cadMesclar(la.caderno, ra.caderno);
+  // Lei seca (lsLidos, lsEm, lsDes), Doutrina (dtLidos, dtEm, dtDes) e novidades concluídas (nvFeitas, nvFeitasEm, nvFeitasDes):
+  // a lista continua uma lista; o segundo campo guarda a hora das marcas recentes e o terceiro a das desmarcações, para a marca
+  // desfeita num aparelho não voltar pelo outro. nvLidas e conq só crescem: basta somar.
   const lista = (kl, ke, kd) => {
     const comHora = a => Object.fromEntries((Array.isArray(a[kl]) ? a[kl] : []).map(id => [id, +mapa(a[ke])[id] || 1]));
     const m = marcas(comHora(la), la[kd], comHora(ra), ra[kd]);
     j[kl] = Object.keys(m.lidos); j[ke] = recentes(Object.fromEntries(Object.entries(m.lidos).filter(([, t]) => t > 1)), 3000); j[kd] = m.des;
   };
-  lista("lsLidos", "lsEm", "lsDes");
+  lista("lsLidos", "lsEm", "lsDes"); lista("nvFeitas", "nvFeitasEm", "nvFeitasDes");
   const cv = new Map(); for (const e of [...(ra.calib || []), ...(la.calib || [])]) cv.set(e[0] + "|" + e[1], e); j.calib = [...cv.values()].sort((a, b) => a[0] - b[0]).slice(-4000);
   const pv = new Map(); for (const e of [...(ra.pares || []), ...(la.pares || [])]) pv.set([e[0], e[1]].sort().join("|"), e); j.pares = [...pv.values()];
   j.desafios = { ...(ra.desafios || {}), ...(la.desafios || {}) };
@@ -475,6 +476,10 @@ function mesclar(L, R) {
   if (la.teses || ra.teses) { const x = mapa(la.teses), y = mapa(ra.teses); j.teses = { ...(remotoNovo ? { ...x, ...y } : { ...y, ...x }), ...marcas(x.lidos, x.des, y.lidos, y.des) }; }
   if (la.inf || ra.inf) j.inf = { ...(remotoNovo ? { ...mapa(la.inf), ...mapa(ra.inf) } : { ...mapa(ra.inf), ...mapa(la.inf) }), ...infJunta(la.inf, ra.inf) };
   j.nvTreino = { ...(ra.nvTreino || {}) }; for (const [k, v] of Object.entries(la.nvTreino || {})) if (!j.nvTreino[k] || (v[0] || 0) >= (j.nvTreino[k][0] || 0)) j.nvTreino[k] = v;
+  // "Refazer" apaga a resposta e guarda a hora em nvTreinoDes: resposta mais antiga que o refazer não volta pelo outro aparelho
+  { const d = {}; for (const [k, h] of [...Object.entries(mapa(ra.nvTreinoDes)), ...Object.entries(mapa(la.nvTreinoDes))]) d[k] = Math.max(d[k] || 0, +h || 0);
+    for (const k of Object.keys(d)) { if (((j.nvTreino[k] || [])[0] || 0) > d[k]) delete d[k]; else delete j.nvTreino[k]; }
+    j.nvTreinoDes = recentes(d, 2000); }
   if (la.jogo || ra.jogo) { const a = la.jogo || {}, b = ra.jogo || {}, rec = { ...(a.rec || {}) }; for (const [k, v] of Object.entries(b.rec || {})) rec[k] = Math.max(rec[k] || 0, v); j.jogo = { ...(remotoNovo ? b : a), rec, partidas: Math.max(a.partidas || 0, b.partidas || 0), acertos: Math.max(a.acertos || 0, b.acertos || 0), comboMax: Math.max(a.comboMax || 0, b.comboMax || 0), perfeitas: Math.max(a.perfeitas || 0, b.perfeitas || 0), dosiPerf: Math.max(a.dosiPerf || 0, b.dosiPerf || 0) }; }
   if (la.dtLidos || ra.dtLidos || la.dtDes || ra.dtDes) lista("dtLidos", "dtEm", "dtDes");
   j.simulados = Math.max(la.simulados || 0, ra.simulados || 0); j.simBest = Math.max(la.simBest || 0, ra.simBest || 0); j.nivel = Math.max(la.nivel || 0, ra.nivel || 0) || undefined;
@@ -2437,7 +2442,8 @@ function renderNov() {
   document.querySelectorAll(".nv-st [data-st]").forEach(b => b.onclick = () => { S.novSt = b.dataset.st; renderNov(); });
   document.querySelectorAll("[data-nvok]").forEach(b => b.addEventListener("click", e => {
     e.preventDefault(); e.stopPropagation(); ensureAj(); const id = b.dataset.nvok, a = S.ajustes;
-    a.nvFeitas = a.nvFeitas.includes(id) ? a.nvFeitas.filter(x => x !== id) : [...a.nvFeitas, id];
+    const em = (a.nvFeitasEm = objPuro(a.nvFeitasEm) ? a.nvFeitasEm : {}), des = (a.nvFeitasDes = objPuro(a.nvFeitasDes) ? a.nvFeitasDes : {});   // a hora decide na sincronização (mesclar)
+    if (a.nvFeitas.includes(id)) { a.nvFeitas = a.nvFeitas.filter(x => x !== id); delete em[id]; des[id] = Date.now(); } else { a.nvFeitas = [...a.nvFeitas, id]; em[id] = Date.now(); delete des[id]; }
     if (!a.nvLidas.includes(id)) a.nvLidas = [...a.nvLidas, id];
     queue("ajustes"); updNavBadge(); const y = scrollY; renderNov(); scrollTo(0, y);
     toast(a.nvFeitas.includes(id) ? "Concluída. Ela sai da lista de pendentes." : "Voltou para as pendentes.");
@@ -2965,7 +2971,7 @@ function limparProgresso(d) {
   for (const k of ["calib", "pares", "erros", "t2f", "errosQ"]) if (k in aj) { if (Array.isArray(aj[k])) aj[k] = aj[k].filter(Array.isArray); else delete aj[k]; }
   for (const k of ["caderno", "meus"]) if (k in aj) { if (Array.isArray(aj[k])) aj[k] = aj[k].filter(x => objPuro(x) && typeof x.id === "string"); else delete aj[k]; }
   if (Array.isArray(aj.meus)) aj.meus = aj.meus.filter(m => typeof m.frente === "string" && typeof m.verso === "string");
-  for (const k of ["notas", "desafios", "jogo", "nvTreino", "inf", "teses", "lsEm", "lsDes", "dtEm", "dtDes"]) if (k in aj && !objPuro(aj[k])) delete aj[k];
+  for (const k of ["notas", "desafios", "jogo", "nvTreino", "inf", "teses", "lsEm", "lsDes", "dtEm", "dtDes", "nvFeitasEm", "nvFeitasDes", "nvTreinoDes"]) if (k in aj && !objPuro(aj[k])) delete aj[k];
   const logs = {}, flags = {};
   if (objPuro(d.logs)) for (const [m, v] of Object.entries(d.logs)) if (objPuro(v)) logs[m] = v;
   if (objPuro(d.flags)) for (const [id, v] of Object.entries(d.flags)) if (objPuro(v)) flags[id] = v;
@@ -4690,7 +4696,7 @@ function treinoHtml(chave, lista, rotulo) {
 function treinoResponder(box, v) {
   ensureAj(); const k = box.dataset.qk, nota = box.querySelector(".qz2-nota"), exp = box.querySelector(".qa");
   if (v === "refazer") {   // refaz a questão; o cartão e o erro já registrados continuam valendo
-    delete S.ajustes.nvTreino[k]; queue("ajustes");
+    delete S.ajustes.nvTreino[k]; (S.ajustes.nvTreinoDes = objPuro(S.ajustes.nvTreinoDes) ? S.ajustes.nvTreinoDes : {})[k] = Date.now(); queue("ajustes");   // a hora impede a resposta antiga de voltar na sincronização
     box.classList.remove("certo", "errou"); exp.hidden = true; nota.hidden = true;
     box.querySelectorAll('[data-qa="C"],[data-qa="E"]').forEach(b => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
     box.querySelector('[data-qa="refazer"]').remove(); return;

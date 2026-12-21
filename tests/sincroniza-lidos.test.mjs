@@ -1,4 +1,5 @@
-// Marcas de "lido" entre aparelhos (Teses do STJ, Lei seca e Doutrina; as dos Informativos estão em aba-informativos.test.mjs):
+// Marcas de "lido" entre aparelhos (Teses do STJ, Lei seca, Doutrina, novidades concluídas e o "Refazer" do treino; as dos
+// Informativos estão em aba-informativos.test.mjs):
 // na sincronização, as marcas dos dois aparelhos se somam e, no mesmo item, vale o gesto mais recente, marcar ou desmarcar.
 // Antes, as das Teses ficavam inteiras com o aparelho de ajustes mais novos, e a marca desfeita na Lei seca ou na Doutrina voltava.
 import assert from "node:assert/strict";
@@ -124,5 +125,64 @@ test("Doutrina: os conceitos estudados se somam entre aparelhos e \"Marcar como 
     assert.deepEqual(a.mescla(a.json("({ ...S.ajustes })"), remoto).dtLidos, []);
     botao().click();
     assert.equal(a.run('"cn1" in S.ajustes.dtDes'), false); assert.deepEqual(a.json("S.ajustes.dtLidos"), ["cn1"]);
+  } finally { a.close(); }
+});
+
+test("Novidades: as concluídas se somam, a desfeita não volta, e as lidas continuam só somando", () => {
+  const a = abrir();
+  try {
+    const soma = a.mescla({ atualizadoEm: 20, nvFeitas: ["n1"], nvLidas: ["n1"] }, { atualizadoEm: 10, nvFeitas: ["n2"], nvLidas: ["n2", "n3"] });
+    assert.deepEqual([...soma.nvFeitas].sort(), ["n1", "n2"]); assert.deepEqual([...soma.nvLidas].sort(), ["n1", "n2", "n3"]);
+    // concluída nos dois aparelhos, desfeita no computador: não volta pelo celular nem pela cópia remota, em nenhum sentido
+    const celular = { atualizadoEm: 10, nvFeitas: ["n1", "n2"], nvFeitasEm: { n2: 100 }, nvLidas: ["n1", "n2"] };
+    const computador = { atualizadoEm: 20, nvFeitas: ["n1"], nvFeitasDes: { n2: 180 }, nvLidas: ["n1", "n2"] };
+    for (const [x, y] of [[celular, computador], [computador, celular]]) {
+      const m = a.mescla(x, y);
+      assert.deepEqual(m.nvFeitas, ["n1"]); assert.deepEqual(m.nvFeitasDes, { n2: 180 }); assert.deepEqual(m.nvFeitasEm, {});
+      assert.deepEqual([...m.nvLidas].sort(), ["n1", "n2"], "desfazer a conclusão não tira a novidade das lidas");
+    }
+    assert.deepEqual([...a.mescla({ atualizadoEm: 30, nvFeitas: ["n2"], nvFeitasEm: { n2: 300 } }, computador).nvFeitas].sort(), ["n1", "n2"], "concluir de novo depois vence");
+    assert.deepEqual(a.json('limparProgresso({ ajustes: { nvFeitas: 3, nvFeitasEm: "x", nvFeitasDes: [1], nvTreinoDes: 7 } }).ajustes'), {});
+    // na tela: o botão alterna, grava a hora e, desfeita a conclusão, a cópia remota não a devolve
+    a.run('S.novSt = "todas"; S.novTipo = "lei"; S.novTema = ""; go("novidades")');
+    const id = a.d.querySelector("[data-nvok]").dataset.nvok, botao = () => a.d.querySelector(`[data-nvok="${id}"]`);
+    botao().click();
+    assert.deepEqual(a.json("S.ajustes.nvFeitas"), [id]); assert.ok(a.run(`S.ajustes.nvFeitasEm[${JSON.stringify(id)}]`) > 1e12); assert.deepEqual(a.json("S.ajustes.nvLidas"), [id]);
+    assert.equal(botao().getAttribute("aria-pressed"), "true");
+    const remoto = a.json("({ ...S.ajustes })");
+    botao().click();
+    assert.deepEqual(a.json("S.ajustes.nvFeitas"), []); assert.ok(a.run(`S.ajustes.nvFeitasDes[${JSON.stringify(id)}]`) > 1e12); assert.equal(a.run(`${JSON.stringify(id)} in S.ajustes.nvFeitasEm`), false);
+    const depois = a.mescla(a.json("({ ...S.ajustes })"), remoto);
+    assert.deepEqual(depois.nvFeitas, [], "a conclusão desfeita não volta pela cópia remota"); assert.deepEqual(depois.nvLidas, [id]);
+    botao().click();
+    assert.equal(a.run(`${JSON.stringify(id)} in S.ajustes.nvFeitasDes`), false); assert.deepEqual(a.mescla(a.json("({ ...S.ajustes })"), depois).nvFeitas, [id]);
+  } finally { a.close(); }
+});
+
+test("treino certo ou errado: a resposta apagada pelo \"Refazer\" não volta na sincronização, e a nova resposta vale", () => {
+  const a = abrir();
+  try {
+    // resposta dada às 100 nos dois aparelhos; no computador, "Refazer" às 180
+    const celular = { atualizadoEm: 10, nvTreino: { "nv:1#0": [100, 1, 0], "nv:1#1": [100, 1, 1] } };
+    const computador = { atualizadoEm: 20, nvTreino: { "nv:1#1": [100, 1, 1] }, nvTreinoDes: { "nv:1#0": 180 } };
+    for (const [x, y] of [[celular, computador], [computador, celular]]) {
+      const m = a.mescla(x, y);
+      assert.deepEqual(m.nvTreino, { "nv:1#1": [100, 1, 1] }); assert.deepEqual(m.nvTreinoDes, { "nv:1#0": 180 }, "o registro fica: o outro aparelho ainda pode ter a resposta antiga");
+    }
+    // respondeu de novo depois de refazer: a resposta nova vale e o registro do refazer sai
+    const m = a.mescla({ atualizadoEm: 30, nvTreino: { "nv:1#0": [300, 0, 1] } }, computador);
+    assert.deepEqual(m.nvTreino, { "nv:1#0": [300, 0, 1], "nv:1#1": [100, 1, 1] }); assert.deepEqual(m.nvTreinoDes, {});
+    // sem refazer, nada muda: vale a resposta mais recente de cada questão
+    assert.deepEqual(a.mescla({ atualizadoEm: 1, nvTreino: { k: [5, 1, 0] } }, { atualizadoEm: 2, nvTreino: { k: [7, 0, 1], z: [1, 1, 1] } }).nvTreino, { k: [7, 0, 1], z: [1, 1, 1] });
+    // na tela: responder, refazer (guarda a hora) e a cópia remota não devolve a resposta
+    a.run('document.getElementById("main").innerHTML = treinoHtml("teste:1", [{ q: "O prazo é de 30 dias.", a: true, e: "Certo. O prazo é de 30 dias." }], "Novidades · Lei X")');
+    a.d.querySelector('[data-qa="E"]').click();
+    assert.ok(a.run('S.ajustes.nvTreino["teste:1#0"][0]') > 1e12);
+    const remoto = a.json("({ ...S.ajustes })");
+    a.run('document.getElementById("main").innerHTML = treinoHtml("teste:1", [{ q: "O prazo é de 30 dias.", a: true, e: "Certo. O prazo é de 30 dias." }], "Novidades · Lei X")');
+    a.d.querySelector('[data-qa="refazer"]').click();
+    assert.equal(a.run('"teste:1#0" in S.ajustes.nvTreino'), false); assert.ok(a.run('S.ajustes.nvTreinoDes["teste:1#0"]') >= remoto.nvTreino["teste:1#0"][0]);
+    const depois = a.mescla(a.json("({ ...S.ajustes })"), remoto);
+    assert.equal("teste:1#0" in depois.nvTreino, false, "a resposta apagada não volta pela cópia remota");
   } finally { a.close(); }
 });
