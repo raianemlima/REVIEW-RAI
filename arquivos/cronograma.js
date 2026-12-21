@@ -381,6 +381,26 @@
     const antesHoje=renderHoje;renderHoje=function(){const r=antesHoje.apply(this,arguments),hero=$('#main .hero'),grade=$('#main .rd-dashboard');if(hero&&!$('#cronogramaHoje'))(grade||hero).insertAdjacentHTML(grade?'beforebegin':'afterend',hojeCard());bindHoje();return r;};
     const antesAjustes=renderAjustes;renderAjustes=function(){const r=antesAjustes.apply(this,arguments);if(!$('#ajCronograma')){{const crT=$('#main > h2');crT?crT.insertAdjacentHTML('afterend','<section class="panel cr-aj" id="ajCronograma"><div><b>Planejamento por assuntos do edital</b><p>Conteúdo, materiais e rodízio; revisão é complementar.</p></div><button class="btn small" id="ajCrGo">Abrir cronograma</button></section>'):$('#main').insertAdjacentHTML('afterbegin','<section class="panel cr-aj" id="ajCronograma"><div><b>Planejamento por assuntos do edital</b><p>Conteúdo, materiais e rodízio; revisão é complementar.</p></div><button class="btn small" id="ajCrGo">Abrir cronograma</button></section>');}$('#ajCrGo').onclick=()=>go('cronograma');}return r;};
   }
+  // Plano em um toque (Hoje): edital, horas por semana e dias. Todos os assuntos, pesos sugeridos pelo edital e metas de
+  // revisão como estão; o formulário do Cronograma continua valendo para quem quiser ajustar.
+  function planoRapido(editalId, o={}) {
+    if(!programas()[editalId]||!motor())return {ok:false,msg:'Este edital não tem o programa no catálogo.'};
+    const d=prepararDraft({...novoPlano(editalId),horasSemana:clamp(Number(o.horasSemana)||15,1,60),dias:normalizarDias(o.dias),pesosModo:'edital'});
+    const next={...d,v:2,ativo:true,pesos:normalizarPercentuais(d.subjects,d.pesos),inicio:inicioSemana(),atualizadoEm:Date.now()};
+    if(next.horasSemana*60/next.dias.length<15)return {ok:false,msg:'Reserve pelo menos 15 minutos por dia de estudo.'};
+    if(next.horasSemana*60/next.dias.length>720)return {ok:false,msg:'Distribua as horas em mais dias: o limite é de 12 horas por dia.'};
+    const a=motor().gerarAgenda(next);if(!a.totalConteudoMin||a.naoAlocado)return {ok:false,msg:'Não foi possível distribuir os assuntos neste tempo.'};
+    S.ajustes.cronograma=JSON.parse(JSON.stringify(next));queue('ajustes');delete S.cronogramaDraft;return {ok:true};
+  }
+  // Assuntos de hoje do plano ativo, para o roteiro do Hoje e para as questões da matéria do dia
+  function agendaHoje() {
+    const p=planoAtual();if(!p.ativo||p.v!==2||!p.conteudoId||!motor())return {ativo:false,blocos:[]};
+    const a=motor().gerarAgenda(p,semanaAtual(p)),dia=a.dias[(dataApp().getDay()||7)-1];
+    const bs=[...new Map(dia.blocos.filter(b=>b.disciplinaId).map(b=>[chave(p,b),b])).values()];
+    return {ativo:true,edital:p.conteudoId,minutos:dia.minutos,conteudoMin:dia.conteudoMin,revisaoMin:dia.revisaoMin,
+      blocos:bs.map(b=>({chave:chave(p,b),disciplinaId:b.disciplinaId,canonicais:disciplina(b.disciplinaId,p).canonicais||[],nome:b.nome,topico:b.topico,minutos:b.minutos,feito:!!registros()[chave(p,b)]?.concluido}))};
+  }
+  window.DPE_PLANO_RAPIDO=planoRapido;window.DPE_AGENDA_HOJE=agendaHoje;
   window.__cronogramaCatalogo={CORE,DISC_MAP,EDITAIS_DPE,novoPlano,minutosPorDia,metaCartoesPorDia,disciplinasDoBaralho,normalizarPercentuais,sugerirPesos,lerPercentual};
   (function esperar(){try{if(typeof S==='object'&&typeof renderHoje==='function'&&typeof renderAjustes==='function'&&typeof go==='function')instalar();else setTimeout(esperar,150);}catch(_){setTimeout(esperar,150);}})();
 })();
