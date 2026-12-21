@@ -20,14 +20,27 @@ Três recursos que conversam entre si e usam o edital padrão do app (DPE/RN, `r
 
 ## Pesquisar (`busca`)
 
-- Uma pergunta em linguagem natural percorre as bases públicas já guardadas no app: Informativos do STF e do STJ (desde 2024), as 281 edições da Jurisprudência em Teses do STJ, súmulas e temas de repercussão geral e repetitivos, e a lei seca; mais a doutrina, os cartões, o glossário, as novidades, os quadros e as dicas da usuária.
+- Uma pergunta em linguagem natural percorre as bases públicas já guardadas no app: Informativos do STF e do STJ (desde 2019), as 281 edições da Jurisprudência em Teses do STJ, todas as súmulas do STF e do STJ, temas de repercussão geral e repetitivos, e a lei seca; mais a doutrina, os cartões, o glossário, as novidades, os quadros e as dicas da usuária.
 - **Não há texto gerado.** O resultado é o trecho oficial, com a fonte, "Copiar com a fonte" e o atalho para a tela de origem.
 - **Relevância** (`pqBuscar`): termos raros valem mais, título e tese valem o triplo do inteiro teor, palavras vizinhas da pergunta que aparecem juntas no texto ganham bônus, plural e acento são tolerados, e quem cobre menos de 60% dos termos sai. Julgado recente e artigo muito cobrado sobem um pouco.
-- **Pedidos diretos** (`pqDireto`): "art. 312 do CPP", "súmula 676 do STJ", "tema 758" abrem no topo como "Resposta direta".
+- **Pedidos diretos** (`pqDireto`): "art. 312 do CPP", "súmula 231 do STJ", "súmula vinculante 56", "tema 758" abrem no topo como "Resposta direta". "Súmula 7", sem tribunal, traz a do STF e a do STJ.
 - Na visão geral, súmulas e temas vinculantes vêm antes dos julgados; os botões de base filtram e mostram a contagem. Sem rede, as bases locais respondem e as demais avisam que ainda não foram baixadas.
 - A tela das 281 edições da Jurisprudência em Teses do STJ dividia o id `teses` com "Teses dos tribunais" e estava inalcançável; agora tem a rota `tesesstj` e atalho em Estudar.
 
-**Limite da base:** os Informativos cobrem 2024 em diante e as súmulas disponíveis são as recentes do pacote público. Ampliar para anos anteriores ou para todas as súmulas do STF e do STJ é coleta de dados (os coletores estão em `ferramentas/conteudo/informativos` e `ferramentas/conteudo/jurisprudencia_em_teses`).
+### Base de súmulas (`arquivos/sumulas/sumulas.json`)
+
+- **1.474 súmulas**, só de fonte oficial: 736 do STF, 62 vinculantes (a 30 foi aprovada e nunca publicada: o portal diz "pendente de publicação") e 676 do STJ. Cada uma tem número, enunciado, data (ISO), a referência da data (`ref`: sessão plenária, publicação no DJE ou órgão e data do julgamento), a situação quando o tribunal marca (`cancelada`, `revogada`, `superada`, `alterada`) e a nota oficial (`obs`: quem cancelou, quando, a redação anterior).
+- **Fontes:** STF, PDF "Súmula do STF - Completo" (enunciado, data de aprovação e observação) mais a lista "Aplicação das Súmulas no STF" do portal (situação atual e endereço de cada súmula); súmulas vinculantes, a página de cada uma no portal; STJ, o PDF "Enunciados das Súmulas do STJ" em ordem crescente (versão de 05/12/2025, até a 676). A consulta `scon.stj.jus.br` recusa acesso automático; o PDF sai do mesmo sistema.
+- **Coletor:** `python ferramentas/conteudo/sumulas/coletar.py cache/ saida/` e depois `cp saida/sumulas.json arquivos/sumulas/` (requer `beautifulsoup4`, `lxml` e `pymupdf`). Ele para com erro se faltar número, enunciado ou data, e avisa quando o PDF e a lista do STF divergem na situação (vale a lista, que é mais nova: súmulas 563 e 584).
+- **No app:** `pqCarregar` baixa o arquivo sob demanda (cerca de 490 KB; o service worker guarda) e `pqDocsSum` junta a base às súmulas do pacote público (`TESES_PUBLICO`) e da aba Defensoria sem repetir: a que já existe no app fica com o atalho "Abrir em Teses dos tribunais" e só ganha a situação e a data; a que só existe na base oficial mostra "Ver no site do STF/STJ".
+- **Situação marcada:** o selo traz "(cancelada)", "(revogada)", "(superada)" ou "(alterada)", uma linha diz "Não está mais em vigor: súmula cancelada." com a nota do tribunal, o cartão muda de cor (`.pq-fora`) e "Copiar com a fonte" leva a situação na citação. Súmula fora de vigor perde 40% da pontuação e fica abaixo das vigentes; a alterada continua em vigor e só avisa que vale a redação nova.
+- **Limite:** a situação é a que o próprio tribunal registra. O STF marca só 12 das 736 súmulas; muitas das antigas perderam o objeto sem cancelamento formal (tratam de leis revogadas ou de Constituições anteriores) e aparecem como vigentes. O STJ marca 29 canceladas, 1 revogada e 5 alteradas.
+
+### Informativos de 2019 em diante
+
+Os julgados da pesquisa vêm de `arquivos/informativos/` (16 arquivos, 6.265 julgados, 22,2 MB; ver [Informativos](INFORMATIVOS.md)). `pqCarregar` baixa tudo na primeira pesquisa e o service worker guarda. Julgado mais recente continua subindo um pouco na ordenação (`pqBuscar`), então o de 2019 só passa à frente quando cobre melhor a pergunta. O índice "jurisprudência que cita o artigo" da Lei seca foi regerado com esses anos: 41 leis, 2.699 artigos e 9.252 citações (eram 1.784 artigos e 4.719 citações).
+
+Sem rede, as bases já baixadas respondem, as súmulas do pacote público também, e o que falhou é tentado de novo a cada pesquisa (`pqFalta`).
 
 ## Hoje como painel
 
@@ -41,4 +54,4 @@ Três recursos que conversam entre si e usam o edital padrão do app (DPE/RN, `r
 
 `interface.js` põe legenda sob cada item do menu (`data-rd-sub`, sem mudar o rótulo da aba), o cartão da trilha com o anel da meta de hoje, e no cabeçalho o concurso com os dias que faltam, a busca, as novidades e o nível. Os estilos estão no fim de `interface.css`, só com tokens.
 
-Testes: `tests/simulado-prova.test.mjs`, `tests/missao-prova.test.mjs`, `tests/pesquisa.test.mjs`, `tests/painel-hoje.test.mjs`.
+Testes: `tests/simulado-prova.test.mjs`, `tests/missao-prova.test.mjs`, `tests/pesquisa.test.mjs`, `tests/painel-hoje.test.mjs`; para os dados da pesquisa, `tests/aba-informativos.test.mjs` e `tests/citacoes-lei.test.mjs`.

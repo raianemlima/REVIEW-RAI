@@ -29,18 +29,29 @@ function ambiente() {
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
-test("dados dos informativos: indice confere com os arquivos e há STF e STJ desde 2024", () => {
+test("dados dos informativos: indice confere com os arquivos e há STF e STJ desde 2019", () => {
   const indice = JSON.parse(ler("arquivos/informativos/indice.json"));
   const arqs = readdirSync(new URL("arquivos/informativos/", raiz)).filter(f => /^st[fj]-\d{4}\.json$/.test(f));
   assert.equal(indice.length, arqs.length);
   assert.ok(indice.some(i => i.tribunal === "STF" && i.ano === "2024") && indice.some(i => i.tribunal === "STJ" && i.ano === "2026"));
+  for (const t of ["STF", "STJ"]) assert.deepEqual(indice.filter(i => i.tribunal === t).map(i => i.ano), ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], `${t}: um arquivo por ano, sem buraco`);
   for (const i of indice) {
     const eds = JSON.parse(ler("arquivos/informativos/" + i.arquivo));
     assert.equal(eds.length, i.edicoes);
     assert.equal(eds.reduce((n, e) => n + e.itens.length, 0), i.itens);
+    assert.equal(Math.min(...eds.map(e => e.info)), i.de); assert.equal(Math.max(...eds.map(e => e.info)), i.ate);
     for (const e of eds) {
-      assert.ok(e.data >= "2024-01-01", `${i.tribunal} ${e.info} anterior a 2024`);
+      assert.equal(e.data.slice(0, 4), i.ano, `${i.tribunal} ${e.info} fora do ano do arquivo`);
+      assert.ok(e.data >= "2019-01-01", `${i.tribunal} ${e.info} anterior a 2019`);
       for (const it of e.itens) assert.ok(it.titulo || it.tema, `${i.tribunal} ${e.info}: item sem título`);
+    }
+    // de 2019 a 2023 (coleta de dezembro de 2026): sem acento corrompido; no STF, todo julgado tem corpo e a linha do processo,
+    // que não vira título de outro julgado (no STJ, afetação de repetitivo vem só com o tema)
+    if (i.ano < "2024") for (const e of eds) for (const it of e.itens) {
+      assert.ok(!/Ã[§£©¡³ª]|[\u0080-\u009f]/.test(JSON.stringify(it)), `${i.tribunal} ${e.info}: texto com acento corrompido`);
+      if (i.tribunal === "STJ") { assert.ok(it.processo, `STJ ${e.info}: item sem processo`); continue; }
+      assert.ok(it.resumo || it.tese, `STF ${e.info}: julgado sem resumo nem tese`);
+      assert.ok(it.fecho, `STF ${e.info}: julgado sem a linha do processo`); assert.ok(!/^[A-Z][A-Za-z]{1,7} \d.*(rel\.|relator)/.test(it.titulo), `STF ${e.info}: linha de processo no título`);
     }
   }
 });

@@ -1,6 +1,51 @@
 [
  {
   "tribunal": "STF",
+  "ano": "2019",
+  "edicoes": 35,
+  "itens": 262,
+  "de": 929,
+  "ate": 963,
+  "arquivo": "stf-2019.json"
+ },
+ {
+  "tribunal": "STF",
+  "ano": "2020",
+  "edicoes": 39,
+  "itens": 234,
+  "de": 964,
+  "ate": 1002,
+  "arquivo": "stf-2020.json"
+ },
+ {
+  "tribunal": "STF",
+  "ano": "2021",
+  "edicoes": 39,
+  "itens": 261,
+  "de": 1003,
+  "ate": 1041,
+  "arquivo": "stf-2021.json"
+ },
+ {
+  "tribunal": "STF",
+  "ano": "2022",
+  "edicoes": 38,
+  "itens": 205,
+  "de": 1042,
+  "ate": 1079,
+  "arquivo": "stf-2022.json"
+ },
+ {
+  "tribunal": "STF",
+  "ano": "2023",
+  "edicoes": 41,
+  "itens": 308,
+  "de": 1080,
+  "ate": 1120,
+  "arquivo": "stf-2023.json"
+ },
+ {
+  "tribunal": "STF",
   "ano": "2024",
   "edicoes": 42,
   "itens": 226,
@@ -25,6 +70,51 @@
   "de": 1203,
   "ate": 1234,
   "arquivo": "stf-2026.json"
+ },
+ {
+  "tribunal": "STJ",
+  "ano": "2019",
+  "edicoes": 23,
+  "itens": 402,
+  "de": 639,
+  "ate": 661,
+  "arquivo": "stj-2019.json"
+ },
+ {
+  "tribunal": "STJ",
+  "ano": "2020",
+  "edicoes": 22,
+  "itens": 424,
+  "de": 662,
+  "ate": 683,
+  "arquivo": "stj-2020.json"
+ },
+ {
+  "tribunal": "STJ",
+  "ano": "2021",
+  "edicoes": 38,
+  "itens": 467,
+  "de": 684,
+  "ate": 721,
+  "arquivo": "stj-2021.json"
+ },
+ {
+  "tribunal": "STJ",
+  "ano": "2022",
+  "edicoes": 40,
+  "itens": 703,
+  "de": 722,
+  "ate": 761,
+  "arquivo": "stj-2022.json"
+ },
+ {
+  "tribunal": "STJ",
+  "ano": "2023",
+  "edicoes": 38,
+  "itens": 589,
+  "de": 762,
+  "ate": 799,
+  "arquivo": "stj-2023.json"
  },
  {
   "tribunal": "STJ",

@@ -1,5 +1,6 @@
 // Índice "jurisprudência que cita o artigo" (arquivos/citacoes/<lei>.json): gerado por ferramentas/conteudo/citacoes/citacoes_lei.mjs
-// a partir do texto público dos Informativos e da Jurisprudência em Teses. O leitor de Lei seca baixa só a lei aberta.
+// a partir do texto público dos Informativos (2019 em diante) e da Jurisprudência em Teses. O leitor de Lei seca baixa só a
+// lei aberta.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -34,10 +35,34 @@ test("há um arquivo por lei, o índice bate com os arquivos e cada citação ap
   }
   // as leis centrais do edital da DPE/RN estão cobertas
   for (const l of ["cf", "cpc", "cp", "cpp", "cc", "cdc", "eca", "lep", "lc80", "lmp", "lia", "l14133", "cadh"]) assert.ok(indice.leis[l], `sem índice para ${l}`);
-  assert.ok(indice.leis.cpc.artigos > 300 && indice.leis.cf.artigos > 150);
+  // com os Informativos de 2019 a 2023, o índice passou de 1.784 para 2.699 artigos com jurisprudência
+  assert.ok(indice.leis.cpc.artigos > 600 && indice.leis.cf.artigos > 250 && indice.leis.cc.artigos > 500 && indice.leis.cpp.artigos > 250);
+  assert.ok(Object.values(indice.leis).reduce((n, l) => n + l.artigos, 0) > 2500);
   // a citação ao art. 1.022 do CPC (embargos de declaração) existe e vem com texto
   const cpc = lerJson("cpc.json");
   assert.ok(cpc["1022"].some(c => /embargos/i.test(c.x)));
+});
+
+test("o índice cobre os Informativos de 2019 em diante: cada citação aponta para um arquivo e uma edição que existem", () => {
+  const info = new URL("../arquivos/informativos/", import.meta.url);
+  const edicoes = {};   // arquivo -> números das edições
+  for (const i of JSON.parse(readFileSync(new URL("indice.json", info), "utf8"))) edicoes[i.arquivo] = new Set(JSON.parse(readFileSync(new URL(i.arquivo, info), "utf8")).map(e => e.info));
+  assert.deepEqual([...new Set(Object.keys(edicoes).map(a => a.slice(4, 8)))].sort(), ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"]);
+  const porAno = {};
+  for (const lei of Object.keys(lerJson("indice.json").leis)) for (const [art, l] of Object.entries(lerJson(lei + ".json"))) {
+    let antes = "9999";
+    for (const c of l) {
+      if (c.s !== "inf") continue;
+      assert.ok(edicoes[c.a] && edicoes[c.a].has(c.i), `${lei} art. ${art}: ${c.a} não tem a edição ${c.i}`);
+      const ano = c.a.slice(4, 8); porAno[ano] = (porAno[ano] || 0) + 1;
+      // os arquivos do STJ de 2024 e 2025 ainda têm trechos com "Ã§" da coleta antiga (docs/INFORMATIVOS.md): só os anos novos são cobrados
+      if (ano < "2024") assert.ok(!/Ã[§£©¡³ª]/.test(c.x + c.h + (c.p || "")), `${lei} art. ${art}: texto com acento corrompido`);
+      assert.ok(ano <= antes, `${lei} art. ${art}: citações fora da ordem (mais recente primeiro)`); antes = ano;
+    }
+  }
+  for (const ano of ["2019", "2020", "2021", "2022", "2023"]) assert.ok(porAno[ano] > 400, `poucas citações de ${ano}: ${porAno[ano]}`);
+  // a Lei Orgânica da Defensoria ganhou artigos com os anos anteriores (eram 6)
+  assert.ok(Object.keys(lerJson("lc80.json")).length >= 10);
 });
 
 test("a atribuição artigo → lei não vaza: nenhuma chave passa do último artigo da lei", async () => {

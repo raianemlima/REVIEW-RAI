@@ -1,4 +1,4 @@
-// ===================== aba Informativos: STF e STJ desde 2024 =====================
+// ===================== aba Informativos: STF e STJ desde 2019 =====================
 // Texto oficial público dos Informativos, coletado por ferramentas/conteudo/informativos/coletar.py e publicado em
 // arquivos/informativos/ (indice.json + um arquivo por tribunal e ano). Carrega sob demanda e fica no cache do
 // service worker. O "lido" fica em S.ajustes.inf.lidos e sincroniza com os demais ajustes.
@@ -62,7 +62,7 @@ async function renderInformativos() {
   const mostra = lista.slice(0, F.n);
   const n = (t) => _infIndice.filter(i => i.tribunal === t).reduce((s, i) => s + i.itens, 0);
   $("#main").innerHTML = `
-    <section class="inf-hero"><p class="inf-kicker">STF e STJ · desde 2024</p><h2>Informativos</h2>
+    <section class="inf-hero"><p class="inf-kicker">STF e STJ · desde 2019</p><h2>Informativos</h2>
       <p>Texto oficial dos Informativos de Jurisprudência, com busca e filtros por matéria. Confira sempre a fonte antes de citar.</p>
       <div class="inf-stats"><div><b>${n("STF")}</b><span>julgados do STF</span></div><div><b>${n("STJ")}</b><span>julgados do STJ</span></div><div><b>${Object.keys(lidos).length}</b><span>marcados como lidos</span></div></div></section>
     <div class="inf-filtros">

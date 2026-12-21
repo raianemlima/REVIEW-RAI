@@ -2154,7 +2154,7 @@ function renderSimProva() {
   if (S.simpVer && s.ultimo) return simpTelaResultado(s, est, s.ultimo);
   simpTelaInicio(s, est);
 }
-// ===================== aba Informativos: STF e STJ desde 2024 =====================
+// ===================== aba Informativos: STF e STJ desde 2019 =====================
 // Texto oficial público dos Informativos, coletado por ferramentas/conteudo/informativos/coletar.py e publicado em
 // arquivos/informativos/ (indice.json + um arquivo por tribunal e ano). Carrega sob demanda e fica no cache do
 // service worker. O "lido" fica em S.ajustes.inf.lidos e sincroniza com os demais ajustes.
@@ -2218,7 +2218,7 @@ async function renderInformativos() {
   const mostra = lista.slice(0, F.n);
   const n = (t) => _infIndice.filter(i => i.tribunal === t).reduce((s, i) => s + i.itens, 0);
   $("#main").innerHTML = `
-    <section class="inf-hero"><p class="inf-kicker">STF e STJ · desde 2024</p><h2>Informativos</h2>
+    <section class="inf-hero"><p class="inf-kicker">STF e STJ · desde 2019</p><h2>Informativos</h2>
       <p>Texto oficial dos Informativos de Jurisprudência, com busca e filtros por matéria. Confira sempre a fonte antes de citar.</p>
       <div class="inf-stats"><div><b>${n("STF")}</b><span>julgados do STF</span></div><div><b>${n("STJ")}</b><span>julgados do STJ</span></div><div><b>${Object.keys(lidos).length}</b><span>marcados como lidos</span></div></div></section>
     <div class="inf-filtros">
@@ -2583,8 +2583,8 @@ function renderMeus() {
 }
 
 // ---- Pesquisa: uma pergunta, todas as bases ----
-// Bases públicas já guardadas no app (Informativos do STF e do STJ, Jurisprudência em Teses do STJ, súmulas, temas de
-// repercussão geral e repetitivos, lei seca) e o material do próprio app (doutrina, cartões, glossário, novidades, quadros,
+// Bases públicas já guardadas no app (Informativos do STF e do STJ, Jurisprudência em Teses do STJ, todas as súmulas do STF
+// e do STJ com a situação oficial, temas de repercussão geral e repetitivos, lei seca) e o material do próprio app (doutrina, cartões, glossário, novidades, quadros,
 // dicas). Não há texto gerado: o resultado é o trecho oficial, ordenado por relevância, com a fonte e o atalho para a tela
 // de origem. Pedidos diretos ("art. 312 do CPP", "súmula 231 do STJ", "tema 1.234") abrem no topo.
 const PQ_ESCOPOS = [["", "Toda a base"], ["jul", "Julgados"], ["tes", "Teses do STJ"], ["sum", "Súmulas e temas"], ["lei", "Lei seca"], ["dou", "Doutrina"], ["app", "Cartões e materiais"]];
@@ -2598,18 +2598,37 @@ function pqTermos(q) {
 }
 const pqN = t => " " + norm(t) + " ";
 const pqTem = (texto, formas) => formas.some(v => texto.includes(/^\d+$/.test(v) ? " " + v + " " : " " + v));   // número: palavra inteira; palavra: começo de palavra
-const PQ = { docs: {}, carga: null, falhou: {}, rx: {} };
+const PQ = { docs: {}, carga: null, falhou: {}, rx: {}, sumBase: null, sumFontes: {} };
+const PQ_SUM_FORA = ["cancelada", "revogada", "superada"];   // "alterada" continua em vigor, com a redação nova
+// situação oficial da súmula, como o tribunal a marca: vai no selo, na linha de aviso e na citação copiada
+function pqSumSit(d, x) {
+  if (!x.situacao || d.situacao) return;
+  d.fora = PQ_SUM_FORA.includes(x.situacao);
+  d.cab += ` (${x.situacao})`; d.cit += `, ${x.situacao}`;
+  d.situacao = (d.fora ? `Não está mais em vigor: súmula ${x.situacao}.` : `Súmula ${x.situacao}: vale a redação acima.`) + (x.obs ? " " + x.obs : "");
+}
 function pqDocsSum() {
   if (PQ.docs.sum) return PQ.docs.sum;
-  const out = [], visto = new Set();
+  const out = [], visto = new Map();
   const poe = (trib, tipo, num, texto, extra) => {
-    const k = norm(`${trib} ${tipo} ${num}`); if (visto.has(k) && num) return; visto.add(k);
+    const k = norm(`${trib} ${tipo} ${num}`); if (visto.has(k) && num) return;
     const cab = `${trib} · ${tipo}${num ? " " + num : ""}`;
+    visto.set(k, out.length);
     out.push({ s: "sum", cab, sub: [extra.ramo, extra.processo, extra.data].filter(Boolean).join(" · "), tx: texto, f1: pqN(`${cab} ${texto} ${extra.processo || ""}`), f2: pqN(extra.ramo || ""), data: (extra.data || "").split("/").reverse().join("-"),
       num: String(num || "").replace(/\D/g, ""), tipo: norm(tipo), trib, cit: `${tipo}${num ? " " + num : ""} do ${trib}${extra.processo ? " (" + extra.processo + ")" : ""}`, ir: { aba: "teses", q: String(texto).split(/\s+/).slice(0, 6).join(" ") } });
   };
   for (const x of tsDados().itens || []) poe(x.tribunal, x.tipo, x.num, x.texto, x);
   for (const x of dpeDados().sumulas || []) { const m = /^(Súmula(?: Vinculante)?)\s*(\d+)(?:\s*\/\s*(ST[FJ]))?/.exec(x.tipo || ""); if (m) poe(m[3] || "STF", m[1], m[2], x.enunciado || "", { ramo: x.ramo, data: x.aprovacao }); }
+  // base completa (arquivos/sumulas/sumulas.json, baixada sob demanda por pqCarregar): entra a súmula que o pacote público
+  // não tem; a que já está lá só ganha a situação oficial e a data
+  for (const x of PQ.sumBase || []) {
+    const ja = out[visto.get(norm(`${x.tribunal} ${x.tipo} ${x.num}`))];
+    if (ja) { pqSumSit(ja, x); ja.data ||= x.data || ""; continue; }
+    const cab = `${x.tribunal} · ${x.tipo} ${x.num}`;
+    const d = { s: "sum", cab, sub: x.ref || "", tx: x.texto, f1: pqN(`${cab} ${x.texto}`), f2: "", data: x.data || "", num: String(x.num), tipo: norm(x.tipo), trib: x.tribunal,
+      cit: `${x.tipo} ${x.num} do ${x.tribunal}`, url: x.url || PQ.sumFontes[x.tribunal] || "" };
+    pqSumSit(d, x); out.push(d);
+  }
   return (PQ.docs.sum = out);
 }
 function pqDocsLei() {
@@ -2628,24 +2647,33 @@ function pqDocsDou() {
   return (PQ.docs.dou = (D.conceitos || []).map(c => ({ s: "dou", cab: `Doutrina${autor(c.obra) ? " · " + autor(c.obra) : ""}`, sub: [c.area, ...(c.base || [])].filter(Boolean).join(" · "), tit: c.titulo, tx: c.texto || "",
     f1: pqN(`${c.titulo} ${(c.base || []).join(" ")}`), f2: pqN(`${c.texto || ""} ${c.dpe || ""}`), cit: `${c.titulo}${autor(c.obra) ? " (" + autor(c.obra) + ")" : ""}`, ir: { aba: "doutrina", q: c.titulo } })));
 }
-// Informativos e Teses do STJ ficam em arquivos baixados sob demanda (e guardados pelo service worker): carrega uma vez
+// Informativos, Teses do STJ e a base completa de súmulas ficam em arquivos baixados sob demanda (e guardados pelo service
+// worker): carrega uma vez; o que falhou por falta de rede é tentado de novo na pesquisa seguinte
+const pqFalta = () => !PQ.docs.jul || !PQ.docs.tes || !PQ.sumBase || !!PQ.falhou.jul || !!PQ.falhou.tes;
 function pqCarregar() {
   if (PQ.carga) return PQ.carga;
-  const jul = (async () => {
+  const jul = PQ.docs.jul && !PQ.falhou.jul ? null : (async () => {
     _infIndice ||= await infJson("indice.json");
     let todos = []; for (const a of _infIndice) todos = todos.concat(infAchata(await infJson(a.arquivo)));
     PQ.docs.jul = todos.map(x => ({ s: "jul", cab: `${x.trib} · Info ${x.info} · ${x.data.slice(8, 10)}/${x.data.slice(5, 7)}/${x.data.slice(0, 4)}`, sub: [x.areas.join(", "), x.orgao].filter(Boolean).join(" · "), tit: x.titulo, tx: x.tese || x.titulo, mais: x.resumo,
       f1: pqN(`${x.titulo} ${x.tese} ${x.processo}`), f2: pqN(`${x.resumo} ${x.extra} ${x.ramo}`), data: x.data, trib: x.trib, proc: String(x.processo || "").split(",")[0],
       cit: `${x.trib}, ${String(x.processo || "").split(",")[0] || "Info " + x.info}, Informativo ${x.info}`, ir: { aba: "informativos", trib: x.trib, q: /\d/.test(x.processo || "") ? String(x.processo).split(",")[0].trim() : String(x.tese || x.titulo).replace(/^\d+\)\s*/, "").split(/\s+/).slice(0, 7).join(" ") } }));
+    delete PQ.falhou.jul;
   })().catch(() => { PQ.falhou.jul = true; PQ.docs.jul = []; });
-  const tes = (async () => {
+  const tes = PQ.docs.tes && !PQ.falhou.tes ? null : (async () => {
     _tesIndice ||= await tesJson("indice.json");
     let eds = []; for (const a of [...new Set(_tesIndice.map(i => i.arquivo))]) eds = eds.concat(await tesJson(a));
     PQ.docs.tes = eds.flatMap(ed => (ed.teses || []).map(t => ({ s: "tes", cab: `STJ · Jurisprudência em Teses · ed. ${ed.edicao}`, sub: [tesNome(ed.ramo), ed.data ? tesData(ed.data) : ""].filter(Boolean).join(" · "), tit: ed.titulo, tx: t.texto,
       mais: Object.entries(t.julgados || {}).map(([k, l]) => `${k}: ${l.join("; ")}`).join("\n"), f1: pqN(`${t.texto} ${ed.titulo}`), f2: "", data: ed.data || "", situacao: t.situacao || "",
       cit: `STJ, Jurisprudência em Teses, ed. ${ed.edicao} (${ed.titulo}), tese ${t.n}`, ir: { aba: "tesesstj", q: String(t.texto).split(/\s+/).slice(0, 7).join(" ") } })));
+    delete PQ.falhou.tes;
   })().catch(() => { PQ.falhou.tes = true; PQ.docs.tes = []; });
-  return (PQ.carga = Promise.all([jul, tes]).then(() => { if (PQ.falhou.jul || PQ.falhou.tes) PQ.carga = null; }));   // sem rede: tenta de novo na próxima pesquisa
+  const sum = PQ.sumBase ? null : (async () => {
+    const r = await fetch("arquivos/sumulas/sumulas.json"); if (!r.ok) throw new Error("HTTP " + r.status);
+    const b = await r.json();
+    PQ.sumFontes = b.fontes || {}; PQ.sumBase = b.itens || []; PQ.docs.sum = null; delete PQ.falhou.sum;   // pqDocsSum refaz a lista com a base
+  })().catch(() => { PQ.falhou.sum = true; });
+  return (PQ.carga = Promise.all([jul, tes, sum]).then(() => { if (PQ.falhou.jul || PQ.falhou.tes || PQ.falhou.sum) PQ.carga = null; }));   // sem rede: tenta de novo na próxima pesquisa
 }
 // relevância: termos raros valem mais, o título e a tese valem o triplo do inteiro teor, e quem não cobre a pergunta cai
 function pqPares(q) {   // pares de palavras vizinhas da pergunta, sem palavra vazia no meio
@@ -2666,6 +2694,7 @@ function pqBuscar(docs, termos, frase, pares) {
     for (const par of pares || []) { const [x, y] = par.split("|"), rx = PQ.rx[par] || (PQ.rx[par] = new RegExp(x + "[a-z]* " + y)); if (rx.test(d.f1)) p *= 1.35; else if (d.f2 && rx.test(d.f2)) p *= 1.12; }
     if (d.s === "jul" && d.data) p *= 1 + Math.max(0, 0.1 - 0.05 * (ano - +d.data.slice(0, 4)));   // julgado recente sobe um pouco
     if (d.s === "lei" && d.n) p *= 1 + Math.min(0.3, d.n / 40);   // artigo muito cobrado sobe um pouco
+    if (d.fora) p *= 0.6;   // súmula cancelada, revogada ou superada fica abaixo das que estão em vigor
     out.push({ d, p });
   });
   return out.sort((a, b) => b.p - a.p || (b.d.data || "").localeCompare(a.d.data || ""));
@@ -2695,11 +2724,11 @@ function pqAbrir(ir) {
   go(ir.aba);
 }
 function pqCartao(d, termos, k, direto) {
-  return `<article class="pq-r pq-${d.s}${direto ? " pq-direto" : ""}"><header><span class="badge">${esc(d.cab)}</span>${d.sub ? `<small>${esc(d.sub)}</small>` : ""}</header>
+  return `<article class="pq-r pq-${d.s}${direto ? " pq-direto" : ""}${d.fora ? " pq-fora" : ""}"><header><span class="badge">${esc(d.cab)}</span>${d.sub ? `<small>${esc(d.sub)}</small>` : ""}</header>
     ${d.tit ? `<h4>${pqMarca(d.tit, termos)}</h4>` : ""}<p class="pq-tx">${pqMarca(d.tx, termos, direto ? 1400 : 520)}</p>
     ${d.situacao ? `<p class="tes-sit">${esc(d.situacao)}</p>` : ""}
     ${d.mais ? `<details><summary>${d.s === "tes" ? "Julgados paradigma" : "Inteiro teor do informativo"}</summary><div class="pq-mais">${pvParas(d.mais)}</div></details>` : ""}
-    <div class="pq-ac"><button type="button" class="btn small" data-pq-abrir="${k}">${{ jul: "Abrir no Informativo", tes: "Abrir nas Teses do STJ", sum: "Abrir em Teses dos tribunais", lei: "Abrir na Lei seca", dou: "Abrir na Doutrina" }[d.s]}</button><button type="button" class="btn small ghost" data-pq-copiar="${k}">Copiar com a fonte</button></div></article>`;
+    <div class="pq-ac">${d.ir ? `<button type="button" class="btn small" data-pq-abrir="${k}">${{ jul: "Abrir no Informativo", tes: "Abrir nas Teses do STJ", sum: "Abrir em Teses dos tribunais", lei: "Abrir na Lei seca", dou: "Abrir na Doutrina" }[d.s]}</button>` : d.url ? `<a class="btn small" href="${esc(d.url)}" target="_blank" rel="noopener">Ver no site do ${esc(d.trib)}</a>` : ""}<button type="button" class="btn small ghost" data-pq-copiar="${k}">Copiar com a fonte</button></div></article>`;
 }
 // o que a busca antiga já achava: cartões, glossário, novidades, quadros e as dicas da usuária
 function pqApp(q) {
@@ -2737,7 +2766,7 @@ function renderBusca() {
     if (q.length < 3) {
       out.innerHTML = `${hist.length ? `<p class="pq-rot">Pesquisas recentes</p><div class="pq-chips">${hist.map(h => `<button type="button" data-pq-q="${esc(h)}">${esc(h)}</button>`).join("")}</div>` : ""}
         <p class="pq-rot">Experimente</p><div class="pq-chips">${PQ_EXEMPLOS.map(h => `<button type="button" data-pq-q="${esc(h)}">${esc(h)}</button>`).join("")}</div>
-        <p class="src" style="margin-top:14px">Base: Informativos do STF e do STJ desde 2024, as 281 edições da Jurisprudência em Teses do STJ, súmulas e temas de repercussão geral e repetitivos, a lei seca do app, a doutrina e os seus cartões.</p>`;
+        <p class="src" style="margin-top:14px">Base: Informativos do STF e do STJ desde 2019, as 281 edições da Jurisprudência em Teses do STJ, todas as súmulas do STF e do STJ (1.474, com a situação: cancelada, revogada, superada ou alterada), temas de repercussão geral e repetitivos, a lei seca do app, a doutrina e os seus cartões.</p>`;
       out.querySelectorAll("[data-pq-q]").forEach(b => b.onclick = () => { S.buscaQ = b.dataset.pqQ; $("#bq").value = S.buscaQ; guardar(); draw(); });
       return;
     }
@@ -2761,7 +2790,7 @@ function renderBusca() {
       };
       // na visão geral, súmulas e temas vinculantes vêm antes dos julgados recentes
       const total = Object.values(R).reduce((n, r) => n + (r ? r.length : 0), 0) + app.n + diretos.length;
-      const carregando = !PQ.docs.jul || !PQ.docs.tes;
+      const carregando = !PQ.docs.jul || !PQ.docs.tes || (!PQ.sumBase && !PQ.falhou.sum);
       out.innerHTML = (diretos.length && (!escopo || diretos.some(d => d.s === escopo)) ? `<h3 class="pq-h">Resposta direta</h3>${diretos.filter(d => !escopo || d.s === escopo).map(d => cartao(d, true)).join("")}` : "")
         + (escopo === "app" ? "" : (escopo ? [escopo] : ["sum", "jul", "tes", "lei", "dou"]).map(bloco).join(""))
         + (!escopo || escopo === "app" ? (app.n ? `<h3 class="pq-h">Cartões e materiais <span class="count">· ${app.n}</span></h3>${app.html}` : escopo ? `<p class="count">Nada encontrado nos cartões e materiais.</p>` : "") : "")
@@ -2774,7 +2803,7 @@ function renderBusca() {
       out.querySelectorAll("[data-golib]").forEach(b => b.onclick = () => { S.libView = ""; S.libQuery = S.buscaQ; go("biblioteca"); });
     };
     pinta();
-    if (!PQ.docs.jul || !PQ.docs.tes) pqCarregar().then(() => { try { if (S.tab === "busca" && $("#bres")) pinta(); } catch (e) {} });   // a tela pode ter sido fechada enquanto as bases carregavam
+    if (pqFalta()) pqCarregar().then(() => { try { if (S.tab === "busca" && $("#bres")) pinta(); } catch (e) {} });   // a tela pode ter sido fechada enquanto as bases carregavam
   };
   let deb; $("#bq").oninput = e => { clearTimeout(deb); deb = setTimeout(() => { S.buscaQ = e.target.value; S.buscaN = 20; draw(); }, 280); };
   $("#pqForm").onsubmit = e => { e.preventDefault(); clearTimeout(deb); S.buscaQ = $("#bq").value; S.buscaN = 20; guardar(); draw(); };

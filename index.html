@@ -614,6 +614,7 @@ button.simp-tipo { cursor: pointer; } button.simp-tipo:hover { border-color: var
 .pq-r { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 8px 0; }
 .pq-r.pq-jul { border-left-color: var(--accent); } .pq-r.pq-tes { border-left-color: var(--info); } .pq-r.pq-sum { border-left-color: var(--ouro); } .pq-r.pq-lei { border-left-color: var(--ok); } .pq-r.pq-dou { border-left-color: var(--amber); }
 .pq-r.pq-direto { background: var(--accent-soft); border-color: var(--accent); }
+.pq-r.pq-fora { border-left-color: var(--bad); } .pq-r.pq-fora .pq-tx { color: var(--muted); } .pq-r.pq-fora .tes-sit { color: var(--bad); font-weight: 600; }
 .pq-r header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 6px; } .pq-r header small { color: var(--muted); font-size: .8rem; }
 .pq-r h4 { margin: 0 0 4px; font-size: .98rem; } .pq-tx { margin: 0; font: 400 1rem/1.55 var(--f-read); white-space: pre-line; }
 .pq-r details { margin-top: 8px; } .pq-r details > summary { cursor: pointer; color: var(--accent); font: 600 .86rem var(--f-ui); } .pq-mais { font-size: .92rem; color: var(--ink); max-height: 340px; overflow: auto; }
@@ -1105,7 +1106,7 @@ document.body.classList.add("rd-gate");
   const KEY = "revisao-dpe-chave", KEY_UID = "revisao-dpe-chave-uid", CONTA = "revisao-dpe-conta", VERIF = "revisao-dpe-verif", PRAZO = 7 * 86400000;
   const SB_URL = "https://hlenhmgnqqnkjqmntnpz.supabase.co", SB_KEY = "sb_publishable_UbPHvOFSbd-dgyDx6SI7mg_UBx4_o9l";   // chave pública: a proteção é a RLS
   const $ = s => document.querySelector(s);
-  const APP_CACHE = "review-dpe-assuntos-v37";
+  const APP_CACHE = "review-dpe-assuntos-v38";
   async function carregarTexto(url, tipo, motivo) {
     let resposta;
     try { resposta = await fetch(url); } catch (_) { throw new Error(motivo); }
