@@ -1,0 +1,131 @@
+[
+  {
+    "id": "nv-2026-12-ec142",
+    "tipo": "lei",
+    "lei": "Emenda Constitucional 142/2026",
+    "pub": "2026-12-03",
+    "titulo": "Segurança pública, sistema penal e direitos das vítimas",
+    "resumo": "Altera diversos dispositivos constitucionais sobre segurança pública e persecução penal, cria os arts. 144-A e 144-B e disciplina o Sistema Único de Segurança Pública e o Sistema de Políticas Penais. Também explicita direitos constitucionais das vítimas de infrações penais e prevê regras sobre fundos nacionais de segurança e penitenciário.",
+    "temas": [
+      "Constitucional",
+      "Penal",
+      "Processo Penal",
+      "Segurança Pública"
+    ],
+    "papeis": [
+      "assistido",
+      "coletivo",
+      "defesa"
+    ],
+    "mudou": [
+      "Acrescenta ao art. 5º, LXXX, da Constituição a tutela judicial efetiva das vítimas de infrações penais, compreendendo proteção, informação, assistência, acesso à justiça e participação no processo penal, com destaque para as mulheres.",
+      "Acrescenta o art. 5º, XLVI-A: a lei definirá ilícitos próprios de organizações criminosas de alta periculosidade ou lesividade e disciplinará sanções mais gravosas e regime especial, inclusive para crimes de alta lesividade praticados com violência ou grave ameaça. A previsão constitucional depende de disciplina legal.",
+      "Cria o art. 144-A, que organiza a cooperação federativa no Sistema Único de Segurança Pública, prevê atuação em força-tarefa intergovernamental ou interinstitucional — admitida a participação do Ministério Público na forma da lei — e estabelece diretrizes de interoperabilidade.",
+      "Cria o art. 144-B, que define o Sistema de Políticas Penais como conjunto de órgãos, instituições e políticas de custódia, ordem, disciplina, correição, reeducação e integração social das pessoas apenadas.",
+      "Admite a constituição de polícias municipais civis para policiamento ostensivo e comunitário, condicionada a requisitos constitucionais, entre eles acreditação periódica e integração pactuada.",
+      "Prevê fundos nacionais de segurança pública e penitenciário e inclui no ADCT regra de destinação anual de 10% do superávit financeiro do Fundo Social a esses fundos."
+    ],
+    "dpe": [
+      "A previsão expressa dos direitos das vítimas oferece fundamento constitucional para reivindicar proteção, informação, assistência, acesso à justiça e participação no processo penal, especialmente para mulheres.",
+      "A definição constitucional de política penal inclui reeducação e integração social, além da custódia e da disciplina, pontos relevantes para a tutela de pessoas presas e egressas.",
+      "A cooperação no SUSP e a participação do Ministério Público em forças-tarefa permanecem submetidas à forma prevista em lei e não afastam garantias processuais nem as atribuições da Defensoria Pública."
+    ],
+    "prova": [
+      "Distinguir os novos arts. 144-A (cooperação/SUSP) e 144-B (Sistema de Políticas Penais).",
+      "Os direitos constitucionais das vítimas incluem proteção, informação, assistência, acesso à justiça e participação no processo penal.",
+      "O art. 5º, XLVI-A, remete à lei a definição dos ilícitos e das sanções especiais; a Emenda não cria, por si só, novos tipos penais ou penas específicas.",
+      "A polícia municipal prevista no art. 144, § 8º-A, é civil e depende de requisitos e integração pactuada."
+    ],
+    "treino": [
+      {
+        "q": "A EC 142/2026 assegura às vítimas de infração penal tutela judicial efetiva, inclusive proteção, informação, assistência, acesso à justiça e participação no processo penal.",
+        "a": true,
+        "e": "Certo. Esses direitos foram expressamente acrescentados ao art. 5º da Constituição."
+      },
+      {
+        "q": "O art. 5º, XLVI-A, incluído pela EC 142/2026, cria imediatamente tipos penais e penas determinadas para organizações criminosas.",
+        "a": false,
+        "e": "Errado. O dispositivo remete à lei a definição dos ilícitos e a disciplina das sanções e do regime especial."
+      },
+      {
+        "q": "A EC 142/2026 cria o Sistema de Políticas Penais como um conjunto que abrange custódia, disciplina, reeducação e integração social das pessoas apenadas.",
+        "a": true,
+        "e": "Certo. Essa é a definição constitucional introduzida no art. 144-B."
+      }
+    ],
+    "lacunas": [
+      {
+        "f": "A EC 142/2026 criou os arts. 144-A e 144-B da Constituição, relativos ao SUSP e ao Sistema de ____ Penais.",
+        "v": "Políticas",
+        "d": "dc"
+      },
+      {
+        "f": "A tutela judicial efetiva das vítimas inclui proteção, informação, assistência, acesso à justiça e ____ no processo penal.",
+        "v": "participação",
+        "d": "pp"
+      }
+    ],
+    "fonte": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc142.htm"
+  },
+  {
+    "id": "nv-2026-12-lc240",
+    "tipo": "lei",
+    "lei": "Lei Complementar 240/2026",
+    "pub": "2026-12-04",
+    "titulo": "Recursos do Fust e conectividade das escolas públicas",
+    "resumo": "Altera a Lei de Responsabilidade Fiscal para vedar limitação de empenho e movimentação financeira de despesas do Fust e altera a Lei 9.998/2000 para orientar a aplicação do Fundo à conectividade de qualidade nas escolas públicas de educação básica.",
+    "temas": [
+      "Educação",
+      "Administrativo",
+      "Constitucional"
+    ],
+    "papeis": [
+      "assistido",
+      "coletivo"
+    ],
+    "mudou": [
+      "Veda a limitação de empenho e de movimentação financeira das despesas relativas ao Fundo de Universalização dos Serviços de Telecomunicações (Fust).",
+      "Na aplicação dos recursos do Fust, prevê assegurar, mediante disponibilidade orçamentária, internet de qualidade a todas as escolas públicas de educação básica, especialmente as situadas fora da zona urbana, com velocidade adequada às necessidades pedagógicas e administrativas e atualização tecnológica.",
+      "Atribui ao Conselho Gestor do Fust a definição de parâmetros e indicadores e dos procedimentos e responsáveis pelo monitoramento e avaliação dos resultados."
+    ],
+    "dpe": [
+      "Pode apoiar atuação coletiva voltada à redução da desigualdade digital na educação, com atenção especial a escolas públicas fora da zona urbana.",
+      "A garantia de conectividade deve ser lida junto à condição expressa de disponibilidade orçamentária e às regras de aplicação e monitoramento do Fust."
+    ],
+    "prova": [
+      "A Lei Complementar altera a LRF (LC 101/2000) quanto ao contingenciamento das despesas do Fust e altera a Lei 9.998/2000.",
+      "A conectividade alcança todas as escolas públicas de educação básica, com atenção especial às localizadas fora da zona urbana.",
+      "A previsão de internet de qualidade está condicionada à disponibilidade orçamentária; o Conselho Gestor define parâmetros e acompanha resultados."
+    ],
+    "treino": [
+      {
+        "q": "A LC 240/2026 veda a limitação de empenho e de movimentação financeira das despesas relativas ao Fust.",
+        "a": true,
+        "e": "Certo. A vedação foi incluída na Lei de Responsabilidade Fiscal."
+      },
+      {
+        "q": "A aplicação dos recursos do Fust deve assegurar conectividade de qualidade às escolas públicas de educação básica, especialmente às situadas fora da zona urbana, observada a disponibilidade orçamentária.",
+        "a": true,
+        "e": "Certo. A Lei expressamente prevê essa finalidade e condição."
+      },
+      {
+        "q": "A LC 240/2026 restringe a conectividade financiada pelo Fust às escolas públicas localizadas em áreas urbanas.",
+        "a": false,
+        "e": "Errado. A previsão alcança todas as escolas públicas de educação básica e dá atenção especial às situadas fora da zona urbana."
+      }
+    ],
+    "lacunas": [
+      {
+        "f": "A LC 240/2026 trata de despesas do Fundo de Universalização dos Serviços de Telecomunicações, conhecido como ____.",
+        "v": "Fust",
+        "d": "ad"
+      },
+      {
+        "f": "O acesso à internet de qualidade nas escolas deve observar a disponibilidade ____.",
+        "v": "orçamentária",
+        "d": "ad"
+      }
+    ],
+    "fonte": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp240.htm"
+  }
+]
