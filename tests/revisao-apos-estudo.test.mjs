@@ -60,7 +60,7 @@ test("sem assunto estudado, nenhum cartão novo entra; o que já está em revis�
 test("marcar Estudei este assunto libera só os cartões daquele assunto", () => {
   const a = ambiente();
   try {
-    a.run('S.ajustes.cronogramaProgresso={"rn-2025:direito_constitucional:d001_t001":{concluido:true,em:1}};');
+    a.run('S.ajustes.cronogramaProgresso={"rn-2026:direito_constitucional:d001_t001":{concluido:true,em:1}};');
     const lib = JSON.parse(novos(a));
     assert.ok(lib.includes("k1") && lib.includes("k2"), "constitucionalismo liberado: " + lib);
     assert.ok(!lib.includes("k3") && !lib.includes("k4"), "outros assuntos continuam fora");
@@ -68,7 +68,7 @@ test("marcar Estudei este assunto libera só os cartões daquele assunto", () =>
     // um edital que não existe mais no catálogo (registro antigo) não quebra nem libera nada
     a.run('S.ajustes.cronogramaProgresso["tjpb-2026:direito_constitucional:d004_t002"]={concluido:true,em:2};');
     assert.ok(!JSON.parse(novos(a)).includes("k3"));
-    a.run('S.ajustes.cronogramaProgresso["rn-2025:direito_constitucional:d001_t001"].concluido=false');
+    a.run('S.ajustes.cronogramaProgresso["rn-2026:direito_constitucional:d001_t001"].concluido=false');
     assert.ok(!JSON.parse(novos(a)).includes("k1"), "desmarcar tira o cartão ainda não visto");
   } finally { a.close(); }
 });
@@ -87,14 +87,14 @@ test("Hoje: marcar Estudei este assunto avisa quantos cartões entraram na revis
   const a = ambiente();
   try {
     a.run('go("cronograma")');
-    const sel = a.d.querySelector("#crEdital"); sel.value = "rn-2025"; sel.dispatchEvent(new a.dom.window.Event("change", { bubbles: true }));
+    const sel = a.d.querySelector("#crEdital"); sel.value = "rn-2026"; sel.dispatchEvent(new a.dom.window.Event("change", { bubbles: true }));
     a.d.querySelector("#crForm").dispatchEvent(new a.dom.window.Event("submit", { bubbles: true, cancelable: true }));
     a.run("S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];renderHoje()");
     const box = a.d.querySelector("#cronogramaHoje [data-cr-concluir]");
     assert.ok(box, "checkbox do assunto de hoje");
     const k = box.dataset.crConcluir;
     const [, disc, top] = k.split(":");
-    a.run(`(()=>{const t=window.DPE_CONTEUDOS_EDITAIS["rn-2025"].disciplinas.find(d=>d.id===${JSON.stringify(disc)}).topicos.find(t=>t.id===${JSON.stringify(top)});DECK.cartoes.push({id:"h1",disc:${JSON.stringify(disc)},ord:1,tema:t.titulo.replace(/[.:].*$/,""),tipo:"conceito",frente:"Pergunta sobre "+t.texto,verso:"R",abr:"nucleo_comum",peso:3,inc:3});byId.h1=DECK.cartoes[DECK.cartoes.length-1];DECK.disciplinas.push({id:${JSON.stringify(disc)},nome:"X",curto:"X",peso:1});})()`);
+    a.run(`(()=>{const t=window.DPE_CONTEUDOS_EDITAIS["rn-2026"].disciplinas.find(d=>d.id===${JSON.stringify(disc)}).topicos.find(t=>t.id===${JSON.stringify(top)});DECK.cartoes.push({id:"h1",disc:${JSON.stringify(disc)},ord:1,tema:t.titulo.replace(/[.:].*$/,""),tipo:"conceito",frente:"Pergunta sobre "+t.texto,verso:"R",abr:"nucleo_comum",peso:3,inc:3});byId.h1=DECK.cartoes[DECK.cartoes.length-1];DECK.disciplinas.push({id:${JSON.stringify(disc)},nome:"X",curto:"X",peso:1});})()`);
     a.run("renderHoje()");
     // o assunto de hoje depende da data: em alguns dias o tema casa com mais de um cartão da fixture; o aviso deve bater com a contagem real
     const antes = a.d.querySelector("#cronogramaHoje [data-cr-libera]").textContent;

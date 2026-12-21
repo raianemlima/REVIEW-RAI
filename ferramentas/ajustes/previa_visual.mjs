@@ -21,7 +21,18 @@ const deck = { versao: "fixture", disciplinas: [
   { id: "dc", nome: "Direito Constitucional", curto: "Constitucional", peso: 1 },
   { id: "dpc", nome: "Processo Civil", curto: "Proc. Civil", peso: 1 },
   { id: "dpn", nome: "Direito Penal", curto: "Penal", peso: 1 },
-], cartoes };
+], cartoes,
+  // Lei seca e doutrina fictícias: só para ver as camadas, a jurisprudência por artigo (índice público real) e a ordem de leitura.
+  leiseca: [{ id: "cf-dls", nome: "Constituição Federal (trecho fictício para a prévia)", curto: "CF", disc: "dc", completa: false, fonte: "Prévia local", grupos: [{ nome: "Direitos fundamentais", itens: [
+    { h: "TÍTULO II · DOS DIREITOS E GARANTIAS FUNDAMENTAIS" },
+    { a: "5", n: 7, x: "Art. 5º Todos são iguais perante a lei, sem distinção de qualquer natureza.\nLXXIV - o Estado prestará assistência jurídica integral e gratuita aos que comprovarem insuficiência de recursos;\nLXXVIII - a todos são assegurados a razoável duração do processo e os meios que garantam a celeridade de sua tramitação." },
+    { q: "A assistência jurídica integral e gratuita depende de comprovação de insuficiência de recursos.", b: "CESPE 2015 - Defensor Público (DPE-RN)", g: "Certo", c: "Texto do inciso LXXIV." },
+    { a: "134", n: 4, x: "Art. 134. A Defensoria Pública é instituição permanente, essencial à função jurisdicional do Estado, incumbindo-lhe, como expressão e instrumento do regime democrático, fundamentalmente, a orientação jurídica, a promoção dos direitos humanos e a defesa, em todos os graus, judicial e extrajudicial, dos direitos individuais e coletivos, de forma integral e gratuita, aos necessitados.\n§ 2º Às Defensorias Públicas Estaduais são asseguradas autonomia funcional e administrativa e a iniciativa de sua proposta orçamentária." },
+  ] }] }, { id: "cpc-dls", nome: "Código de Processo Civil (trecho fictício para a prévia)", curto: "CPC", disc: "dpc", completa: false, fonte: "Prévia local", grupos: [{ nome: "Partes", itens: [{ a: "72", n: 5, x: "Art. 72. O juiz nomeará curador especial ao:\nI - incapaz, se não tiver representante legal ou se os interesses deste colidirem com os daquele, enquanto durar a incapacidade;\nII - réu preso revel, bem como ao réu revel citado por edital ou com hora certa, enquanto não for constituído advogado.\nParágrafo único. A curatela especial será exercida pela Defensoria Pública, nos termos da lei." }] }] }],
+  doutrina: { obras: [{ id: "ob1", autor: "Autoria fictícia", titulo: "Manual fictício de Direito Constitucional" }], conceitos: [
+    { id: "cn1", obra: "ob1", area: "Constitucional", titulo: "Assistência jurídica integral e gratuita", texto: "Conceito fictício para a prévia: direito fundamental que vai além da assistência judiciária e inclui orientação, consultoria e atuação extrajudicial.", base: ["art. 5º, LXXIV, da CF", "art. 134 da CF"] },
+    { id: "cn2", obra: "ob1", area: "Processo Civil", titulo: "Curadoria especial", texto: "Conceito fictício para a prévia: função atípica da Defensoria, independente de hipossuficiência econômica.", base: ["art. 72 do CPC"] },
+  ] } };
 const harness = `<script>
 // PRÉ-VISUALIZAÇÃO LOCAL com baralho fictício: não é publicada e não usa conta nem conteúdo real.
 const DECK = ${JSON.stringify(deck)};

@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b32">
+  <title>Review DPE · Plano DPE/RN 2027</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f1e9; --surface: #fcfbf8; --surface-soft: #e6ece8; --surface-muted: #ebe7dc;
+      --ink: #252b29; --muted: #5c6660; --line: #dad5c8;
+      --brand: #173b32; --brand-deep: #0f2a23; --brand-soft: #e2eae5;
+      --gold: #b99a62; --gold-ink: #7d6334; --gold-soft: #f1e9d8;
+      --ok: #1f6b43; --ok-soft: #e1efe5; --amber: #8a5a00; --amber-soft: #f6ebd3; --bad: #a3321f; --bad-soft: #f7e3df;
+      --bar: #dad5c8;
+      --shadow-soft: 0 1px 2px rgba(37, 43, 41, .06), 0 8px 24px rgba(37, 43, 41, .06);
+      --radius: 16px; --radius-sm: 10px;
+      --f-ui: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #151917; --surface: #1e2422; --surface-soft: #22302a; --surface-muted: #262d2a;
+      --ink: #ece9e1; --muted: #a7b0ab; --line: #2f3835;
+      --brand: #8fc7ae; --brand-deep: #a9d8c3; --brand-soft: #1e332b;
+      --gold: #d2b77f; --gold-ink: #d2b77f; --gold-soft: #332c1e;
+      --ok: #7ccb98; --ok-soft: #17302a; --amber: #e5bb63; --amber-soft: #352b17; --bad: #f0968a; --bad-soft: #3a1f1b;
+      --bar: #2f3835;
+      --shadow-soft: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-ui); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+    .shell { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+    .topbar { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 92%, transparent); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(16px); }
+    .topbar-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
+    .brand img { width: 30px; height: 30px; border-radius: 9px; }
+    .brand strong { color: var(--gold-ink); }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn, .ghost-btn { min-width: 40px; min-height: 40px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); cursor: pointer; }
+    .ghost-btn { padding: 0 14px; font-weight: 500; }
+    .icon-btn:hover, .ghost-btn:hover { background: var(--surface-soft); }
+    main { padding: 28px 0 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow-soft); }
+    .eyebrow { color: var(--gold-ink); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 6px 0 10px; font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.15; letter-spacing: -.02em; }
+    h2 { margin: 0 0 10px; font-size: 1.25rem; letter-spacing: -.01em; }
+    h3 { margin: 18px 0 8px; font-size: 1rem; }
+    .lead { color: var(--muted); margin: 0 0 8px; max-width: 70ch; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    .stat { background: var(--surface-soft); border-radius: var(--radius-sm); padding: 14px; }
+    .stat b { display: block; font-size: 1.5rem; color: var(--brand); letter-spacing: -.02em; }
+    .stat span { color: var(--muted); font-size: .86rem; }
+    .toc { display: flex; flex-wrap: wrap; gap: 6px; }
+    .toc a { text-decoration: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: .86rem; font-weight: 500; }
+    .toc a:hover { background: var(--surface-soft); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+    .point { font-weight: 500; margin: 0 0 12px; }
+    .note, .legend { color: var(--muted); font-size: .9rem; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .tag { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: .74rem; font-weight: 600; background: var(--surface-muted); color: var(--muted); }
+    .tag.core { background: var(--gold-soft); color: var(--gold-ink); }
+    .tag.g1 { background: var(--brand-soft); color: var(--brand); }
+    .bars { display: grid; gap: 8px; margin: 10px 0 4px; }
+    .bar-row { display: grid; grid-template-columns: minmax(150px, 1fr) 2fr; gap: 10px; align-items: center; font-size: .9rem; }
+    .bar-track { position: relative; height: 26px; border-radius: 8px; background: var(--surface-muted); overflow: hidden; }
+    .bar-track i { position: absolute; inset: 0 auto 0 0; background: var(--brand); border-radius: 8px; }
+    .bar-track small { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 10px; color: var(--ink); font-weight: 500; mix-blend-mode: normal; }
+    .sim { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; margin: 8px 0 10px; }
+    .sim label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 4px; }
+    .sim input { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); padding: 8px 10px; }
+    .sim input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+    .result { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; background: var(--brand-soft); border-radius: var(--radius-sm); padding: 12px 14px; }
+    .result b { font-size: 1.7rem; color: var(--brand); letter-spacing: -.02em; }
+    .result span { color: var(--ink); }
+    .weeks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .week { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; background: var(--bg); display: grid; gap: 6px; align-content: start; }
+    .week .when { color: var(--gold-ink); font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+    .week h3 { margin: 0; }
+    .week p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; }
+    .check:hover { background: var(--surface-soft); }
+    .check input { margin-top: 4px; accent-color: var(--brand); }
+    .check.done span { color: var(--muted); text-decoration: line-through; }
+    .progress { height: 6px; border-radius: 999px; background: var(--bar); overflow: hidden; margin: 6px 0 12px; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s ease; }
+    .rank { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+    .diag-table input { width: 92px; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 4px 8px; }
+    ol, ul { padding-left: 20px; } li { margin: 4px 0; }
+    .metodo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 10px 0 6px; }
+    .camada { border-left: 4px solid var(--brand); background: var(--bg); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 12px; }
+    .camada b { display: block; margin-bottom: 2px; }
+    .camada span { color: var(--muted); font-size: .88rem; }
+    .camada.l2 { border-color: var(--bad); } .camada.l3 { border-color: var(--amber); } .camada.l4 { border-color: var(--gold); } .camada.l5 { border-color: var(--ok); }
+    footer { color: var(--muted); font-size: .84rem; padding: 10px 0 40px; }
+    @media (max-width: 720px) {
+      table.stack thead { display: none; }
+      table.stack tr { display: grid; border-bottom: 1px solid var(--line); padding: 8px 0; }
+      table.stack td { border: 0; padding: 3px 0; }
+      table.stack td::before { content: attr(data-label); display: block; color: var(--muted); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+      .bar-row { grid-template-columns: 1fr; }
+      .stats, .sim { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .weeks, .metodo { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (min-width: 721px) and (max-width: 960px) { .metodo { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sim { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media print { .topbar, .toc, .no-print { display: none; } .panel, .hero { break-inside: avoid; border: 0; padding: 0 0 12px; } body { background: #fff; color: #000; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .progress i { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="index.html"><img src="icons/icon.svg" alt=""> Review <strong>DPE</strong></a>
+      <div class="top-actions no-print">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema claro e escuro" title="Tema">◐</button>
+        <button class="ghost-btn" id="printBtn" type="button">Imprimir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="eyebrow">DPE/RN · III Concurso · Edital nº 1/2026 (Cebraspe)</div>
+      <h1 id="pageTitle">Plano estratégico · Defensor Público Substituto do Rio Grande do Norte</h1>
+      <p class="lead">Prova objetiva prevista para <b>04/04/2027</b>, à tarde, com 5 horas; discursivas em 16/05/2027. Feito para quem estuda em ritmo intermediário (cerca de 3 horas por dia útil e um pouco mais no fim de semana) e tem até a prova para entrar entre os 400 primeiros. O programa do edital já está no <b>Cronograma</b> do app (edital “DPE/RN · III Concurso · Edital 1/2026”).</p>
+      <p class="lead" id="countdown" aria-live="polite"></p>
+      <div class="stats">
+        <div class="stat"><b>100</b><span>questões de múltipla escolha (A a E) em 5 horas, 4 grupos de 25</span></div>
+        <div class="stat"><b>60</b><span>acertos para a nota mínima de 6,00: abaixo disso, eliminação</span></div>
+        <div class="stat"><b>400ª</b><span>posição de corte na ampla concorrência para as discursivas</span></div>
+        <div class="stat"><b>4/9</b><span>da nota final vêm das discursivas; a objetiva vale 2/9</span></div>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="Seções do plano">
+      <a href="#regras">Regras</a><a href="#nota">Nota</a><a href="#programa">Programa</a><a href="#metodo">Método 3 em 1</a><a href="#fases">Fases</a><a href="#piloto">Piloto</a><a href="#sessao">Sessão</a><a href="#diag">Diagnóstico</a><a href="#acompanhamento">Ajuste</a><a href="#datas">Datas</a>
+    </nav>
+
+    <section class="panel" id="regras" aria-labelledby="regrasTitle">
+      <h2 id="regrasTitle">1. Regras do edital e o que mudam no estudo</h2>
+      <p class="point">A objetiva é uma barreira (nota mínima e corte de posição), não o fim: quem passa dela disputa a vaga nas discursivas, que valem o dobro. O estudo precisa servir às duas coisas ao mesmo tempo.</p>
+      <div class="table-wrap"><table class="stack">
+        <thead><tr><th>Regra do edital</th><th>Consequência para o estudo</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Regra">100 questões em 4 grupos de 25 (Constitucional, Administrativo e Princípios Institucionais; Penal, Processo Penal e Execução Penal; Civil, Processo Civil e Consumidor; Direitos Humanos, Difusos e Coletivos e Criança e Adolescente), cinco opções, 5 horas (subitens 7.1, 8.1 e 8.4)</td><td data-label="Consequência">Cada grupo vale 25% e cada questão 0,10. Três minutos por questão: treine em blocos de 25 por grupo e, perto da prova, em 100 questões em 5 horas.</td></tr>
+          <tr><td data-label="Regra">Sem desconto por erro; questão em branco ou com dupla marcação vale zero (8.13.2)</td><td data-label="Consequência">Nunca deixe em branco. Com cinco opções, eliminar duas já vale a tentativa.</td></tr>
+          <tr><td data-label="Regra">Eliminado quem ficar abaixo de 6,00; seguem os 400 primeiros da ampla concorrência e os cotistas com a nota mínima (8.13.4 e 8.13.5)</td><td data-label="Consequência">60 acertos é o piso, não a meta. O corte real depende dos concorrentes: mire 70 ou mais nos simulados.</td></tr>
+          <tr><td data-label="Regra">Discursivas P2 (Grupo I) e P3 (Grupo II): duas questões de até 30 linhas (2,50 cada) e uma peça de até 120 linhas (5,00), com consulta a legislação não comentada (9.3, 9.4 e 9.10)</td><td data-label="Consequência">A lei seca que você lê para a objetiva é a mesma que vai consultar na peça. Aprender a <b>achar</b> o artigo vale tanto quanto decorá-lo.</td></tr>
+          <tr><td data-label="Regra">Nota final = (objetiva × 2 + discursivas × 4 + oral × 2 + títulos) ÷ 9 (item 14.1)</td><td data-label="Consequência">Depois da objetiva, o jogo é escrever bem: argumentação, peça e português formal. Reserve as seis semanas entre 04/04 e 16/05 para isso.</td></tr>
+          <tr><td data-label="Regra">Questões podem avaliar compreensão, aplicação e análise, não só memória (17.1.1)</td><td data-label="Consequência">O Cebraspe cobra caso concreto e jurisprudência. Cada artigo estudado precisa de uma questão ou de um julgado ligado a ele.</td></tr>
+          <tr><td data-label="Regra">10 vagas imediatas (6 ampla, 1 PcD, 3 pretos e pardos) mais cadastro de reserva (item 4.1)</td><td data-label="Consequência">A classificação importa até depois da posse. Títulos (até 10 pontos) contam no fim: separe a documentação cedo.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Hipóteses a confirmar nas duas primeiras semanas</h3>
+      <ul>
+        <li>Seu desempenho por grupo na prova DPE-RN 2015 (Cespe), que está em <b>Provas › Resolver no app</b>: ela é o diagnóstico mais fiel do estilo da banca para esta prova.</li>
+        <li>Quanto da legislação estadual (LC 251/2003, Constituição do RN, estrutura da DPE/RN) você já domina: é curta, literal e cai no Grupo I.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="nota" aria-labelledby="notaTitle">
+      <h2 id="notaTitle">2. A conta da nota</h2>
+      <p class="point">Objetiva: cada acerto vale 0,10; 60 acertos dão 6,00. Nota final: (NFPO × 2 + NFPED × 4 + NPO × 2 + PPT) ÷ 9.</p>
+      <div class="bars" id="bars" role="list" aria-label="Questões por grupo"></div>
+      <h3>Simulador da objetiva</h3>
+      <div class="sim">
+        <div><label for="simG1">Acertos no Grupo I (0 a 25)</label><input id="simG1" type="number" inputmode="numeric" min="0" max="25" step="1" placeholder="0"></div>
+        <div><label for="simG2">Acertos no Grupo II (0 a 25)</label><input id="simG2" type="number" inputmode="numeric" min="0" max="25" step="1" placeholder="0"></div>
+        <div><label for="simG3">Acertos no Grupo III (0 a 25)</label><input id="simG3" type="number" inputmode="numeric" min="0" max="25" step="1" placeholder="0"></div>
+        <div><label for="simG4">Acertos no Grupo IV (0 a 25)</label><input id="simG4" type="number" inputmode="numeric" min="0" max="25" step="1" placeholder="0"></div>
+        <div class="result" aria-live="polite"><b id="simNota">0,00</b><span id="simStatus"></span></div>
+      </div>
+      <h3>Simulador da nota final</h3>
+      <div class="sim">
+        <div><label for="nfPO">Objetiva (0 a 10)</label><input id="nfPO" type="text" inputmode="decimal" autocomplete="off" placeholder="7,00"></div>
+        <div><label for="nfPED">Discursivas (0 a 10)</label><input id="nfPED" type="text" inputmode="decimal" autocomplete="off" placeholder="6,50"></div>
+        <div><label for="nfPO2">Oral (0 a 10)</label><input id="nfPO2" type="text" inputmode="decimal" autocomplete="off" placeholder="7,00"></div>
+        <div><label for="nfPPT">Títulos (0 a 10)</label><input id="nfPPT" type="text" inputmode="decimal" autocomplete="off" placeholder="2,00"></div>
+        <div class="result" aria-live="polite"><b id="nfNota">0,00</b><span id="nfStatus"></span></div>
+      </div>
+      <p class="note">Os resultados do edital usam duas casas decimais, arredondando para cima quando a terceira é 5 ou mais (item 14.8). Nas discursivas, cada questão tem 2,00 de conteúdo e 0,50 de língua portuguesa (9.11.5); a oral exige 6,00 (11.7).</p>
+    </section>
+
+    <section class="panel" id="programa" aria-labelledby="progTitle">
+      <h2 id="progTitle">3. Mapa do programa: 12 matérias, 289 assuntos</h2>
+      <p class="point">O edital não diz quantas questões cada matéria terá dentro do grupo. O mapa mostra a extensão de cada programa e onde o mesmo estudo rende em mais de um lugar.</p>
+      <div class="table-wrap"><table id="mapa" class="stack">
+        <thead><tr><th>Matéria</th><th>Grupo</th><th class="num">Assuntos</th><th>Rende duas vezes</th><th>O que observar no edital</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="note">“Assuntos” conta os itens do item 17.2 e mede extensão, não peso. <b>Rende duas vezes:</b> o conteúdo serve também à peça ou às questões discursivas (Grupos I e II da P2 e P3) ou à prova oral (Constitucional, Civil e Penal aparecem em todos os pontos da arguição, item 11.2.1).</p>
+      <ol>
+        <li><b>Alavanca:</b> Princípios Institucionais (12 assuntos, LC 80/1994, LC 251/2003 e art. 134 da CF) e Execução Penal (14 assuntos, LEP): programas curtos, literais e com alto retorno por hora.</li>
+        <li><b>Volume:</b> Direito Civil (47), Constitucional (42), Processo Civil (35) e Difusos e Coletivos (35) pedem ciclo longo e revisão espaçada desde a primeira semana.</li>
+        <li><b>Perfil Defensoria:</b> Criança e Adolescente (18), Direitos Humanos (16) e Consumidor (8): leis específicas, tratados e jurisprudência recente das cortes superiores.</li>
+        <li><b>Ordem final:</b> o diagnóstico da seção 8 decide; esta lista é o ponto de partida.</li>
+      </ol>
+    </section>
+
+    <section class="panel" id="metodo" aria-labelledby="metodoTitle">
+      <h2 id="metodoTitle">4. Método 3 em 1: lei, jurisprudência e doutrina no mesmo artigo</h2>
+      <p class="point">A banca não pergunta “o que diz o artigo”: ela cruza o texto da lei com o que o STF e o STJ decidiram e com o conceito que a doutrina usa. Por isso cada artigo importante é estudado em camadas, no leitor de <b>Lei seca</b> do app.</p>
+      <div class="metodo">
+        <div class="camada l1"><b>1. Texto</b><span>Leia o artigo inteiro uma vez, sem grifo, e diga em voz alta o que ele regula.</span></div>
+        <div class="camada l2"><b>2. Grifos</b><span>Pegadinhas, prazos, exceções e literalidade cobrada: é onde a alternativa errada é construída.</span></div>
+        <div class="camada l3"><b>3. Questões do artigo</b><span>Como a banca já cobrou aquele dispositivo. Responda antes de abrir o gabarito.</span></div>
+        <div class="camada l4"><b>4. Jurisprudência que cita o artigo</b><span>Informativos do STF e do STJ e teses do STJ que mencionam o dispositivo, do mais recente ao mais antigo.</span></div>
+        <div class="camada l5"><b>5. Conceito doutrinário</b><span>O verbete de doutrina ligado ao artigo, para a questão discursiva e para a oral.</span></div>
+      </div>
+      <p class="lead">Regra de tempo: cerca de <b>20 minutos por artigo campeão</b> (os que têm mais questões e citações), uma vez só; depois ele volta pelos cartões e pelas lacunas de prazo e quórum. Artigos sem questão nem citação recebem só a camada 1.</p>
+      <ul>
+        <li><b>No app:</b> Lei seca › escolha a lei › use as <b>camadas</b> (Grifos, Questões, Jurisprudência, Doutrina) para ligar e desligar o que está lendo; o filtro “muito cobrado” mostra os campeões.</li>
+        <li><b>Ordem das leis para a DPE/RN:</b> o leitor mostra em quantos assuntos do edital cada lei aparece. Comece pelas que aparecem mais e que estão em mais de um grupo (CF, CPC, CP, CPP, CDC, ECA, LEP, LC 80/1994).</li>
+        <li><b>Erro vira revisão:</b> cada questão errada em Provas gera um cartão e antecipa cartões do mesmo tema; o ranking “Temas em que mais erra” fica em Progresso.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="fases" aria-labelledby="fasesTitle">
+      <h2 id="fasesTitle">5. Fases até 04/04/2027 (e depois)</h2>
+      <p class="point">Quinze semanas até a objetiva, divididas em diagnóstico, cobertura por grupos, treino no formato e reta final; seis semanas depois dela para as discursivas.</p>
+      <div class="table-wrap"><table class="stack">
+        <thead><tr><th>Fase</th><th>Período</th><th>Foco</th><th>Produto que comprova avanço</th></tr></thead>
+        <tbody>
+          <tr data-inicio="2026-12-22" data-fim="2027-01-10"><td data-label="Fase">1. Diagnóstico e base</td><td data-label="Período">22/12 a 10/01</td><td data-label="Foco">Prova DPE-RN 2015 inteira em dois blocos de 50; placar por grupo; núcleo institucional (LC 80, LC 251, art. 134 da CF) e estrutura do CPC e do CP pela Lei seca; meta diária de 10 a 15 cartões</td><td data-label="Produto">Placar por grupo anotado na seção 8; LC 80 e LC 251 lidas com camadas; rotina diária firmada no app (dias seguidos)</td></tr>
+          <tr data-inicio="2027-01-11" data-fim="2027-02-21"><td data-label="Fase">2. Cobertura por grupos</td><td data-label="Período">11/01 a 21/02</td><td data-label="Foco">Ciclo de duas semanas por volta: cada grupo ocupa 2 ou 3 dias, pelos assuntos do Cronograma, com “Estudei este assunto” liberando cartões. Lei seca em camadas nos artigos campeões; 25 questões do grupo ao fim de cada volta</td><td data-label="Produto">Três voltas pelos 4 grupos; 289 assuntos com ao menos uma passagem; 300 questões resolvidas com erros tratados</td></tr>
+          <tr data-inicio="2027-02-22" data-fim="2027-03-21"><td data-label="Fase">3. Integração e formato</td><td data-label="Período">22/02 a 21/03</td><td data-label="Foco">Um simulado de 100 questões em 5 horas por semana (banco FCC e provas anteriores de Defensoria), intercalado por grupos; releitura só dos artigos com erro; Informativos e Teses de 2025 e 2026 das matérias de maior peso</td><td data-label="Produto">Quatro simulados com placar por grupo; nota estável acima de 7,0; lista de 30 artigos frágeis</td></tr>
+          <tr data-inicio="2027-03-22" data-fim="2027-04-03"><td data-label="Fase">4. Reta final</td><td data-label="Período">22/03 a 03/04</td><td data-label="Foco">Revisão ativa dos 30 artigos frágeis e dos cartões sanguessugas; lacunas de prazo e quórum; súmulas vinculantes recentes; logística e sono. Nenhum conteúdo novo na última semana</td><td data-label="Produto">Lista de frágeis zerada ou reduzida; local de prova conferido em 22/03; kit da prova pronto</td></tr>
+          <tr data-inicio="2027-04-05" data-fim="2027-05-15"><td data-label="Fase">5. Discursivas P2 e P3</td><td data-label="Período">05/04 a 15/05</td><td data-label="Foco">Uma peça por semana (Grupo I e Grupo II alternados) e duas questões de 30 linhas, cronometradas e manuscritas; treino de localizar o artigo no código seco em segundos; português formal</td><td data-label="Produto">Seis peças corrigidas por modelo; roteiro de peça por tipo de ação; caderno de teses prontas por tema</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">De 24/12 a 03/01 a disponibilidade costuma cair: trate como dias de retomada e questões, não de conteúdo novo. O pagamento da inscrição vence em 16/02/2027.</p>
+    </section>
+
+    <section class="panel" id="piloto" aria-labelledby="pilotoTitle">
+      <div class="row"><h2 id="pilotoTitle">6. Piloto de quatro semanas</h2><span id="pilotProgressText" class="lead"></span></div>
+      <p class="point">A unidade é a tarefa concluída, não a hora; marque o produto de cada semana quando ele existir.</p>
+      <div class="progress" aria-hidden="true"><i id="pilotProgress"></i></div>
+      <div class="weeks" id="weeks"></div>
+      <p class="note">No piloto, evite cadastrar todo o material em cartões, reler resumos inteiros como revisão ou adiar as questões até “terminar a teoria”.</p>
+    </section>
+
+    <section class="panel" id="sessao" aria-labelledby="sessaoTitle">
+      <h2 id="sessaoTitle">7. Modelo de sessão (ritmo intermediário)</h2>
+      <p class="point">Três horas úteis por dia, em três blocos; o que não couber, corte o conteúdo novo, nunca a revisão.</p>
+      <ol>
+        <li><b>Revisão (20 a 30 min):</b> o bloco de cartões do dia no app, com a confiança marcada antes de revelar.</li>
+        <li><b>Assunto do dia (90 min):</b> o item do Cronograma; na Lei seca, os artigos campeões em camadas; ao terminar, “Estudei este assunto”.</li>
+        <li><b>Questões (40 a 60 min):</b> 15 a 25 questões do grupo da semana, sem consulta; explique por que a alternativa mais próxima está errada.</li>
+        <li><b>Fechamento (5 min):</b> anote no registro de erros o que falhou (conhecimento, recuperação, leitura do comando, confusão entre institutos) e marque a próxima verificação.</li>
+      </ol>
+      <h3>Escala da semana</h3>
+      <ul>
+        <li>Segunda a sexta: um grupo por 2 ou 3 dias, na ordem I, II, III, IV; o grupo com pior placar no diagnóstico ganha o terceiro dia.</li>
+        <li>Sábado: bateria de 25 a 50 questões em tempo de prova, correção comentada e atualização do registro de erros.</li>
+        <li>Domingo: revisão leve (cartões e lacunas) e leitura dos Informativos da semana; descanso de verdade na outra metade do dia.</li>
+      </ul>
+      <h3>No app</h3>
+      <ul>
+        <li><b>Cronograma:</b> escolha “DPE/RN · III Concurso · Edital 1/2026”, informe horas e dias; ao marcar “Estudei este assunto”, os cartões do assunto entram na revisão.</li>
+        <li><b>Hoje:</b> informe a data da prova (04/04/2027) para o app mostrar os dias restantes e a fase atual.</li>
+        <li><b>Provas:</b> DPE-RN 2015 (Cespe) para diagnóstico e as provas comentadas; o banco FCC para volume por matéria. Questões erradas viram cartões.</li>
+        <li><b>Lei seca:</b> camadas por artigo, jurisprudência que cita o artigo e conceitos de doutrina ligados; ordem das leis pelo edital da DPE/RN.</li>
+        <li><b>Mapa de incidência:</b> por assunto do edital, o que mais cai, o que o baralho cobre e onde você erra.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="diag" aria-labelledby="diagRankTitle">
+      <div class="row"><h2 id="diagRankTitle">8. Diagnóstico por matéria</h2><button class="ghost-btn no-print" id="resetDiag" type="button">Limpar diagnóstico</button></div>
+      <p class="point">Registre acertos e questões feitas por matéria (prova DPE-RN 2015, banco FCC e simulados). Os números ficam salvos só neste aparelho.</p>
+      <div class="table-wrap"><table class="diag-table" id="diagTabela">
+        <thead><tr><th>Matéria</th><th>Acertos</th><th>Questões feitas</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <h3>O que atacar primeiro</h3>
+      <p class="lead">Só entram no ranking matérias com 5 ou mais questões. A ordem é pela taxa de erro e, no empate, pela extensão do programa. Poucas questões oscilam muito: use como pista, não como veredito.</p>
+      <ol class="rank" id="diagRank"></ol>
+      <h3>Ainda sem amostra suficiente</h3>
+      <ul class="rank" id="diagFalta"></ul>
+    </section>
+
+    <section class="panel" id="acompanhamento" aria-labelledby="acompTitle">
+      <h2 id="acompTitle">9. Acompanhamento e ajuste</h2>
+      <p class="point">Avanço é recuperação posterior e questão inédita acertada; horas e páginas medem esforço.</p>
+      <h3>Registro de erros</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tema</th><th>Tarefa</th><th>Resposta dada</th><th>Falha principal</th><th>Correção</th><th>Próxima verificação</th></tr></thead>
+        <tbody><tr><td>Curadoria especial × assistência</td><td>Questão sobre atuação da Defensoria no CPC</td><td>Tratou curador especial como representante do assistido</td><td>Discriminação</td><td>Curador especial atua pelo réu revel citado por edital ou por hora certa (art. 72 do CPC), independentemente de hipossuficiência</td><td>Questão nova em 3 dias</td></tr></tbody>
+      </table></div>
+      <p class="lead">Falha principal: conhecimento · recuperação · interpretação do comando · discriminação · aplicação · atualização · execução (tempo).</p>
+      <h3>Regras de ajuste</h3>
+      <ul>
+        <li>Não entende o conceito → doutrina ligada ao artigo ou exemplo comentado.</li>
+        <li>Entende consultando, esquece depois → cartão com intervalo menor e lacuna de prazo.</li>
+        <li>Confunde institutos → pares que confundo, lado a lado.</li>
+        <li>Lembra a regra, erra a questão → mais questões variadas do mesmo grupo.</li>
+        <li>Resolve, mas estoura o tempo → simulado cronometrado, 3 minutos por questão.</li>
+        <li>Plano não cabe → corte o conteúdo novo, nunca as revisões.</li>
+      </ul>
+      <p class="lead">Revisões do plano: 10/01, 21/02 e 21/03. Mude um componente por vez e anote por quê.</p>
+    </section>
+
+    <section class="panel" id="datas" aria-labelledby="datasTitle">
+      <div class="row"><h2 id="datasTitle">10. Datas e decisões</h2><button class="ghost-btn no-print" id="resetChecklist" type="button">Limpar marcações</button></div>
+      <p class="point">Marcações ficam salvas só neste aparelho. O cronograma do Anexo I é “previsto” e pode mudar: confira o site do Cebraspe.</p>
+      <div class="progress" aria-hidden="true"><i id="adminProgress"></i></div>
+      <div id="checklist"></div>
+    </section>
+  </main>
+  <footer class="shell">Review DPE · plano de estudo derivado do Edital nº 1 – DPE/RN – Defensor, de 1º/12/2026 (Cebraspe), lido em 21/12/2026. Confira sempre retificações e a versão vigente do edital. Estratégias de estudo são propostas ajustáveis, não promessa de aprovação.</footer>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = s => document.querySelector(s);
+      const $$ = s => [...document.querySelectorAll(s)];
+      const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const storage = {
+        get(key, fallback = null) { try { return localStorage.getItem(key) ?? fallback; } catch (_) { return fallback; } },
+        set(key, value) { try { localStorage.setItem(key, value); } catch (_) {} },
+        remove(key) { try { localStorage.removeItem(key); } catch (_) {} }
+      };
+      // [id no catálogo, nome, grupo, assuntos no item 17.2, rende duas vezes, o que observar]
+      const rubricas = [
+        ["direito_constitucional", "Direito Constitucional", "I", 42, "P2, oral", "Maior programa do grupo: controle de constitucionalidade, direitos fundamentais e a Defensoria como função essencial; o item 42 cobra a jurisprudência do STF e do STJ."],
+        ["direito_administrativo", "Direito Administrativo", "I", 15, "P2", "Lei 14.133/2021 (licitações e contratos), improbidade (Lei 8.429/1992), responsabilidade do Estado e processo administrativo."],
+        ["principios_institucionais", "Princípios Institucionais da Defensoria Pública", "I", 12, "P2", "LC 80/1994, LC 251/2003 (RN), art. 134 da CF, Lei 1.060/1950; estrutura da DPE/RN. Literal, curto e decisivo."],
+        ["direito_penal", "Direito Penal", "II", 17, "P2, oral", "Teoria do crime e da pena mais a legislação especial (drogas, hediondos, Maria da Penha, armas, abuso de autoridade, tortura, lavagem)."],
+        ["direito_processual_penal", "Direito Processual Penal", "II", 30, "P2, oral", "Segundo maior programa do grupo: prisões e medidas cautelares, provas, nulidades, recursos, habeas corpus e acordo de não persecução penal."],
+        ["execucao_penal", "Execução Penal", "II", 14, "P2", "LEP e jurisprudência das cortes: progressão, remição, faltas graves, saídas temporárias e audiência de custódia."],
+        ["direito_civil", "Direito Civil", "III", 47, "P3, oral", "O programa mais extenso do edital: parte geral, obrigações, contratos, responsabilidade, família e sucessões; Código Civil e leis correlatas."],
+        ["direito_processual_civil", "Direito Processual Civil", "III", 35, "P3, oral", "CPC: tutela provisória, procedimento comum, recursos, execução, gratuidade e a Defensoria no processo (curadoria especial, custos vulnerabilis, prazos em dobro)."],
+        ["direito_do_consumidor", "Direito do Consumidor", "III", 8, "P3, oral", "CDC e Decreto 2.181/1997: programa curto, literal e com teses do STJ; superendividamento (Lei 14.181/2021)."],
+        ["direitos_humanos", "Direitos Humanos", "IV", 16, "P3", "Tratados da ONU e do sistema interamericano, controle de convencionalidade, Corte IDH e grupos vulneráveis; Regras de Brasília."],
+        ["direitos_difusos_coletivos", "Direitos Difusos e Coletivos", "IV", 35, "P3", "Processo coletivo (LACP, CDC, ação popular, mandado de segurança coletivo), legitimidade da Defensoria e tutela de grupos (moradia, saúde, meio ambiente)."],
+        ["direito_crianca_adolescente", "Direito da Criança e do Adolescente", "IV", 18, "P3, oral", "ECA, Sinase, Lei 13.431/2017 (escuta protegida), adoção, ato infracional e medidas socioeducativas."],
+      ];
+      const semanas = [
+        { quando: "Semana 1 · 22–28/12", foco: "Diagnóstico", fazer: "Prova DPE-RN 2015 em dois blocos de 50 questões (Provas › Resolver no app), sem consulta, com a confiança anotada; placar por grupo na seção 8. Data da prova informada em Hoje. Leitura da LC 80/1994 com camadas na Lei seca, marcando o que se repete na LC 251/2003." },
+        { quando: "Semana 2 · 29/12–04/01", foco: "Núcleo institucional", fazer: "Reconstruir sem consulta a estrutura da LC 80/1994 e da LC 251/2003; art. 134 da CF com a jurisprudência que o cita; 20 questões de Princípios Institucionais e Constitucional. Semana curta: retomadas e questões, não conteúdo novo." },
+        { quando: "Semana 3 · 05–11/01", foco: "Processo Civil e Processo Penal", fazer: "Artigos campeões do CPC (gratuidade, prazos, curadoria especial, tutela provisória, recursos) e do CPP (prisões, cautelares, provas) em camadas; 25 questões de cada grupo; erros viram cartões." },
+        { quando: "Semana 4 · 12–18/01", foco: "Avaliar o sistema", fazer: "Reavaliar os temas da semana 1 sem leitura prévia; mini-simulado de 50 questões (12 ou 13 por grupo) em 2h30; comparar com o diagnóstico; decidir o grupo que ganha o terceiro dia da semana e começar a fase 2 pelo Cronograma." },
+      ];
+      const datas = [
+        "Inscrição preliminar: 15/12/2026 a 13/01/2027, das 10h às 18h (horário de Brasília); conferir no site do Cebraspe que a inscrição consta",
+        "Foto enviada na inscrição: conferir o deferimento em 14 e 15/01/2027 e reenviar se for o caso",
+        "Pagamento da taxa de inscrição: até 16/02/2027",
+        "Relação provisória de inscritos: 03/03/2027; recursos e alteração de concorrência: 04 e 05/03; relação final: 17/03",
+        "Atendimento especializado (se precisar): situação provisória em 03 e 05/03; situação final em 17/03",
+        "Consulta ao local de prova: a partir de 22/03/2027, por busca individual no site do Cebraspe",
+        "Prova objetiva: 04/04/2027, à tarde, 5 horas; caneta esferográfica de tinta preta em material transparente; chegar com antecedência",
+        "Gabaritos preliminares: 06 a 08/04/2027 (a partir das 19h do primeiro dia); recursos: 07 e 08/04, das 10h às 18h",
+        "Resultado final da objetiva e convocação para as discursivas: 04/05/2027",
+        "Provas discursivas P2 (manhã, Grupo I) e P3 (tarde, Grupo II): 16/05/2027; levar só legislação não comentada, não anotada e não comparada (marca-texto e remissões são permitidos; súmulas e anotações, não)",
+        "Padrão preliminar de respostas das discursivas: 18/05; recursos: 19 e 20/05; resultado provisório: 15/06/2027",
+        "Títulos: separar desde já comprovantes de tempo de advocacia ou cargo, magistério, aprovações em concursos e produção científica (item 12.3)"
+      ];
+      const PROVA = new Date(2027, 3, 4);
+      function renderCountdown() {
+        const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        const dias = Math.round((PROVA - hoje) / 86400000);
+        $("#countdown").textContent = dias > 1 ? `Faltam ${dias} dias para a prova objetiva prevista.` : dias === 1 ? "A prova objetiva prevista é amanhã." : dias === 0 ? "A prova objetiva prevista é hoje." : "A data prevista da objetiva já passou; confira o cronograma vigente e a fase 5.";
+      }
+      function renderBars() {
+        const grupos = [["Grupo I · Constitucional, Administrativo e Princípios Institucionais", 25], ["Grupo II · Penal, Processo Penal e Execução Penal", 25], ["Grupo III · Civil, Processo Civil e Consumidor", 25], ["Grupo IV · Direitos Humanos, Difusos e Coletivos e Criança e Adolescente", 25]];
+        $("#bars").innerHTML = grupos.map(([nome, q]) => `<div class="bar-row" role="listitem"><span>${esc(nome)}</span><span class="bar-track"><i style="width:100%"></i><small>${q} questões · 25% da objetiva</small></span></div>`).join("");
+      }
+      function renderMapa() {
+        $("#mapa tbody").innerHTML = rubricas.map(([id, nome, grupo, assuntos, rende, obs]) => `<tr data-rubrica="${esc(id)}" data-assuntos="${assuntos}"><td data-label="Matéria"><b>${esc(nome)}</b></td><td data-label="Grupo"><span class="tag g1">Grupo ${esc(grupo)}</span></td><td class="num" data-label="Assuntos no edital">${assuntos}</td><td data-label="Rende duas vezes"><span class="tag core">${esc(rende)}</span></td><td data-label="O que observar">${esc(obs)}</td></tr>`).join("");
+      }
+      const inteiro = (v, max) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; };
+      const duasCasas = v => { const c = Math.ceil(Math.round(v * 1000) / 10 - 1e-9); return `${Math.floor(c / 100)},${String(c % 100).padStart(2, "0")}`; };
+      function renderSim(ev) {
+        const ids = ["#simG1", "#simG2", "#simG3", "#simG4"];
+        if (ev && ev.target && ev.target.value !== "" && Number(ev.target.value) > Number(ev.target.max)) ev.target.value = ev.target.max;
+        const acertos = ids.map(id => inteiro($(id).value, 25)), total = acertos.reduce((a, b) => a + b, 0);
+        $("#simNota").textContent = duasCasas(total / 10);
+        const fraco = acertos.map((a, i) => [a, i]).filter(([a]) => a < 13).map(([, i]) => "I II III IV".split(" ")[i]);
+        $("#simStatus").textContent = total >= 60
+          ? `Atinge o piso de 6,00 (${total} acertos). A convocação depende de ficar entre os 400 primeiros${fraco.length ? `; grupo${fraco.length > 1 ? "s" : ""} ${fraco.join(", ")} abaixo de 13 acertos pede${fraco.length > 1 ? "m" : ""} atenção` : ""}.`
+          : `Abaixo do piso de 6,00: faltam ${60 - total} acertos em 100.`;
+      }
+      const decimal = (v, max) => { const n = Number(String(v).replace(",", ".")); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; };
+      function renderNF() {
+        const po = decimal($("#nfPO").value, 10), ped = decimal($("#nfPED").value, 10), oral = decimal($("#nfPO2").value, 10), ppt = decimal($("#nfPPT").value, 10);
+        const nf = (po * 2 + ped * 4 + oral * 2 + ppt) / 9;
+        $("#nfNota").textContent = duasCasas(nf);
+        const avisos = [];
+        if (po && po < 6) avisos.push("objetiva abaixo de 6,00 elimina");
+        if (ped && ped < 6) avisos.push("discursivas abaixo de 6,00 eliminam (9.12)");
+        if (oral && oral < 6) avisos.push("oral abaixo de 6,00 elimina (11.7)");
+        $("#nfStatus").textContent = avisos.length ? avisos.join("; ") + "." : "Peso: discursivas 44%, objetiva 22%, oral 22%, títulos 11%.";
+      }
+      function lista(chave) { try { const v = JSON.parse(storage.get(chave, "[]")); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
+      const chavePiloto = "review-dpe:plano-dpern-2027:piloto:v1", chaveDatas = "review-dpe:plano-dpern-2027:datas:v1", chaveDiag = "review-dpe:plano-dpern-2027:diag:v1";
+      function lerDiag() { try { const v = JSON.parse(storage.get(chaveDiag, "{}")); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } }
+      function renderDiagTabela() {
+        const d = lerDiag();
+        $("#diagTabela tbody").innerHTML = rubricas.map(([id, nome]) => {
+          const [a, t] = Array.isArray(d[id]) ? d[id] : [0, 0];
+          return `<tr><td>${esc(nome)}</td><td><input id="da-${id}" type="number" inputmode="numeric" min="0" step="1" data-diag-acertos="${id}" value="${a || ""}" aria-label="Acertos em ${esc(nome)}"></td><td><input id="dt-${id}" type="number" inputmode="numeric" min="0" step="1" data-diag-total="${id}" value="${t || ""}" aria-label="Questões feitas em ${esc(nome)}"></td></tr>`;
+        }).join("");
+        renderRank();
+      }
+      function renderRank() {
+        const d = lerDiag();
+        const dados = rubricas.map(([id, nome, , assuntos]) => { const [a, t] = Array.isArray(d[id]) ? d[id] : [0, 0]; return { id, nome, assuntos, a, t }; });
+        const ranking = dados.filter(x => x.t >= 5).sort((x, y) => (1 - y.a / y.t) - (1 - x.a / x.t) || y.assuntos - x.assuntos);
+        $("#diagRank").innerHTML = ranking.map(x => `<li data-rubrica="${esc(x.id)}"><b>${esc(x.nome)}</b> — ${Math.round((1 - x.a / x.t) * 100)}% de erro (${x.a} de ${x.t}) · ${x.assuntos} assuntos</li>`).join("");
+        $("#diagFalta").innerHTML = dados.filter(x => x.t < 5).map(x => `<li data-rubrica="${esc(x.id)}">${esc(x.nome)} — ${x.t} ${x.t === 1 ? "questão" : "questões"} (mínimo 5)</li>`).join("");
+      }
+      function atualizarDiag(ev) {
+        const alvo = ev.target, id = alvo.dataset.diagAcertos || alvo.dataset.diagTotal;
+        if (!id) return;
+        const ca = $(`[data-diag-acertos="${id}"]`), ct = $(`[data-diag-total="${id}"]`);
+        const t = inteiro(ct.value, 999);
+        let a = inteiro(ca.value, 999);
+        if (t > 0 && a > t) { a = t; ca.value = String(a); }
+        const d = lerDiag();
+        if (a > 0 || t > 0) d[id] = [a, t]; else delete d[id];
+        storage.set(chaveDiag, JSON.stringify(d));
+        renderRank();
+      }
+      function renderWeeks() {
+        const feitos = new Set(lista(chavePiloto));
+        $("#weeks").innerHTML = semanas.map((s, i) => `<article class="week"><div class="when">${esc(s.quando)}</div><h3>${esc(s.foco)}</h3><p>${esc(s.fazer)}</p><label class="check${feitos.has(i) ? " done" : ""}"><input type="checkbox" data-week="${i}" ${feitos.has(i) ? "checked" : ""}><span>Produto da semana concluído</span></label></article>`).join("");
+        atualizar("[data-week]", chavePiloto, "week", "#pilotProgress", "#pilotProgressText");
+      }
+      function renderChecklist() {
+        const feitos = new Set(lista(chaveDatas));
+        $("#checklist").innerHTML = datas.map((d, i) => `<label class="check${feitos.has(i) ? " done" : ""}"><input type="checkbox" data-check="${i}" ${feitos.has(i) ? "checked" : ""}><span>${esc(d)}</span></label>`).join("");
+        atualizar("[data-check]", chaveDatas, "check", "#adminProgress");
+      }
+      function atualizar(seletor, chave, campo, barra, texto) {
+        const caixas = $$(seletor), marcadas = caixas.filter(c => c.checked);
+        caixas.forEach(c => c.closest(".check").classList.toggle("done", c.checked));
+        $(barra).style.width = `${caixas.length ? Math.round(marcadas.length / caixas.length * 100) : 0}%`;
+        if (texto) $(texto).textContent = `${marcadas.length} de ${caixas.length} produtos`;
+        storage.set(chave, JSON.stringify(marcadas.map(c => Number(c.dataset[campo]))));
+      }
+      function marcarFaseAtual() {
+        const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        $$("[data-inicio]").forEach(tr => {
+          const ini = new Date(tr.dataset.inicio + "T00:00:00"), fim = new Date(tr.dataset.fim + "T23:59:59");
+          if (hoje >= ini && hoje <= fim) { tr.style.background = "var(--brand-soft)"; tr.setAttribute("aria-current", "date"); }
+        });
+      }
+      // tema: segue a escolha salva pelo app (revisao-dpe-tema) ou o sistema
+      function temaInicial() {
+        const salvo = storage.get("revisao-dpe-tema", "auto");
+        const escuro = salvo === "escuro" || (salvo !== "claro" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = escuro ? "dark" : "light";
+      }
+      ["#simG1", "#simG2", "#simG3", "#simG4"].forEach(id => $(id).addEventListener("input", renderSim));
+      ["#nfPO", "#nfPED", "#nfPO2", "#nfPPT"].forEach(id => $(id).addEventListener("input", renderNF));
+      $("#diagTabela").addEventListener("input", atualizarDiag);
+      $("#resetDiag").addEventListener("click", () => { storage.remove(chaveDiag); renderDiagTabela(); });
+      $("#weeks").addEventListener("change", () => atualizar("[data-week]", chavePiloto, "week", "#pilotProgress", "#pilotProgressText"));
+      $("#checklist").addEventListener("change", () => atualizar("[data-check]", chaveDatas, "check", "#adminProgress"));
+      $("#resetChecklist").addEventListener("click", () => { storage.remove(chaveDatas); renderChecklist(); });
+      $("#themeBtn").addEventListener("click", () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark"; });
+      $("#printBtn").addEventListener("click", () => window.print());
+      temaInicial(); renderCountdown(); renderBars(); renderMapa(); renderSim(); renderNF(); renderWeeks(); renderChecklist(); renderDiagTabela(); marcarFaseAtual();
+    })();
+  </script>
+</body>
+</html>

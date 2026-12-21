@@ -173,7 +173,7 @@ test("Cronograma: o mesmo e-book da matéria serve a outro edital, e um e-book s
   const todos = new Set(ctx.window.DPE_CONTEUDOS_EDITAIS["df-2026"].disciplinas.flatMap(d => d.topicos.map(t => t.id)));
   const vazio = { ...ebookDoEdital(todos), id: "rm-vazio", titulo: "Outra matéria" };   // todos os assuntos null
   const cheio = ebookDoEdital(new Set());
-  cheio.editais["rn-2025"] = {};   // mesmo e-book também ligado ao edital da DPE/RN
+  cheio.editais["rn-2026"] = {};   // mesmo e-book também ligado ao edital da DPE/RN
   const a = ambiente([vazio, cheio]);
   try {
     a.change("#crEdital", "df-2026"); a.submit(); a.run("S.ajustes.cronograma.dias=[1,2,3,4,5,6,7];"); a.run("renderHoje()");
@@ -197,10 +197,10 @@ async function gerar(clusters, resumos) {
 const topico = (ref, texto) => ({ ref, titulo: texto, texto });
 const clustersFicticios = {
   constitucional: [
-    { id: "constitucional-001", topicos: [topico("rn-2025:d001_t001", "1. Constitucionalismo."), topico("df-2026:d002_t001", "2. Constitucionalismo e neoconstitucionalismo.")], pass: [{ id: "1" }] },
+    { id: "constitucional-001", topicos: [topico("rn-2026:d001_t001", "1. Constitucionalismo."), topico("df-2026:d002_t001", "2. Constitucionalismo e neoconstitucionalismo.")], pass: [{ id: "1" }] },
     { id: "constitucional-002", topicos: [topico("df-2026:d001_t005", "5. Tema sem material.")], pass: [] },
-    { id: "constitucional-003", topicos: [topico("rn-2025:d001_t009", "9. Controle de constitucionalidade.")], pass: [{ id: "2" }] },
-    { id: "constitucional-004", topicos: [topico("rn-2025:d001_t002", "2. Poder constituinte.")], pass: [{ id: "3" }] },
+    { id: "constitucional-003", topicos: [topico("rn-2026:d001_t009", "9. Controle de constitucionalidade.")], pass: [{ id: "2" }] },
+    { id: "constitucional-004", topicos: [topico("rn-2026:d001_t002", "2. Poder constituinte.")], pass: [{ id: "3" }] },
   ],
   execucao_penal: [{ id: "execucao_penal-001", topicos: [topico("df-2026:d009_t001", "1. Lei de Execução Penal.")], pass: [{ id: "4" }] }],
 };
@@ -217,7 +217,7 @@ test("gerar_resumos: um e-book por matéria, capítulos na ordem lógica, âncor
   const dc = JSON.parse(readFileSync(join(r.out, "rm-constitucional.json"), "utf8"));
   assert.equal(dc.grupo, "Resumos por matéria"); assert.equal(dc.disc, "dc"); assert.equal(dc.titulo, "Direito Constitucional");
   assert.deepEqual(dc.caps.map(c => c.t), ["Teoria da Constituição", "Controle de constitucionalidade"], "capítulos na ordem da matéria, sem capítulo vazio");
-  assert.deepEqual(dc.editais, { "rn-2025": { d001_t001: [0, 0, 1], d001_t009: [1, 0, 1], d001_t002: [0, 1, 1] }, "df-2026": { d002_t001: [0, 0, 1], d001_t005: null } });
+  assert.deepEqual(dc.editais, { "rn-2026": { d001_t001: [0, 0, 1], d001_t009: [1, 0, 1], d001_t002: [0, 1, 1] }, "df-2026": { d002_t001: [0, 0, 1], d001_t005: null } });
   assert.match(dc.caps[0].md, /^## Constitucionalismo\n\n\*No edital: DPE\/RN 1 · DPDF 2\*\n\n\*\*Ideia central:\*\*/);
   assert.match(dc.subtitulo, /DPE\/RN e DPDF/);
   const pp = JSON.parse(readFileSync(join(r.out, "rm-processo-penal.json"), "utf8"));
