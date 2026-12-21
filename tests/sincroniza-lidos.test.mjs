@@ -1,6 +1,6 @@
-// Marcas de "lido" entre aparelhos (Teses do STJ e Lei seca; as dos Informativos estão em aba-informativos.test.mjs):
+// Marcas de "lido" entre aparelhos (Teses do STJ, Lei seca e Doutrina; as dos Informativos estão em aba-informativos.test.mjs):
 // na sincronização, as marcas dos dois aparelhos se somam e, no mesmo item, vale o gesto mais recente, marcar ou desmarcar.
-// Antes, as das Teses ficavam inteiras com o aparelho de ajustes mais novos, e a marca desfeita na Lei seca voltava.
+// Antes, as das Teses ficavam inteiras com o aparelho de ajustes mais novos, e a marca desfeita na Lei seca ou na Doutrina voltava.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -15,11 +15,15 @@ const cpp = { id: "cpp-dls", nome: "Código de Processo Penal", curto: "CPP", di
   { a: "311", x: "Art. 311. Em qualquer fase da investigação policial ou do processo penal, caberá a prisão preventiva." },
   { a: "312", x: "Art. 312. A prisão preventiva poderá ser decretada como garantia da ordem pública." }] }] };
 
+const doutrina = { obras: [{ id: "ob1", autor: "Autoria fictícia", titulo: "Manual" }], conceitos: [
+  { id: "cn1", obra: "ob1", area: "Constitucional", titulo: "Assistência jurídica integral", texto: "Conceito fictício.", base: ["art. 5º, LXXIV, da CF"] },
+  { id: "cn2", obra: "ob1", area: "Constitucional", titulo: "Custos vulnerabilis", texto: "Outro conceito fictício.", base: [] }] };
+
 function abrir() {
   const dom = new JSDOM('<!doctype html><html><body><header><button id="goBusca"></button><button id="goAjustes"></button><span id="save"></span><nav id="tabs"></nav></header><main id="main"></main></body></html>', { url: "https://fixture.invalid/", runScripts: "outside-only", pretendToBeVisual: true });
   dom.window.scrollTo = () => {}; dom.window.fetch = () => Promise.reject(Error("Rede bloqueada"));
   const run = s => vm.runInContext(s, dom.getInternalVMContext());
-  run(`const DECK = ${JSON.stringify({ versao: "f", disciplinas: [{ id: "dc", nome: "Direito Constitucional", curto: "Constitucional", peso: 1 }], cartoes: [], leiseca: [cpp] })};`);
+  run(`const DECK = ${JSON.stringify({ versao: "f", disciplinas: [{ id: "dc", nome: "Direito Constitucional", curto: "Constitucional", peso: 1 }], cartoes: [], leiseca: [cpp], doutrina })};`);
   run(motor); run(app); run("S.mode = 'local'; S.ajustes.metaOn = false; S.ajustes.onboard = true; ensureAj();");
   const mescla = (local, remoto) => JSON.parse(run(`JSON.stringify(mesclar({ ajustes: ${JSON.stringify(local)} }, { ajustes: ${JSON.stringify(remoto)} }).ajustes)`));
   return { d: dom.window.document, w: dom.window, run, mescla, json: s => JSON.parse(run(`JSON.stringify(${s})`)), close: () => dom.window.close() };
@@ -90,5 +94,35 @@ test("Lei seca na tela: marcar grava a hora, desmarcar guarda a desmarcação e 
     caixa().checked = true; caixa().dispatchEvent(new a.w.Event("change"));
     assert.equal(a.run(`${JSON.stringify(chave)} in S.ajustes.lsDes`), false);
     assert.deepEqual(a.mescla(a.json("({ ...S.ajustes })"), depois).lsLidos, [chave]);
+  } finally { a.close(); }
+});
+
+test("Doutrina: os conceitos estudados se somam entre aparelhos e \"Marcar como não estudado\" se mantém", () => {
+  const a = abrir();
+  try {
+    // sem marca nem desmarcação dos dois lados, os campos nem aparecem
+    const vazio = a.mescla({ atualizadoEm: 1 }, { atualizadoEm: 2 });
+    assert.equal("dtLidos" in vazio || "dtEm" in vazio || "dtDes" in vazio, false);
+    assert.deepEqual([...a.mescla({ atualizadoEm: 1, dtLidos: ["cn1"] }, { atualizadoEm: 2, dtLidos: ["cn2"] }).dtLidos].sort(), ["cn1", "cn2"]);
+    // estudado nos dois aparelhos, desfeito no computador: não volta pelo celular, em nenhum sentido
+    const celular = { atualizadoEm: 10, dtLidos: ["cn1", "cn2"], dtEm: { cn2: 100 } }, computador = { atualizadoEm: 20, dtLidos: ["cn1"], dtDes: { cn2: 180 } };
+    for (const [x, y] of [[celular, computador], [computador, celular]]) {
+      const m = a.mescla(x, y);
+      assert.deepEqual(m.dtLidos, ["cn1"]); assert.deepEqual(m.dtDes, { cn2: 180 }); assert.deepEqual(m.dtEm, {});
+    }
+    assert.deepEqual([...a.mescla({ atualizadoEm: 30, dtLidos: ["cn2"], dtEm: { cn2: 300 } }, computador).dtLidos].sort(), ["cn1", "cn2"], "marcar de novo depois vence");
+    assert.deepEqual(a.json('limparProgresso({ ajustes: { dtLidos: 3, dtEm: "x", dtDes: [1] } }).ajustes'), {});
+    // na tela: o botão alterna, grava a hora e, desfeita a marca, a cópia remota não a devolve
+    a.run('S.dtQ = ""; S.dtObra = ""; S.dtArea = ""; go("doutrina")');
+    const botao = () => a.d.querySelector('[data-dtlido="cn1"]');
+    assert.equal(botao().textContent, "Marcar como estudado");
+    botao().click();
+    assert.deepEqual(a.json("S.ajustes.dtLidos"), ["cn1"]); assert.ok(a.run("S.ajustes.dtEm.cn1") > 1e12); assert.equal(botao().textContent, "Marcar como não estudado");
+    const remoto = a.json("({ ...S.ajustes })");
+    botao().click();
+    assert.deepEqual(a.json("S.ajustes.dtLidos"), []); assert.ok(a.run("S.ajustes.dtDes.cn1") > 1e12); assert.equal(a.run('"cn1" in S.ajustes.dtEm'), false);
+    assert.deepEqual(a.mescla(a.json("({ ...S.ajustes })"), remoto).dtLidos, []);
+    botao().click();
+    assert.equal(a.run('"cn1" in S.ajustes.dtDes'), false); assert.deepEqual(a.json("S.ajustes.dtLidos"), ["cn1"]);
   } finally { a.close(); }
 });

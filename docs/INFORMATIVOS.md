@@ -52,12 +52,11 @@ A marca de "lido" (`S.ajustes.inf.lidos`) é guardada pela posição do julgado 
 
 Antes disso, `inf` não entrava na mesclagem campo a campo: ficava inteiro o do aparelho com ajustes mais novos, e as marcas do outro se perdiam, até quando o mais novo só tinha aberto a aba. `des` guarda as 2.000 desmarcações mais recentes. Limite: uma desmarcação feita num aparelho que ainda roda a versão anterior do app não deixa registro, e a marca volta na sincronização seguinte.
 
-A mesma regra vale para as outras duas telas com caixa de "lido" (`tests/sincroniza-lidos.test.mjs`):
+A mesma regra vale para as outras telas com marca de "lido" (`tests/sincroniza-lidos.test.mjs`):
 
 - **Jurisprudência em Teses do STJ:** `S.ajustes.teses` tem `lidos` (edição → hora) e `des`. Antes, ficava inteiro o do aparelho com ajustes mais novos.
 - **Lei seca:** `lsLidos` continua uma lista de artigos; `lsEm` guarda a hora das marcas feitas desde esta versão (as 3.000 mais recentes) e `lsDes` a das desmarcações. Antes, as listas eram só somadas, e um artigo desmarcado voltava na sincronização seguinte, pela cópia remota ou pelo outro aparelho.
-
-A Doutrina (`dtLidos`, "Marcar como não estudado") ainda soma as listas sem registrar a desmarcação.
+- **Doutrina:** `dtLidos` continua uma lista de conceitos estudados; `dtEm` e `dtDes` fazem o papel de `lsEm` e `lsDes`. Antes, "Marcar como não estudado" não se mantinha depois da sincronização.
 
 ## Código da aba
 
