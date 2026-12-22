@@ -217,7 +217,7 @@ function fenix(stage = 2, mood = "ok", size = 96) {
 }
 
 
-function ensureAj() { const a = S.ajustes; aplicarW(a); a.conq ||= []; a.notas ||= {}; a.desafios ||= {}; a.nvLidas ||= []; a.nvFeitas ||= []; a.caderno ||= []; a.erros ||= []; a.meus ||= []; a.lsLidos ||= []; a.calib ||= []; a.pares ||= []; a.errosQ ||= []; a.nvTreino ||= {}; }
+function ensureAj() { const a = S.ajustes; aplicarW(a); a.conq ||= []; a.notas ||= {}; a.desafios ||= {}; a.nvLidas ||= []; a.nvFeitas ||= []; a.caderno ||= []; a.erros ||= []; if (!Array.isArray(a.causasQ)) a.causasQ = []; a.meus ||= []; a.lsLidos ||= []; a.calib ||= []; a.pares ||= []; a.errosQ ||= []; a.nvTreino ||= {}; }
 function snd(kind) {
   if (S.ajustes.som === false) return;
   try {
@@ -471,6 +471,8 @@ function mesclar(L, R) {
   j.t2f = [...tv.values()].sort((a, b) => a[0] - b[0]).slice(-800);
   const mv = new Map(); for (const m of [...(ra.meus || []), ...(la.meus || [])]) mv.set(m.id, m); j.meus = [...mv.values()];
   const qv = new Map(); for (const e of [...(ra.errosQ || []), ...(la.errosQ || [])]) qv.set(e[0] + "|" + e[1], e); j.errosQ = [...qv.values()].sort((a, b) => a[0] - b[0]).slice(-2000);
+  // causa do erro em questão (Autópsia): uma anotação por questão, vale a mais recente (inclusive a desfeita, de causa vazia)
+  const cq = new Map(); for (const e of [...(ra.causasQ || []), ...(la.causasQ || [])]) { const o = cq.get(e[1]); if (!o || (+e[0] || 0) > (+o[0] || 0)) cq.set(e[1], e); } j.causasQ = [...cq.values()].sort((a, b) => a[0] - b[0]).slice(-2000);
   if (la.simProva || ra.simProva) { const x = la.simProva || {}, y = ra.simProva || {}, hm = new Map(); for (const h of [...(y.hist || []), ...(x.hist || [])]) hm.set(h.em, h); j.simProva = { ...(remotoNovo ? { ...x, ...y } : { ...y, ...x }), hist: [...hm.values()].sort((p, q) => p.em - q.em).slice(-60), vistas: [...new Set([...(x.vistas || []), ...(y.vistas || [])])].slice(-3000) }; }
   // "lido" dos Informativos: antes ficava inteiro o do aparelho mais novo e as marcas do outro se perdiam
   if (la.teses || ra.teses) { const x = mapa(la.teses), y = mapa(ra.teses); j.teses = { ...(remotoNovo ? { ...x, ...y } : { ...y, ...x }), ...marcas(x.lidos, x.des, y.lidos, y.des) }; }
@@ -961,7 +963,11 @@ function modoCards(modo, arg) {
   if (modo === "sanguessuga") return leeches().map(x => x.id);
   if (modo === "pares") { const ids = []; for (const e of [...(S.ajustes.pares || [])].reverse()) for (const id of [e[0], e[1]]) if (byId[id] && !ids.includes(id) && !(S.cards[id] || {}).x) ids.push(id); return ids.slice(0, 24); }
   if (modo === "noite") { const ids = []; for (const e of allLogs().filter(e => dayOf(e[0]) === t && e[2] <= 2).reverse()) if (!ids.includes(e[1]) && byId[e[1]] && !(S.cards[e[1]] || {}).x) ids.push(e[1]); return ids.slice(0, 15); }
-  if (modo === "motivo") { const ids = []; for (const [ts, id, k] of [...(S.ajustes.erros || [])].reverse()) if (k === arg && !ids.includes(id) && S.cards[id] && !S.cards[id].x && byId[id]) ids.push(id); return ids.slice(0, 20); }
+  if (modo === "motivo") {   // cartões errados por esse motivo e os cartões criados das questões erradas por ele, do mais recente para o mais antigo
+    const linhas = [...(S.ajustes.erros || []).map(([ts, id, k]) => [ts, id, k, 0]), ...(S.ajustes.causasQ || []).map(e => [e[0], causaCartaoId(String(e[1])), e[2], 1])].sort((a, b) => b[0] - a[0]), ids = [];
+    for (const [ts, id, k, deQuestao] of linhas) if (k === arg && !ids.includes(id) && byId[id] && !(S.cards[id] || {}).x && (deQuestao || S.cards[id])) ids.push(id);
+    return ids.slice(0, 20);
+  }
   if (modo === "tema") return seen.filter(x => x.disc === arg.disc && x.tema === arg.tema).sort((a, b) => pesoFrac(a) - pesoFrac(b)).slice(0, 15).map(x => x.id);
   return [];
 }
@@ -2046,7 +2052,7 @@ function renderProva() {
       <h3>Questão ${q.n}</h3><div class="pv-enun">${pvParas(q.enunciado)}</div>
       <div class="opts">${Object.entries(q.alternativas).map(([k, v]) => `<button class="opt${r ? (k === q.gabarito ? " right" : k === r ? " wrong" : "") : ""}" data-pvalt="${k}" ${r || nula ? "disabled" : ""}><span class="k">${k}</span><span>${esc(v)}</span></button>`).join("")}</div>
       ${nula ? `<div class="pv-res nu">Questão anulada pela banca: não entra no placar.</div>` : ""}
-      ${r ? `<div class="pv-res ${certa ? "ok" : "no"}">${certa ? "✓ Certa!" : `✗ Você marcou ${r}. Gabarito: ${q.gabarito}.`}</div>` : ""}
+      ${r ? `<div class="pv-res ${certa ? "ok" : "no"}">${certa ? "✓ Certa!" : `✗ Você marcou ${r}. Gabarito: ${q.gabarito}.`}</div>` : ""}${r && !certa && !nula ? causaBarHtml(causaChave(P, q), { origem: "prova", grupo: q.materia }) : ""}
       <div class="pv-nav"><button class="btn small ghost" id="pvAnt" ${i ? "" : "disabled"}>← Anterior</button>
         ${r ? `<button class="btn small ghost" id="pvRefazer">Refazer</button>` : ""}<button class="btn small${r ? "" : " ghost"}" id="pvProx">${i + 1 < qs.length ? (r ? "Próxima →" : "Pular →") : "Ver resultado"}</button></div>
       <details style="margin-top:16px"><summary class="pv-meta">Mapa da prova · ${pl.feitas}/${pl.total} respondidas · ${pl.certas} certas</summary>${mapa}</details>`;
@@ -2256,7 +2262,11 @@ function simpTelaResultado(s, est, a) {
     : falta ? `${regra ? "Atinge o piso do edital. " : ""}Para a meta de segurança (${simpNota(SIMP_META, 1)}) faltam ${plural(falta, "acerto", "acertos")}.` : `Acima da meta de segurança (${simpNota(SIMP_META, 1)}).`;
   const fracos = R.grupos.filter(g => g.total && g.certas / g.total < 0.5).map(g => (est.grupos[g.gi] || {}).rotulo).filter(Boolean);
   const so = S.simpSoErr !== false;
-  const lista = a.itens.map(([k, gi, mi], i) => ({ i, gi, mi, x: simpQuestao(k), r: a.r[i] })).filter(o => o.x && (!so || o.r !== o.x.q.gabarito));
+  const todas = a.itens.map(([k, gi, mi], i) => ({ i, gi, mi, x: simpQuestao(k), r: a.r[i] })).filter(o => o.x);
+  const lista = todas.filter(o => !so || o.r !== o.x.q.gabarito);
+  // Autópsia do erro: as questões erradas e em branco deste simulado
+  const chavesErr = todas.filter(o => o.r !== o.x.q.gabarito).map(o => causaChave(o.x.P, o.x.q));
+  const tempoTxt = `Neste simulado você gastou ${simpHora(a.gasto / (n || 1))} por questão; o tempo dado era de ${simpHora(a.limite / (n || 1))}.`;
   $("#main").innerHTML = `
     <button class="btn small ghost" id="simpInicio">← Simulados</button>
     <h2>Resultado do simulado</h2><p class="sub">${esc(SIMP_TIPO[a.tipo] || "")}${a.fb ? " (treino)" : ""} · ${esc(est.titulo)}</p>
@@ -2264,6 +2274,7 @@ function simpTelaResultado(s, est, a) {
       <p class="pv-meta">${status}${fracos.length ? ` Abaixo da metade em: ${fracos.map(esc).join(", ")}.` : ""}</p>
       <p class="pv-meta">Tempo: ${simpDur(a.gasto)} de ${simpDur(a.limite)} · ${simpHora(a.gasto / (n || 1))} por questão${R.brancos ? ` · ${plural(R.brancos, "em branco", "em branco")}` : ""}.</p>
       ${R.erradas.length ? `<p class="pv-meta">${a.rev && (a.rev[0] || a.rev[1]) ? `Erros viraram revisão: ${[a.rev[0] ? plural(a.rev[0], "cartão criado", "cartões criados") : "", a.rev[1] ? plural(a.rev[1], "cartão parecido antecipado", "cartões parecidos antecipados") : ""].filter(Boolean).join(" e ")}.` : erroAutoOn() ? "As questões erradas já estavam na revisão." : "A criação automática de cartões a partir de erros está desligada em Ajustes."}</p>` : ""}</article>
+    ${chavesErr.length ? `<article class="pv-card aut-resumo" id="autopsiaResumo">${autopsiaResumoHtml(chavesErr, tempoTxt)}</article>` : ""}
     <h3>Por grupo</h3>
     <div class="simp-grupos">${R.grupos.map(g => `<div class="simp-g ${simpFaixa(g.certas, g.total)}"><span>${esc((est.grupos[g.gi] || {}).rotulo || "")}</span><div class="pv-barra"><i style="width:${Math.round(100 * g.certas / (g.total || 1))}%"></i></div><b>${g.certas}/${g.total}</b></div>`).join("")}</div>
     <table class="pv-tab">${R.mats.map(m => `<tr><td>${esc(((est.grupos[m.gi] || {}).materias[m.mi] || {}).nome || "")}</td><td>${m.certas}/${m.total}</td></tr>`).join("")}</table>
@@ -2271,11 +2282,12 @@ function simpTelaResultado(s, est, a) {
     <label class="ls-lido"><input type="checkbox" id="simpSoErr" ${so ? "checked" : ""}> só erradas e em branco</label>
     <div class="simp-rev-lista">${lista.map(o => { const q = o.x.q, ok = o.r === q.gabarito; return `<details class="simp-rev ${ok ? "ok" : o.r ? "no" : "br"}"><summary><b>${o.i + 1}</b> · ${esc(((est.grupos[o.gi] || {}).materias[o.mi] || {}).nome || "")} · ${ok ? "certa" : o.r ? `você marcou ${o.r}, gabarito ${q.gabarito}` : `em branco, gabarito ${q.gabarito}`}</summary>
       <div class="pv-enun">${pvParas(q.enunciado)}</div><div class="opts">${Object.entries(q.alternativas).map(([l, v]) => `<div class="opt${l === q.gabarito ? " right" : l === o.r ? " wrong" : ""}"><span class="k">${l}</span><span>${esc(v)}</span></div>`).join("")}</div>
-      <p class="src">${esc(o.x.P.nome)}${q.fonte ? " · " + esc(q.fonte) : ""} · questão ${q.n} · gabarito ${esc(o.x.P.gabarito || "")}</p></details>`; }).join("") || `<p class="count">Nenhuma questão errada ou em branco. 🎉</p>`}</div>
+      <p class="src">${esc(o.x.P.nome)}${q.fonte ? " · " + esc(q.fonte) : ""} · questão ${q.n} · gabarito ${esc(o.x.P.gabarito || "")}</p></details>${ok ? "" : causaBarHtml(causaChave(o.x.P, q), { branco: !o.r, origem: "sim", grupo: (est.grupos[o.gi] || {}).rotulo || "" })}`; }).join("") || `<p class="count">Nenhuma questão errada ou em branco. 🎉</p>`}</div>
     <button class="btn primary" id="simpNovo" style="width:100%;margin-top:14px">Fazer outro simulado</button>`;
   const voltar = () => { S.simpVer = false; renderSimProva(); window.scrollTo(0, 0); };
   $("#simpInicio").onclick = voltar; $("#simpNovo").onclick = voltar;
   $("#simpSoErr").onchange = e => { S.simpSoErr = e.target.checked; renderSimProva(); };
+  _autopsiaPinta = () => { const el = document.getElementById("autopsiaResumo"); if (el) el.innerHTML = autopsiaResumoHtml(chavesErr, tempoTxt); };
 }
 function renderSimProva() {
   clearInterval(simpTimer); simpTimer = null;
@@ -2565,31 +2577,86 @@ const MOTIVOS = {
   cf: ["🔀", "Confundi dois institutos", "Use os Quadros comparativos para fixar a diferença."],
   pg: ["🪤", "Caí na pegadinha", "Atenção às palavras \"sempre\", \"somente\" e \"nunca\", e leia até o fim."],
   ds: ["💤", "Distração", "Faça sessões mais curtas e descansadas. Não é falta de conteúdo."],
+  ch: ["🎲", "Chutei", "Chute em questão errada é conteúdo pela metade: estude o tema e, na prova, elimine alternativas antes de marcar."],
+  tp: ["⏱️", "Faltou tempo", "Defina um teto por questão e pule o que travar: volte no fim, com o tempo que sobrar."],
 };
+const MOTIVOS_CARTAO = ["ns", "cf", "pg", "ds"];   // o cartão não tem relógio nem alternativa para chutar
 function registrarErro(id, code) {
   ensureAj(); const e = [...(S.ajustes.erros || []), [Date.now(), id, code]];
   S.ajustes.erros = e.slice(-1500); queue("ajustes");
 }
 function errBarHtml() {
-  return `<div class="errbar" id="errbar"><span>Por que errou o cartão anterior?</span><div>${Object.entries(MOTIVOS).map(([k, v]) => `<button data-m="${k}">${v[0]} ${v[1]}</button>`).join("")}<button class="x" data-m="" aria-label="Dispensar">×</button></div></div>`;
+  return `<div class="errbar" id="errbar"><span>Por que errou o cartão anterior?</span><div>${MOTIVOS_CARTAO.map(k => `<button data-m="${k}">${MOTIVOS[k][0]} ${MOTIVOS[k][1]}</button>`).join("")}<button class="x" data-m="" aria-label="Dispensar">×</button></div></div>`;
 }
 function bindErrBar() {
   const b = $("#errbar"); if (!b || !S.session) return;
   b.querySelectorAll("button").forEach(x => x.onclick = () => { const k = x.dataset.m, id = S.session.pendErr; if (k && id) registrarErro(id, k); S.session.pendErr = null; b.remove(); if (k) toast("Anotado no caderno de erros."); });
 }
+// ---- Autópsia do erro: a causa de cada questão errada (provas anteriores e simulado no formato da prova) ----
+// Nos cartões o app já pergunta o motivo (S.ajustes.erros). Aqui, a mesma pergunta nas questões de prova, com mais duas causas
+// (chutei, faltou tempo). S.ajustes.causasQ guarda uma anotação por questão: [quando, "pv:<prova>:<n>", causa, origem, grupo];
+// causa "" é anotação desfeita. Na sincronização vale a mais recente de cada questão.
+const CAUSAS_Q = ["ns", "cf", "pg", "ch", "tp", "ds"];
+const CAUSA_Q_ROTULO = { ns: "Não sabia", cf: "Confundi com outra regra", pg: "Li errado", ch: "Chutei", tp: "Faltou tempo", ds: "Distração" };
+// três destinos: estudar o conteúdo, separar duas regras ou ajustar a técnica de prova (que não pede conteúdo novo)
+const CAUSA_GRUPO = { ns: "conteudo", ch: "conteudo", cf: "confusao", pg: "tecnica", tp: "tecnica", ds: "tecnica" };
+const CAUSA_GRUPOS = { conteudo: ["Conteúdo", "estudar o assunto"], confusao: ["Confusão", "pôr as duas regras lado a lado"], tecnica: ["Técnica de prova", "leitura, atenção e tempo"] };
+const causaChave = (P, q) => `pv:${P.id}:${q.n}`;
+const causaCartaoId = chave => { const i = chave.lastIndexOf(":"); return `mc-pv-${chave.slice(3, i)}-${chave.slice(i + 1)}`; };   // o cartão que erroDeProva cria para a questão
+function causasQ() { ensureAj(); return S.ajustes.causasQ; }
+function causaDe(chave) { let u = null; for (const e of causasQ()) if (e[1] === chave && (!u || e[0] >= u[0])) u = e; return u && MOTIVOS[u[2]] ? u[2] : ""; }
+function registrarCausaQ(chave, code, origem, grupo) {
+  ensureAj(); if (!chave || (code && !CAUSAS_Q.includes(code))) return;
+  S.ajustes.causasQ = [...S.ajustes.causasQ.filter(e => e[1] !== chave), [Date.now(), chave, code || "", origem || "", grupo || ""]].slice(-2000); queue("ajustes");
+}
+function causaBarHtml(chave, { branco = false, origem = "", grupo = "" } = {}) {
+  const atual = causaDe(chave);
+  return `<div class="causa-q" data-cq="${esc(chave)}" data-cq-o="${esc(origem)}" data-cq-g="${esc(grupo)}"><span>${branco ? "Por que ficou em branco?" : "Por que errou?"}</span><div>${CAUSAS_Q.map(k => `<button type="button" data-cq-c="${k}" aria-pressed="${atual === k}">${MOTIVOS[k][0]} ${CAUSA_Q_ROTULO[k]}</button>`).join("")}</div><p class="causa-q-dica"${atual ? "" : " hidden"}>${atual ? esc(MOTIVOS[atual][2]) : ""}</p></div>`;
+}
+function autopsiaBalanco(chaves) {   // causas anotadas de um conjunto de questões
+  const por = {}, grupos = { conteudo: 0, confusao: 0, tecnica: 0 }; let n = 0;
+  for (const c of chaves) { const k = causaDe(c); if (!k) continue; n++; por[k] = (por[k] || 0) + 1; grupos[CAUSA_GRUPO[k]]++; }
+  const top = Object.entries(por).sort((a, b) => b[1] - a[1])[0];
+  return { n, total: chaves.length, por, grupos, top: top ? top[0] : "" };
+}
+const autopsiaChips = g => `<div class="aut-chips">${Object.entries(CAUSA_GRUPOS).map(([k, [nome, oq]]) => `<span class="aut-chip ${k}${g[k] ? "" : " zero"}"><b>${g[k]}</b> ${nome}<small>${oq}</small></span>`).join("")}</div>`;
+function autopsiaResumoHtml(chaves, tempo) {   // no resultado do simulado: quantos pontos foram por conteúdo, confusão e técnica
+  if (!chaves.length) return "";
+  const b = autopsiaBalanco(chaves);
+  if (!b.n) return `<p class="pv-meta"><b>Autópsia do erro.</b> Marque com um toque por que errou cada uma das ${plural(b.total, "questão", "questões")} abaixo. O app separa o que é falta de conteúdo do que se resolve com técnica de prova.</p>`;
+  const tec = b.grupos.tecnica;
+  return `<p class="pv-meta"><b>Autópsia do erro:</b> ${b.n} de ${b.total} ${b.total === 1 ? "erro classificado" : "erros classificados"}.</p>${autopsiaChips(b.grupos)}
+    <p class="pv-meta">${tec ? `${plural(tec, "ponto perdido", "pontos perdidos")} por técnica de prova: ${tec === 1 ? "volta" : "voltam"} sem estudar conteúdo novo.` : "Nenhum ponto perdido por técnica de prova até aqui: o que falta é conteúdo."}</p>
+    <p class="pv-meta"><b>Causa mais comum: ${CAUSA_Q_ROTULO[b.top].toLowerCase()}.</b> ${esc(MOTIVOS[b.top][2])}${b.top === "tp" && tempo ? " " + esc(tempo) : ""}</p>`;
+}
+let _autopsiaPinta = null;   // redesenha o resumo da tela aberta depois de um toque
+if (typeof document !== "undefined") document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".causa-q [data-cq-c]"); if (!b) return;
+  const box = b.closest(".causa-q"), k = b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.cqC;   // tocar de novo desfaz
+  registrarCausaQ(box.dataset.cq, k, box.dataset.cqO, box.dataset.cqG);
+  box.querySelectorAll("[data-cq-c]").forEach(x => x.setAttribute("aria-pressed", String(!!k && x === b)));
+  const d = box.querySelector(".causa-q-dica"); d.hidden = !k; d.textContent = k ? MOTIVOS[k][2] : "";
+  if (_autopsiaPinta && document.getElementById("autopsiaResumo")) _autopsiaPinta();
+});
 function caderno() {
-  const erros = S.ajustes.erros || [], porMotivo = {};
+  const erros = S.ajustes.erros || [], porMotivo = {}, cq = causasQ().filter(e => MOTIVOS[e[2]]);
   for (const [ts, id, k] of erros) porMotivo[k] = (porMotivo[k] || 0) + 1;
-  return { erros, porMotivo, temas: temasQueMaisErra(), total: erros.length };   // temas: cartões errados + questões erradas (v5)
+  for (const e of cq) porMotivo[e[2]] = (porMotivo[e[2]] || 0) + 1;
+  // balanço dos últimos 30 dias, cartões e questões juntos
+  const desde = Date.now() - 30 * 864e5, grupos = { conteudo: 0, confusao: 0, tecnica: 0 };
+  for (const [ts, id, k] of erros) if (ts >= desde && CAUSA_GRUPO[k]) grupos[CAUSA_GRUPO[k]]++;
+  for (const e of cq) if (e[0] >= desde) grupos[CAUSA_GRUPO[e[2]]]++;
+  return { erros, porMotivo, grupos, recentes: grupos.conteudo + grupos.confusao + grupos.tecnica, temas: temasQueMaisErra(), total: erros.length + cq.length };   // temas: cartões errados + questões erradas (v5)
 }
 function cadernoHtml() {
   const c = caderno(), mx = Math.max(1, ...Object.values(c.porMotivo));
   const best = Object.entries(c.porMotivo).sort((a, b) => b[1] - a[1])[0];
   return `
     <h3>Caderno de erros</h3>
-    ${c.total ? `<div class="panel"><p class="count" style="margin:0 0 8px">${plural(c.total, "erro anotado", "erros anotados")}. Anote o motivo quando errar e o app mostra seus padrões.</p>
+    ${c.total ? `<div class="panel"><p class="count" style="margin:0 0 8px">${plural(c.total, "erro anotado", "erros anotados")}, de cartões, provas e simulados. Anote o motivo quando errar e o app mostra seus padrões.</p>
       ${Object.entries(MOTIVOS).map(([k, v]) => `<div class="mrow"><span>${v[0]} ${v[1]}</span><div class="bar"><i style="width:${Math.round((c.porMotivo[k] || 0) / mx * 100)}%"></i></div><b class="mono">${c.porMotivo[k] || 0}</b><button class="btn small" data-trm="${k}" ${c.porMotivo[k] ? "" : "disabled"}>Treinar</button></div>`).join("")}
-      ${best ? `<p class="tip" style="margin-top:12px"><span>${MOTIVOS[best[0]][0]}</span><div><b>Seu erro mais comum: ${MOTIVOS[best[0]][1].toLowerCase()}.</b> ${esc(MOTIVOS[best[0]][2])}</div></p>` : ""}</div>` : `<div class="panel"><p style="margin:0">Ainda não há erros anotados. Quando você marcar "Errei" em um cartão, o app pergunta o motivo, e aqui aparecem seus padrões.</p></div>`}
+      ${best ? `<div class="tip" style="margin-top:12px"><span>${MOTIVOS[best[0]][0]}</span><div><b>Seu erro mais comum: ${MOTIVOS[best[0]][1].toLowerCase()}.</b> ${esc(MOTIVOS[best[0]][2])}</div></div>` : ""}
+      ${c.recentes ? `<h4 class="aut-h">Balanço dos últimos 30 dias</h4>${autopsiaChips(c.grupos)}<p class="count" style="margin:0">${c.recentes < 8 ? `Com ${plural(c.recentes, "erro anotado", "erros anotados")} ainda é cedo para concluir: continue anotando.` : `${Math.round(100 * (c.grupos.confusao + c.grupos.tecnica) / c.recentes)}% dos erros anotados não são falta de conteúdo: ${c.grupos.confusao} por confusão entre regras e ${c.grupos.tecnica} por técnica de prova.`}</p>` : ""}</div>` : `<div class="panel"><p style="margin:0">Ainda não há erros anotados. Quando você marcar "Errei" em um cartão ou errar uma questão de prova ou de simulado, o app pergunta o motivo, e aqui aparecem seus padrões.</p></div>`}
     ${c.temas.length ? `<div class="panel"><div class="ph"><h3>Temas em que mais erra</h3><span class="count">cartões e questões</span></div>${c.temas.map((t, i) => `<div class="weak"><span class="wi" style="background:${discColor(t.disc)}22;color:${discColor(t.disc)}">${discIco(t.disc)}</span><div class="wt"><b>${esc(t.tema)}</b><small class="count">${t.c ? plural(t.c, "cartão", "cartões") : ""}${t.c && t.q ? " · " : ""}${t.q ? plural(t.q, "questão", "questões") : ""}</small></div><span class="mono count">${t.n} ${t.n === 1 ? "erro" : "erros"}</span>${t.treinavel ? `<button class="btn small" data-tte="${i}">Treinar</button>` : ""}</div>`).join("")}
       <p class="count" style="margin:10px 0 0">Esses temas ganham até 60% de prioridade na fila de revisão enquanto os erros forem recentes (30 dias).</p></div>` : ""}
     <label class="ls-lido" style="margin:12px 0 0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="erroAuto" ${erroAutoOn() ? "checked" : ""}> Erro em questão vira cartão de revisão e antecipa cartões parecidos</label>`;
@@ -3070,7 +3137,7 @@ function limparProgresso(d) {
   d = objPuro(d) ? d : {};
   const aj = objPuro(d.ajustes) ? { ...d.ajustes } : {};
   for (const k of ["conq", "nvLidas", "nvFeitas", "lsLidos", "dtLidos"]) if (k in aj && !Array.isArray(aj[k])) delete aj[k];
-  for (const k of ["calib", "pares", "erros", "t2f", "errosQ"]) if (k in aj) { if (Array.isArray(aj[k])) aj[k] = aj[k].filter(Array.isArray); else delete aj[k]; }
+  for (const k of ["calib", "pares", "erros", "t2f", "errosQ", "causasQ"]) if (k in aj) { if (Array.isArray(aj[k])) aj[k] = aj[k].filter(Array.isArray); else delete aj[k]; }
   for (const k of ["caderno", "meus"]) if (k in aj) { if (Array.isArray(aj[k])) aj[k] = aj[k].filter(x => objPuro(x) && typeof x.id === "string"); else delete aj[k]; }
   if (Array.isArray(aj.meus)) aj.meus = aj.meus.filter(m => typeof m.frente === "string" && typeof m.verso === "string");
   for (const k of ["notas", "desafios", "jogo", "nvTreino", "inf", "teses", "lsEm", "lsDes", "dtEm", "dtDes", "nvFeitasEm", "nvFeitasDes", "nvTreinoDes"]) if (k in aj && !objPuro(aj[k])) delete aj[k];
@@ -4168,7 +4235,7 @@ function renderSession() {
     const sang = st && !st.x && (st.lapses || 0) >= 4 && u.correct !== true && !nota && !sim && !t2f;   // sanguessuga: convite a criar uma pista própria
     const sangHtml = sang ? `<div class="hiper">🩸 <b>Este cartão já escapou ${st.lapses} vezes.</b> Repetir do mesmo jeito não tem resolvido. Crie uma pista sua: um exemplo, uma imagem, a diferença para o instituto parecido. <button class="btn small" id="sangDica">📝 Escrever minha dica</button></div>` : "";
     const whyFechado = st && !st.x && st.s >= 21 && (st.lapses || 0) <= 1 && u.correct !== false && !t2f && !sim;   // cartão maduro: tente explicar antes de abrir
-    const errMot = u.correct === false && !sim ? `<div class="errbar" style="margin:10px 0"><span>${lac ? "Se errou, por quê?" : "Por que errou?"}</span><div>${Object.entries(MOTIVOS).map(([k, v]) => `<button type="button" data-mi="${k}" aria-pressed="${u.motivo === k}"${u.motivo === k ? ' style="border-color:var(--accent);color:var(--accent)"' : ""}>${v[0]} ${v[1]}</button>`).join("")}</div>${u.motivo ? `<p class="count" style="margin:4px 0 0">${esc(MOTIVOS[u.motivo][2])}</p>` : ""}</div>` : "";
+    const errMot = u.correct === false && !sim ? `<div class="errbar" style="margin:10px 0"><span>${lac ? "Se errou, por quê?" : "Por que errou?"}</span><div>${MOTIVOS_CARTAO.map(k => `<button type="button" data-mi="${k}" aria-pressed="${u.motivo === k}"${u.motivo === k ? ' style="border-color:var(--accent);color:var(--accent)"' : ""}>${MOTIVOS[k][0]} ${MOTIVOS[k][1]}</button>`).join("")}</div>${u.motivo ? `<p class="count" style="margin:4px 0 0">${esc(MOTIVOS[u.motivo][2])}</p>` : ""}</div>` : "";
     const pares = paresDe(u.id);
     back = `<div class="back">${hiper}${sangHtml}${vered}${chute}
       ${t2f ? `<p class="yours">Você escreveu em <b>${fmtMS(u.secs || 0)}</b>${u.secs > s.limite ? " (passou do tempo)" : ""}:</p>${u.typed ? `<p class="answer" style="white-space:pre-wrap;font-size:.95rem;opacity:.85">${esc(u.typed)}</p>` : `<p class="count">(nada escrito)</p>`}` : u.typed ? `<p class="yours">Você escreveu: <b>${esc(u.typed)}</b></p>` : ""}

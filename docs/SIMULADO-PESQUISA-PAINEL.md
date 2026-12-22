@@ -65,3 +65,15 @@ Uma pasta nova de dados precisa entrar em `PASTAS_DE_DADOS` (`versao_dados.mjs`)
 `interface.js` põe legenda sob cada item do menu (`data-rd-sub`, sem mudar o rótulo da aba), o cartão da trilha com o anel da meta de hoje, e no cabeçalho o concurso com os dias que faltam, a busca, as novidades e o nível. Os estilos estão no fim de `interface.css`, só com tokens.
 
 Testes: `tests/simulado-prova.test.mjs`, `tests/missao-prova.test.mjs`, `tests/pesquisa.test.mjs`, `tests/painel-hoje.test.mjs`; para os dados da pesquisa, `tests/aba-informativos.test.mjs` e `tests/citacoes-lei.test.mjs`.
+
+## Autópsia do erro (dezembro de 2026)
+
+O app já perguntava o motivo do erro nos **cartões** (não sabia, confundi dois institutos, caí na pegadinha, distração). A Autópsia leva a mesma pergunta às **questões de prova**, onde o erro custa ponto, e acrescenta duas causas que só existem na prova: **chutei** e **faltou tempo**.
+
+- **Onde pergunta.** No resultado do simulado no formato da prova, cada questão errada ou em branco traz a pergunta logo abaixo, sem precisar abrir a questão. Nas provas anteriores, a pergunta aparece assim que a resposta errada é corrigida. Um toque grava; tocar em outra causa troca; tocar de novo na mesma desfaz.
+- **O que mostra.** O resultado do simulado ganha o resumo "Autópsia do erro": quantos erros foram classificados, quantos pontos foram por **conteúdo** (não sabia, chutei), **confusão** (confundi com outra regra) e **técnica de prova** (li errado, faltou tempo, distração), a causa mais comum e o que fazer com ela. Para "faltou tempo", o resumo compara o tempo gasto por questão com o tempo dado.
+- **Caderno de erros** (aba Progresso). As barras somam cartões e questões, com as seis causas. O "Balanço dos últimos 30 dias" mostra os três destinos e, a partir de 8 erros anotados, o percentual que não é falta de conteúdo. "Treinar" por motivo inclui os cartões criados a partir das questões erradas (quando a criação automática está ligada).
+- **Dados.** `S.ajustes.causasQ` guarda uma anotação por questão: `[quando, "pv:<prova>:<n>", causa, origem, grupo]`, com origem `sim` ou `prova`. A causa vazia é a anotação desfeita e fica gravada para a sincronização não trazer a antiga de volta. Na sincronização vale a anotação mais recente de cada questão (`mesclar`); `limparProgresso` descarta o que vier malformado. Os motivos dos cartões continuam em `S.ajustes.erros`.
+- **Limites.** A classificação é a que você marcar: o app não deduz a causa. O treino certo ou errado das Novidades ainda não pergunta. A mesma questão errada de novo em outra data mantém uma só anotação, a mais recente.
+
+Teste: `tests/autopsia-erro.test.mjs`.

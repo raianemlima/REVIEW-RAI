@@ -402,6 +402,18 @@ nav.tabs button[data-n]:not([data-n=""])::after { content: attr(data-n); positio
 .errbar { background: var(--amber-soft); border-radius: 14px; padding: 10px 12px; margin: 8px 0 -4px; display: grid; gap: 8px; font-size: .88rem; animation: rise .25s; }
 .errbar > div { display: flex; gap: 6px; flex-wrap: wrap; } .errbar button { font: 500 .8rem var(--f-ui); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 10px; cursor: pointer; } .errbar .x { margin-left: auto; }
 .mrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 6px 0; font-size: .85rem; }
+/* Autópsia do erro: a pergunta "por que errou?" nas questões de prova e do simulado, e o balanço por destino */
+.causa-q { background: var(--amber-soft); border-radius: 12px; display: grid; font-size: .86rem; gap: 6px; margin: 0 0 12px; padding: 8px 12px; }
+.causa-q > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.causa-q button { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; font: 500 .8rem var(--f-ui); min-height: 34px; padding: 5px 11px; }
+.causa-q button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.causa-q-dica { color: var(--muted); margin: 0; }
+.simp-rev + .causa-q { margin-top: -4px; }
+.aut-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.aut-chip { background: var(--surface); border: 1px solid var(--line); border-left-width: 4px; border-radius: 12px; display: grid; flex: 1 1 150px; font-size: .85rem; gap: 1px; min-width: 0; padding: 8px 12px; }
+.aut-chip b { font: 700 1.25rem/1.1 var(--f-ui); } .aut-chip small { color: var(--muted); }
+.aut-chip.conteudo { border-left-color: var(--info); } .aut-chip.confusao { border-left-color: var(--amber); } .aut-chip.tecnica { border-left-color: var(--ok); } .aut-chip.zero { opacity: .55; }
+.aut-h { font: 700 .82rem var(--f-ui); letter-spacing: .04em; margin: 14px 0 0; text-transform: uppercase; }
 .player { display: flex; gap: 10px; justify-content: center; margin-top: 14px; } .player .primary { min-width: 140px; }
 table.quadro { width: 100%; border-collapse: collapse; font-size: .84rem; min-width: 460px; }
 table.quadro th, table.quadro td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--line); line-height: 1.4; }
@@ -1122,7 +1134,7 @@ document.body.classList.add("rd-gate");
   const KEY = "revisao-dpe-chave", KEY_UID = "revisao-dpe-chave-uid", CONTA = "revisao-dpe-conta", VERIF = "revisao-dpe-verif", PRAZO = 7 * 86400000;
   const SB_URL = "https://hlenhmgnqqnkjqmntnpz.supabase.co", SB_KEY = "sb_publishable_UbPHvOFSbd-dgyDx6SI7mg_UBx4_o9l";   // chave pública: a proteção é a RLS
   const $ = s => document.querySelector(s);
-  const APP_CACHE = "review-dpe-assuntos-v46";
+  const APP_CACHE = "review-dpe-assuntos-v47";
   async function carregarTexto(url, tipo, motivo) {
     let resposta;
     try { resposta = await fetch(url); } catch (_) { throw new Error(motivo); }
