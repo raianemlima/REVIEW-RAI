@@ -66,3 +66,21 @@ Decisões aprovadas: cor primária **verde Defensoria** (unifica app, manifesto,
 ## Premium Jurídico Contemporâneo (dezembro de 2026)
 
 Fase 1 do redesign: paleta verde profundo / marfim / grafite / dourado discreto, tokens completos (cor, tipografia, espaço, raios, sombras, movimento, camadas, layout), componentes globais revisados, menu lateral com grupos e estado recolhido, título da página no cabeçalho, estados vazio e de carregamento. O guia completo, com a tabela de componentes e as pendências da fase 2, está em [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Cache `review-dpe-assuntos-v34`.
+
+## Biblioteca por matéria (dezembro de 2026)
+
+A Biblioteca deixou de abrir numa lista corrida de todos os cartões. Agora são quatro telas, na mesma rota (`renderLib`):
+
+- **Matérias** (entrada): atalhos (Aprofundamento, Glossário, Quadros, Meus cartões), busca, filtros e uma caixa por disciplina com o número de cartões, de temas, o percentual estudado e quantos vencem hoje. Disciplina sem cartão não aparece.
+- **Temas** da matéria: uma linha por tema, com cartões, vencidos hoje e percentual estudado, e o atalho "ver todos os cartões da matéria".
+- **Cartões** do tema: a lista, com "Estudar este tema em sequência".
+- **Resultado**: qualquer busca ou filtro (tipo, situação) abre a lista no ponto em que a pessoa está, com a disciplina e o tema em cada caixa.
+
+A trilha no topo ("Biblioteca › Matéria › Tema") volta um nível por vez; voltar por ela limpa a busca e os filtros. A lista mostra 60 cartões e "Mostrar mais" traz os próximos 60 (`LIB_PASSO`, `S.libN`).
+
+- **Atalhos e filtros em grade.** A busca ocupa a linha inteira e os quatro seletores (disciplina, tema, tipo, situação) ficam em colunas iguais: quatro no computador, duas no celular. O seletor de tema só habilita depois da disciplina.
+- **Lista de cartões.** Cada cartão é uma caixa com o tipo, o tema (fora da tela do tema), a pergunta e a situação em selo colorido (novo, aprendendo, maduro, suspenso), com a data de volta. A classe `lib-c` separa esse visual das outras listas que usam `ul.lib`.
+- **Atalho da DPESP.** O botão "Direitos Humanos · DPESP" saiu da Biblioteca, a pedido: o foco passou a ser a DPE/RN. A página `direitos-humanos-dpesp.html` continua publicada e guardada para uso offline, só sem botão dentro do app.
+- **Quem chega de fora** (Cronograma, Pesquisa) com disciplina e tema preenchidos cai direto nos cartões do tema, como antes.
+
+Teste: `tests/biblioteca-por-materia.test.mjs`.

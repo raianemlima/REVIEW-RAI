@@ -384,6 +384,46 @@ nav.tabs button[data-n]:not([data-n=""])::after { content: attr(data-n); positio
 .iconbtn { background: none; border: 1px solid var(--line); border-radius: 10px; width: 34px; height: 34px; cursor: pointer; font-size: 1rem; line-height: 1; }
 .libnav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; } .libnav .btn { flex: 1 1 auto; }
 .eb-entrar { width: 100%; margin: 0 0 8px; }
+/* Biblioteca por matéria (dezembro de 2026): atalhos e filtros em grade, matérias, temas e a lista de cartões em caixas */
+.lib-atalhos { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 12px; }
+.lib-atalhos .btn { margin: 0; min-height: 46px; width: 100%; }
+.lib-filtros { display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 14px; }
+.lib-filtros input, .lib-filtros select { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font: .92rem var(--f-ui); min-height: 44px; min-width: 0; padding: 8px 12px; width: 100%; }
+.lib-filtros input { grid-column: 1 / -1; } .lib-filtros select:disabled { opacity: .6; }
+.lib-trilha { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: .86rem; gap: 6px; margin: 0 0 4px; }
+.lib-trilha .lnk, #libTudo { background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+.lib-h { color: var(--muted); font: 700 .8rem var(--f-ui); letter-spacing: .06em; margin: 6px 0 8px; text-transform: uppercase; }
+.lib-mats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.lib-mat { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--cor, var(--accent)); border-radius: 14px; color: var(--ink); cursor: pointer; display: grid; font: inherit; gap: 3px; grid-template-columns: auto minmax(0, 1fr); padding: 12px 14px; text-align: left; }
+.lib-mat-i { font-size: 1.3rem; grid-row: 1 / span 2; margin-right: 10px; }
+.lib-mat b { font: 700 .98rem/1.25 var(--f-ui); } .lib-mat small { color: var(--muted); font-size: .8rem; }
+.lib-mat .lib-bar, .lib-mat .lib-mat-p { grid-column: 1 / -1; } .lib-mat .lib-bar { margin-top: 6px; }
+.lib-mat em { color: var(--accent); font-style: normal; font-weight: 600; }
+.lib-mat:hover, .lib-temas button:hover { border-color: var(--accent); }
+.lib-bar { background: var(--line); border-radius: 999px; display: block; height: 6px; overflow: hidden; } .lib-bar i { background: var(--ok); display: block; height: 100%; }
+.lib-temas { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.lib-temas button { align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer; display: grid; font: inherit; gap: 12px; grid-template-columns: minmax(0, 1fr) 90px 3.2em auto; min-height: 52px; padding: 8px 14px; text-align: left; width: 100%; }
+.lib-tema-n { display: grid; gap: 1px; min-width: 0; } .lib-tema-n b { font: 600 .95rem/1.3 var(--f-ui); }
+.lib-tema-n small, .lib-tema-p { color: var(--muted); font-size: .8rem; } .lib-tema-p { text-align: right; } .lib-seta { color: var(--muted); font-size: 1.2rem; }
+.lib.lib-c { border-top: 0; display: grid; gap: 8px; }
+.lib.lib-c li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.lib.lib-c details summary { align-items: center; padding: 12px 14px; }
+.lib.lib-c details[open] summary { border-bottom: 1px solid var(--line); }
+.lib-c-t { display: grid; gap: 5px; min-width: 0; }
+.lib-c-m { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: .78rem; gap: 6px; }
+.lib.lib-c .q { font-size: 1.02rem; line-height: 1.4; }
+.lib.lib-c .st { align-items: center; display: grid; gap: 3px; justify-items: end; }
+.lib.lib-c .st small { font: .7rem var(--f-mono); }
+.lib-st { background: var(--line); border-radius: 999px; color: var(--muted); font: 600 .7rem var(--f-ui); padding: 3px 9px; }
+.lib-st.st-novo { background: var(--info-soft); color: var(--info); } .lib-st.st-aprendendo { background: var(--amber-soft); color: var(--amber); } .lib-st.st-maduro { background: var(--ok-soft); color: var(--ok); }
+.lib.lib-c .body { padding: 12px 14px 14px; }
+.lib-vazio { color: var(--muted); padding: 18px 0; }
+@media (max-width: 640px) {
+  .lib-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lib-temas button { grid-template-columns: minmax(0, 1fr) 3.2em auto; } .lib-temas .lib-bar { display: none; }
+  .lib.lib-c details summary { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lib.lib-c .st { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+}
 .eb-lista { display: grid; gap: 12px; } .eb-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
 .eb-grupo { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
 .eb-texto [id] { scroll-margin-top: 112px; } .eb-texto .eb-alvo { background: var(--ok-soft); border-radius: 8px; padding: 2px 6px; margin-left: -6px; }
@@ -1134,7 +1174,7 @@ document.body.classList.add("rd-gate");
   const KEY = "revisao-dpe-chave", KEY_UID = "revisao-dpe-chave-uid", CONTA = "revisao-dpe-conta", VERIF = "revisao-dpe-verif", PRAZO = 7 * 86400000;
   const SB_URL = "https://hlenhmgnqqnkjqmntnpz.supabase.co", SB_KEY = "sb_publishable_UbPHvOFSbd-dgyDx6SI7mg_UBx4_o9l";   // chave pública: a proteção é a RLS
   const $ = s => document.querySelector(s);
-  const APP_CACHE = "review-dpe-assuntos-v47";
+  const APP_CACHE = "review-dpe-assuntos-v48";
   async function carregarTexto(url, tipo, motivo) {
     let resposta;
     try { resposta = await fetch(url); } catch (_) { throw new Error(motivo); }

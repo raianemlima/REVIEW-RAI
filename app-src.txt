@@ -4454,44 +4454,24 @@ function renderEbooks() {
 }
 document.addEventListener("click", e => { if (!e.target.closest("#goEb")) return; S.libView = "ebooks"; S.ebId = null; go("biblioteca"); });
 
-function renderLib() {
-  if (S.libView === "ebooks") return renderEbooks();
-  if (S.libView === "gloss") return renderGloss();
-  if (S.libView === "quadros") return renderQuadros();
-  if (S.libView === "meus") return renderMeus();
-  const t = today();
-  const temas = [...new Set(DECK.cartoes.filter(c => !S.libDisc || c.disc === S.libDisc).map(c => c.tema))].sort((a, b) => a.localeCompare(b, "pt"));
-  const q = norm(S.libQuery);
-  const list = DECK.cartoes.filter(c => {
-    if (S.libDisc && c.disc !== S.libDisc) return false;
-    if (S.libTema && c.tema !== S.libTema) return false;
-    if (S.libTipo && c.tipo !== S.libTipo) return false;
-    if (S.libStatus === "sinalizado") { if (!(S.flags[c.id] && S.flags[c.id].ativo)) return false; }
-    else if (S.libStatus && statusOf(c.id) !== S.libStatus) return false;
-    if (q && !norm(c.frente + " " + c.verso + " " + c.origem + " " + c.id).includes(q)) return false;
-    return true;
-  });
-  const shown = list.slice(0, 120);
-  $("#main").innerHTML = `
-    <h2>Biblioteca</h2>
-    <p class="sub">${DECK.cartoes.length} cartões em ${plural(DECK.disciplinas.length, "disciplina", "disciplinas")}, versão ${esc(DECK.versao)}.</p>
-    ${ebLista().length ? `<button class="btn primary eb-entrar" id="ebBtn">📘 Aprofundamento (${ebLista().length})</button>` : ""}
-    <div class="libnav"><button class="btn" id="glBtn">📖 Glossário (${(DECK.glossario || []).length})</button><button class="btn" id="quBtn">🗂️ Quadros (${(DECK.quadros || []).length})</button><button class="btn" id="meBtn">➕ Meus cartões${(S.ajustes.meus || []).length ? " (" + S.ajustes.meus.length + ")" : ""}</button><a class="btn" id="dhLink" href="direitos-humanos-dpesp.html" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;box-sizing:border-box">⚖️ Direitos Humanos · DPESP</a></div>
-    <div class="filters">
-      <input id="lq" type="search" placeholder="Buscar: artigo, julgado, palavra…" value="${esc(S.libQuery)}">
-      <select id="ld"><option value="">Todas as disciplinas</option>${DECK.disciplinas.map(d => `<option value="${d.id}" ${d.id === S.libDisc ? "selected" : ""}>${esc(d.nome)}</option>`).join("")}</select>
-      <select id="lt"><option value="">Todos os temas</option>${temas.map(x => `<option ${x === S.libTema ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
-      <select id="lp"><option value="">Todos os tipos</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === S.libTipo ? "selected" : ""}>${v}</option>`).join("")}</select>
-      <select id="ls"><option value="">Qualquer situação</option>${["novo", "aprendendo", "maduro", "suspenso", "sinalizado"].map(x => `<option ${x === S.libStatus ? "selected" : ""}>${x}</option>`).join("")}</select>
-    </div>
-    ${S.libDisc && S.libTema ? `<button class="btn" id="libEnc" style="margin:0 0 8px">🔗 Estudar este tema em sequência</button>` : ""}
-    <p class="count">${plural(list.length, "cartão", "cartões")}${list.length > shown.length ? ` · mostrando os primeiros ${shown.length}; refine a busca` : ""}</p>
-    <ul class="lib">${shown.map(c => {
-      const st = S.cards[c.id], fl = S.flags[c.id] && S.flags[c.id].ativo, status = statusOf(c.id);
-      const info = st && !st.x ? `${status} · volta ${st.due <= t ? "hoje" : fmtDate(st.due)}` : status;
-      return `<li><details data-id="${c.id}"><summary><span class="q">${esc(c.tipo === "multipla_escolha" ? parseMC(c.frente).stem : c.frente)}</span><span class="st">${fl ? '<span class="flag">sinalizado</span><br>' : ""}${info}</span></summary>
+// ---- Biblioteca: entra por matéria, depois por tema; os cartões só aparecem depois da escolha, de uma busca ou de um filtro ----
+const LIB_PASSO = 60;
+const libNum = n => Number(n || 0).toLocaleString("pt-BR");
+function libResumo() {   // uma passada pelo baralho: totais, estudados e devidos hoje, por disciplina e por tema
+  const t = today(), discs = {}, temas = {};
+  for (const c of DECK.cartoes) {
+    const st = S.cards[c.id], d = (discs[c.disc] ||= { n: 0, vistos: 0, hoje: 0, temas: new Set() }), k = c.disc + "|" + c.tema, m = (temas[k] ||= { disc: c.disc, tema: c.tema, n: 0, vistos: 0, hoje: 0 });
+    d.n++; m.n++; d.temas.add(c.tema);
+    if (st && !st.x) { d.vistos++; m.vistos++; if (st.due <= t) { d.hoje++; m.hoje++; } }
+  }
+  return { discs, temas };
+}
+const libBarra = (vistos, n, rotulo) => { const p = n ? Math.round(100 * vistos / n) : 0; return `<span class="lib-bar" role="progressbar" aria-label="${esc(rotulo)}: estudado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></span>`; };
+function libCartaoHtml(c, t, comTema) {
+  const st = S.cards[c.id], fl = S.flags[c.id] && S.flags[c.id].ativo, status = statusOf(c.id);
+  return `<li><details data-id="${c.id}"><summary><span class="lib-c-t"><span class="lib-c-m"><span class="chip t-${c.tipo}">${TIPOS[c.tipo]}</span>${comTema ? `<span>${esc((DISC[c.disc] || {}).curto || "")} · ${esc(c.tema)}</span>` : ""}</span><span class="q">${esc(c.tipo === "multipla_escolha" ? parseMC(c.frente).stem : c.frente)}</span></span><span class="st">${fl ? '<span class="flag">sinalizado</span>' : ""}<span class="lib-st st-${status}">${status}</span>${st && !st.x ? `<small>volta ${st.due <= t ? "hoje" : fmtDate(st.due)}</small>` : ""}</span></summary>
         <div class="body">
-          <div class="meta"><span class="chip t-${c.tipo}">${TIPOS[c.tipo]}</span><span class="chip plain">${esc((DISC[c.disc] || {}).curto || "")} · ${esc(c.tema)} · peso ${c.peso}</span>${c.prova ? `<span class="chip caiu">Caiu: ${esc(c.prova)}</span>` : ""}<span class="chip plain mono">${c.id}</span></div>
+          <div class="meta"><span class="chip plain">${esc((DISC[c.disc] || {}).curto || "")} · ${esc(c.tema)} · peso ${c.peso}</span>${c.prova ? `<span class="chip caiu">Caiu: ${esc(c.prova)}</span>` : ""}<span class="chip plain mono">${c.id}</span></div>
           ${c.tipo === "multipla_escolha" ? `<p class="front">${esc(c.frente)}</p>` : ""}
           <p class="answer">${hl(c.verso)}</p>
           ${c.porque ? `<p class="why">${hl(c.porque)}</p>` : ""}
@@ -4503,20 +4483,79 @@ function renderLib() {
             <button class="btn small" data-susp="${c.id}">${st && st.x ? "Reativar" : "Suspender"}</button>
             ${fl ? `<button class="btn small" data-unflag="${c.id}">Retirar sinalização</button>` : ""}</div>
         </div></details></li>`;
-    }).join("")}</ul>`;
+}
+function renderLib() {
+  if (S.libView === "ebooks") return renderEbooks();
+  if (S.libView === "gloss") return renderGloss();
+  if (S.libView === "quadros") return renderQuadros();
+  if (S.libView === "meus") return renderMeus();
+  const t = today(), q = norm(S.libQuery), disc = S.libDisc && DISC[S.libDisc] ? S.libDisc : "";
+  if (!disc) S.libDisc = "";
+  const filtrando = !!(q || S.libTipo || S.libStatus);
+  // quatro telas: matérias, temas da matéria, cartões do tema, e a lista que uma busca ou um filtro abre em qualquer ponto
+  const modo = disc && S.libTema ? "tema" : filtrando || S.libTema || (disc && S.libTudo) ? "lista" : disc ? "temas" : "materias";
+  const R = libResumo(), nEb = ebLista().length;
+  const temasSel = disc ? [...R.discs[disc]?.temas || []].sort((a, b) => a.localeCompare(b, "pt")) : S.libTema ? [S.libTema] : [];
+  const trilha = modo === "materias" ? "" : `<nav class="lib-trilha" aria-label="Onde você está na Biblioteca"><button type="button" class="lnk" data-lib-ir="">Biblioteca</button>${disc ? `<span aria-hidden="true">›</span>${S.libTema || modo === "lista" ? `<button type="button" class="lnk" data-lib-ir="disc">${esc(DISC[disc].nome)}</button>` : `<b>${esc(DISC[disc].nome)}</b>`}` : ""}${S.libTema ? `<span aria-hidden="true">›</span><b>${esc(S.libTema)}</b>` : modo === "lista" ? `<span aria-hidden="true">›</span><b>${filtrando ? "Resultado" : "Todos os cartões"}</b>` : ""}</nav>`;
+  const titulo = modo === "materias" ? "Biblioteca" : S.libTema || (disc ? DISC[disc].nome : "Biblioteca");
+  let corpo = "";
+  if (modo === "materias") {
+    corpo = `<h3 class="lib-h">Matérias</h3><div class="lib-mats">${DECK.disciplinas.map(d => {
+      const x = R.discs[d.id]; if (!x) return "";
+      const p = Math.round(100 * x.vistos / x.n);
+      return `<button type="button" class="lib-mat" data-lib-disc="${esc(d.id)}" style="--cor:${discColor(d.id)}"><span class="lib-mat-i" aria-hidden="true">${discIco(d.id)}</span><b>${esc(d.nome)}</b><small>${libNum(x.n)} ${x.n === 1 ? "cartão" : "cartões"} · ${plural(x.temas.size, "tema", "temas")}</small>${libBarra(x.vistos, x.n, d.nome)}<small class="lib-mat-p">${p}% estudado${x.hoje ? ` · <em>${libNum(x.hoje)} para hoje</em>` : ""}</small></button>`;
+    }).join("")}</div>`;
+  } else if (modo === "temas") {
+    const x = R.discs[disc] || { n: 0, vistos: 0, hoje: 0 };
+    corpo = `<p class="count">${libNum(x.n)} ${x.n === 1 ? "cartão" : "cartões"} em ${plural(temasSel.length, "tema", "temas")} · ${x.n ? Math.round(100 * x.vistos / x.n) : 0}% estudado${x.hoje ? ` · ${libNum(x.hoje)} para hoje` : ""} · <button type="button" class="lnk" id="libTudo">ver todos os cartões da matéria</button></p>
+      <ul class="lib-temas">${temasSel.map((tema, i) => { const m = R.temas[disc + "|" + tema]; return `<li><button type="button" data-lib-tema="${i}"><span class="lib-tema-n"><b>${esc(tema)}</b><small>${plural(m.n, "cartão", "cartões")}${m.hoje ? ` · ${m.hoje} para hoje` : ""}</small></span>${libBarra(m.vistos, m.n, tema)}<span class="lib-tema-p">${Math.round(100 * m.vistos / m.n)}%</span><span class="lib-seta" aria-hidden="true">›</span></button></li>`; }).join("")}</ul>`;
+  } else {
+    const list = DECK.cartoes.filter(c => {
+      if (disc && c.disc !== disc) return false;
+      if (S.libTema && c.tema !== S.libTema) return false;
+      if (S.libTipo && c.tipo !== S.libTipo) return false;
+      if (S.libStatus === "sinalizado") { if (!(S.flags[c.id] && S.flags[c.id].ativo)) return false; }
+      else if (S.libStatus && statusOf(c.id) !== S.libStatus) return false;
+      if (q && !norm(c.frente + " " + c.verso + " " + c.origem + " " + c.id).includes(q)) return false;
+      return true;
+    });
+    const shown = list.slice(0, Math.max(LIB_PASSO, S.libN || 0));
+    corpo = `${modo === "tema" ? `<button class="btn" id="libEnc" style="margin:0 0 8px">🔗 Estudar este tema em sequência</button>` : ""}
+      <p class="count">${libNum(list.length)} ${list.length === 1 ? "cartão" : "cartões"}${list.length > shown.length ? ` · mostrando ${shown.length}` : ""}</p>
+      ${list.length ? `<ul class="lib lib-c">${shown.map(c => libCartaoHtml(c, t, modo !== "tema")).join("")}</ul>` : `<p class="lib-vazio">Nenhum cartão com esses filtros. Mude a busca ou os filtros acima.</p>`}
+      ${list.length > shown.length ? `<button class="btn" id="libMais" style="width:100%;margin-top:12px">Mostrar mais ${Math.min(LIB_PASSO, list.length - shown.length)}</button>` : ""}`;
+  }
+  $("#main").innerHTML = `${trilha}
+    <h2>${esc(titulo)}</h2>
+    ${modo === "materias" ? `<p class="sub">${libNum(DECK.cartoes.length)} cartões em ${plural(DECK.disciplinas.length, "disciplina", "disciplinas")}, versão ${esc(DECK.versao)}. Escolha a matéria ou busque direto.</p>
+    <div class="lib-atalhos">${nEb ? `<button class="btn primary eb-entrar" id="ebBtn">📘 Aprofundamento (${nEb})</button>` : ""}<button class="btn" id="glBtn">📖 Glossário (${(DECK.glossario || []).length})</button><button class="btn" id="quBtn">🗂️ Quadros (${(DECK.quadros || []).length})</button><button class="btn" id="meBtn">➕ Meus cartões${(S.ajustes.meus || []).length ? " (" + S.ajustes.meus.length + ")" : ""}</button></div>` : ""}
+    <div class="lib-filtros" role="search">
+      <input id="lq" type="search" placeholder="${disc ? `Buscar em ${esc(DISC[disc].curto || DISC[disc].nome)}: artigo, julgado, palavra…` : "Buscar: artigo, julgado, palavra…"}" value="${esc(S.libQuery)}" aria-label="Buscar cartões">
+      <select id="ld" aria-label="Disciplina"><option value="">Todas as disciplinas</option>${DECK.disciplinas.map(d => `<option value="${d.id}" ${d.id === disc ? "selected" : ""}>${esc(d.nome)}</option>`).join("")}</select>
+      <select id="lt" aria-label="Tema" ${temasSel.length ? "" : "disabled"}><option value="">Todos os temas</option>${temasSel.map(x => `<option ${x === S.libTema ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
+      <select id="lp" aria-label="Tipo de cartão"><option value="">Todos os tipos</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === S.libTipo ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <select id="ls" aria-label="Situação"><option value="">Qualquer situação</option>${["novo", "aprendendo", "maduro", "suspenso", "sinalizado"].map(x => `<option ${x === S.libStatus ? "selected" : ""}>${x}</option>`).join("")}</select>
+    </div>
+    ${corpo}`;
+  const ir = fn => { fn(); S.libN = 0; renderLib(); window.scrollTo(0, 0); };
+  document.querySelectorAll("[data-lib-ir]").forEach(b => b.onclick = () => ir(() => { if (b.dataset.libIr === "disc") { S.libTema = ""; S.libTudo = false; S.libQuery = ""; S.libTipo = ""; S.libStatus = ""; } else { S.libDisc = ""; S.libTema = ""; S.libTudo = false; S.libQuery = ""; S.libTipo = ""; S.libStatus = ""; } }));
+  document.querySelectorAll("[data-lib-disc]").forEach(b => b.onclick = () => ir(() => { S.libDisc = b.dataset.libDisc; S.libTema = ""; S.libTudo = false; }));
+  document.querySelectorAll("[data-lib-tema]").forEach(b => b.onclick = () => ir(() => { S.libTema = temasSel[+b.dataset.libTema]; }));
+  $("#libTudo")?.addEventListener("click", () => ir(() => { S.libTudo = true; }));
+  $("#libMais")?.addEventListener("click", () => { const y = scrollY; S.libN = Math.max(LIB_PASSO, S.libN || 0) + LIB_PASSO; renderLib(); window.scrollTo(0, y); });
   $("#libEnc")?.addEventListener("click", () => abrirEncadeada(S.libDisc, S.libTema));
   $("#ebBtn")?.addEventListener("click", () => { S.libView = "ebooks"; S.ebId = null; renderLib(); window.scrollTo(0, 0); });
-  $("#glBtn").onclick = () => { S.libView = "gloss"; renderLib(); window.scrollTo(0, 0); };
-  $("#quBtn").onclick = () => { S.libView = "quadros"; renderLib(); window.scrollTo(0, 0); };
-  $("#meBtn").onclick = () => { S.libView = "meus"; renderLib(); window.scrollTo(0, 0); };
+  $("#glBtn")?.addEventListener("click", () => { S.libView = "gloss"; renderLib(); window.scrollTo(0, 0); });
+  $("#quBtn")?.addEventListener("click", () => { S.libView = "quadros"; renderLib(); window.scrollTo(0, 0); });
+  $("#meBtn")?.addEventListener("click", () => { S.libView = "meus"; renderLib(); window.scrollTo(0, 0); });
   let deb;
-  $("#lq").oninput = e => { clearTimeout(deb); deb = setTimeout(() => { S.libQuery = e.target.value; renderLib(); const i = $("#lq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 200); };
-  $("#ld").onchange = e => { S.libDisc = e.target.value; S.libTema = ""; renderLib(); };
-  $("#lt").onchange = e => { S.libTema = e.target.value; renderLib(); };
-  $("#lp").onchange = e => { S.libTipo = e.target.value; renderLib(); };
-  $("#ls").onchange = e => { S.libStatus = e.target.value; renderLib(); };
-  document.querySelectorAll("[data-susp]").forEach(b => b.onclick = () => { toggleSuspend(b.dataset.susp); renderLib(); });
-  document.querySelectorAll("[data-unflag]").forEach(b => b.onclick = () => { unflag(b.dataset.unflag); renderLib(); });
+  $("#lq").oninput = e => { clearTimeout(deb); deb = setTimeout(() => { S.libQuery = e.target.value; S.libN = 0; renderLib(); const i = $("#lq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 200); };
+  $("#ld").onchange = e => { S.libDisc = e.target.value; S.libTema = ""; S.libTudo = false; S.libN = 0; renderLib(); };
+  $("#lt").onchange = e => { S.libTema = e.target.value; S.libN = 0; renderLib(); };
+  $("#lp").onchange = e => { S.libTipo = e.target.value; S.libN = 0; renderLib(); };
+  $("#ls").onchange = e => { S.libStatus = e.target.value; S.libN = 0; renderLib(); };
+  document.querySelectorAll("[data-susp]").forEach(b => b.onclick = () => { const y = scrollY; toggleSuspend(b.dataset.susp); renderLib(); window.scrollTo(0, y); });
+  document.querySelectorAll("[data-unflag]").forEach(b => b.onclick = () => { const y = scrollY; unflag(b.dataset.unflag); renderLib(); window.scrollTo(0, y); });
 }
 
 function barChart(values, labels, opt) {
