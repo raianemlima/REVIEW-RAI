@@ -88,21 +88,26 @@ const nomeNeutro = n => String(n || "").replace(/\s*·\s*Decodificad[oa]\b/i, " 
 const fonteNeutra = f => COMERCIAL.test(String(f || "")) ? "Lei seca grifada (material de estudo de uso pessoal da titular do app)" : f;
 deck.leiseca ||= []; deck.cartoes ||= [];
 let nLeis = 0, nCartoes = 0;
-const novas = [];
+const novas = [], saiu = [];
+const GRIFADA = /-dls$/;
 for (const lei of leis) {
   const disc = disciplina(lei.disc);
   if (!disc) console.log(`::warning::${lei.id}: disciplina ${lei.disc} não existe no baralho; a lei entra sem disciplina e sem cartões.`);
   const item = { id: lei.id, nome: nomeNeutro(lei.nome), curto: lei.curto, disc, fonte: fonteNeutra(lei.fonte), completa: !!lei.completa, grupos: lei.grupos };
   // a versão completa (ex.: a do curso) entra no lugar da seleção antiga da mesma lei; os cartões da seleção ficam.
+  // A antiga é a que a lei lista em "substitui". A lei grifada ("-dls") tira também, sem depender dessa lista, a versão
+  // sem grifos de mesmo id (sem o "-dls") ou de mesmo rótulo curto: sem isso, as duas apareciam lado a lado (ECA e ECA).
   // Lei que já estava no baralho fica onde estava; lei nova vai para o fim, em ordem alfabética (abaixo).
-  let pos = deck.leiseca.findIndex(x => x.id === lei.id || (lei.substitui || []).includes(x.id));
-  deck.leiseca = deck.leiseca.filter((x, i) => i === pos || !(x.id === lei.id || (lei.substitui || []).includes(x.id)));
-  if (pos >= 0) { pos = deck.leiseca.findIndex(x => x.id === lei.id || (lei.substitui || []).includes(x.id)); deck.leiseca[pos] = item; }
-  else {
-    // as leis públicas da mesma publicação ainda estão em "novas" (entram no fim, abaixo): a lei grifada também as substitui
-    for (const velha of lei.substitui || []) { const i = novas.findIndex(x => x.id === velha); if (i >= 0) novas.splice(i, 1); }
-    novas.push(item);
-  }
+  const grifada = GRIFADA.test(lei.id), idBase = String(lei.id).replace(GRIFADA, ""), rotulo = norm(lei.curto);
+  const antiga = x => x.id !== lei.id && ((lei.substitui || []).includes(x.id) || (grifada && !GRIFADA.test(x.id) && (x.id === idBase || (!!rotulo && norm(x.curto) === rotulo))));
+  const mesma = x => x.id === lei.id || antiga(x);
+  for (const x of [...deck.leiseca, ...novas]) if (antiga(x)) saiu.push(`${x.id} (por ${lei.id})`);
+  let pos = deck.leiseca.findIndex(mesma);
+  deck.leiseca = deck.leiseca.filter((x, i) => i === pos || !mesma(x));
+  // as leis públicas da mesma publicação ainda estão em "novas" (entram no fim, abaixo): a lei grifada também as substitui
+  for (let i = novas.length - 1; i >= 0; i--) if (mesma(novas[i])) novas.splice(i, 1);
+  if (pos >= 0) { pos = deck.leiseca.findIndex(mesma); deck.leiseca[pos] = item; }
+  else novas.push(item);
   nLeis++;
   const prefixo = `ls-${lei.id}`;
   deck.cartoes = deck.cartoes.filter(c => !String(c.id).startsWith(prefixo));
@@ -124,3 +129,4 @@ const iv = randomBytes(12);
 const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, gzipSync(Buffer.from(JSON.stringify(deck), "utf8"), { level: 9 })));
 writeFileSync(caminhoDeck, JSON.stringify({ ...enc, z: "gzip", iv: b64(iv), ct: b64(ct) }));
 console.log(`ok: ${nLeis} lei(s) e ${nCartoes} cartão(ões) de lei seca no baralho (${aplicados.join(", ")}); marcação automática em ${nMarcadas} lei(s)`);
+if (saiu.length) console.log(`versões antigas fora do leitor: ${saiu.join(", ")}`);

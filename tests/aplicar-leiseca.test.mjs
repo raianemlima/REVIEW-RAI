@@ -269,6 +269,29 @@ test("na publicação: a lei do curso tira a seleção antiga do leitor e as lei
   assert.deepEqual(cdc.grupos[0].itens[0].g, curso.grupos[0].itens[0].g);
 });
 
+test("a lei grifada tira a versão sem grifos de mesmo id ou de mesmo rótulo, mesmo sem 'substitui' (ECA duplicado no painel)", async () => {
+  const pasta = await mkdtemp(join(tmpdir(), "leiseca-")), publicas = join(pasta, "publicas");
+  await mkdir(publicas);
+  const grupos = [{ nome: "Parte", itens: [{ a: "1", x: "Art. 1º Texto grifado.", g: [["Art. 1º Texto grifado.", ""]] }] }];
+  // nenhuma das duas grifadas lista "substitui": a troca vem do id (eca-dls -> eca) e do rótulo curto (LEP)
+  await writeFile(join(publicas, "eca-dls.json"), JSON.stringify({ ...leiFicticia, id: "eca-dls", nome: "ECA · com grifos", curto: "ECA", disc: "@crianca", cartoes: [], grupos }));
+  await writeFile(join(publicas, "lep-dls.json"), JSON.stringify({ ...leiFicticia, id: "lep-dls", nome: "LEP · com grifos", curto: "LEP", disc: "@execucao penal", cartoes: [], grupos }));
+  // lei pública sem grifos com o mesmo rótulo de outra do baralho: não tira nada (a regra do rótulo é só da grifada)
+  await writeFile(join(publicas, "l1.json"), JSON.stringify({ id: "l1", nome: "Outra lei", curto: "CF", disc: "@crianca", fonte: "Fixture", cartoes: [], grupos: [{ itens: [{ a: "1", x: "Art. 1º Texto." }] }] }));
+  const senha = "senha-de-teste", sel = (id, curto) => ({ id, nome: curto + " · seleção", curto, grupos: [{ itens: [{ a: "1", x: "Art. 1º Texto." }] }] });
+  await escreverDeck(pasta, senha, { disciplinas: [{ id: "ec", nome: "Direito da Criança e do Adolescente" }, { id: "ep", nome: "Execução Penal" }],
+    cartoes: [{ id: "ls-eca1-001", disc: "ec", ord: 1 }],
+    leiseca: [sel("eca", "ECA"), sel("cf", "CF"), sel("execucao", "Lep "), sel("cpc-dls", "ECA")] });
+  const env = { ...process.env, APP_SENHA: senha, LEISECA_PASTA: join(pasta, "sem-bins"), LEISECA_PUBLICA: publicas };
+  const { stdout } = await run("node", [script, join(pasta, "index.html")], { env });
+  const { deck } = await lerDeck(pasta, senha);
+  assert.deepEqual(deck.leiseca.map(l => l.id), ["eca-dls", "cf", "lep-dls", "cpc-dls", "l1"],
+    "cada grifada entra no lugar da versão antiga; outra grifada e a lei sem relação ficam");
+  assert.equal(deck.leiseca.filter(l => l.curto === "ECA" && !/-dls$/.test(l.id)).length, 0, "não sobra ECA sem grifos ao lado da grifada");
+  assert.ok(deck.cartoes.some(c => c.id === "ls-eca1-001"), "os cartões da seleção antiga ficam");
+  assert.match(stdout, /versões antigas fora do leitor: eca \(por eca-dls\), execucao \(por lep-dls\)/);
+});
+
 test("lote de leis federais públicas: completas até o último artigo, e as completas tiram as seleções antigas (JEC e PcD)", async () => {
   const pasta = join(raiz, "ferramentas/conteudo/dados/leiseca-publica"), ler = id => JSON.parse(readFileSync(join(pasta, id + ".json"), "utf8"));
   const ultimo = { l12850: "27", l9807: "21", l13431: "29", l14344: "34", l9613: "18", l8072: "13", l9455: "4", l13869: "45", l9296: "12", l7716: "22",
