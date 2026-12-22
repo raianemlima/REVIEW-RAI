@@ -3,6 +3,9 @@
 // Uso: node ferramentas/conteudo/citacoes/citacoes_lei.mjs <repo>   → arquivos/citacoes/<lei>.json + indice.json
 // Só texto público; a lei em si (cifrada ou não) não entra aqui. A atribuição artigo→lei usa a lei nomeada perto da
 // citação ou, sem nome, o ramo do julgado quando ele aponta para um só código.
+// As súmulas do STF e do STJ que nomeiam o artigo e a lei entram como terceira fonte ("sum"), com a situação (cancelada etc.).
+// "Mudou desde que você leu": cada citação leva a data de referência (d) e, quando entrou no app depois dela, a data de
+// entrada (e); recentes.json resume, por lei e artigo, a data mais recente. O leitor compara com a hora da leitura.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, unlinkSync } from "node:fs";
 
 const comoPrograma = /citacoes_lei\.mjs$/.test(String(process.argv[1] || ""));
@@ -65,9 +68,47 @@ function citacoes(texto, ramo) {
   }
   return [...out];
 }
-const indice = {}; let nInf = 0, nTes = 0;
+// Chave que reconhece a mesma citação entre duas gerações. Na súmula a situação faz parte da chave: cancelar muda a chave.
+export const chaveItem = it => it.s === "sum" ? `sum|${it.h.split(" · ").slice(0, 2).join("|")}|${it.sit || ""}` : `${it.s}|${it.a}|${it.i}|${it.n ?? it.p ?? ""}|${String(it.x).slice(0, 40)}`;
+const diasAntes = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") - n * 864e5).toISOString().slice(0, 10);
+export const JANELA_COLETA = 120;   // dias: o que é mais antigo que isso e só agora foi coletado não vira "novidade"
+export const JANELA_RECENTES = 730; // dias que recentes.json cobre
+export const LIMITE = 14;           // citações por artigo
+// data pela qual a lista é ordenada e cortada: a de entrada, a de referência ou, no índice antigo (sem "d"), a do cabeçalho
+const dataOrdem = it => it.e || it.d || ((/(\d{2})\/(\d{2})\/(\d{4})/.exec(it.h || "") || []).slice(1).reverse().join("-"));
+// Índice da geração anterior de uma lei: { fontes: Set, mapa: Map("artigo|chave" → data de entrada), sumulas: Set("artigo|sum|tribunal|Súmula n"),
+// corte: Map(artigo → data do item mais antigo, só quando a lista estava cheia) }
+export function indiceAnterior(dados) {
+  const v = { fontes: new Set(), mapa: new Map(), sumulas: new Set(), corte: new Map() };
+  for (const [art, l] of Object.entries(dados || {})) {
+    const itens = Array.isArray(l) ? l : [];
+    for (const it of itens) {
+      v.fontes.add(it.s); v.mapa.set(art + "|" + chaveItem(it), it.e || "");
+      if (it.s === "sum") v.sumulas.add(art + "|" + chaveItem({ ...it, sit: "" }).replace(/\|$/, ""));
+    }
+    if (itens.length >= LIMITE) v.corte.set(art, itens.reduce((m, it) => (dataOrdem(it) < m ? dataOrdem(it) : m), "9999"));
+  }
+  return v;
+}
+// Data em que a citação entrou no app, quando posterior à de referência; "" quando vale a de referência.
+// velho = indiceAnterior() da lei, ou null na primeira carga da lei. Fonte que ainda não existia no índice também é primeira carga.
+export function dataEntrada(it, art, velho, hoje) {
+  if (!velho || !velho.fontes.has(it.s)) return "";
+  const k = art + "|" + chaveItem(it);
+  if (velho.mapa.has(k)) { const e = velho.mapa.get(k); return e > (it.d || "") ? e : ""; }
+  // súmula que já estava no índice e mudou de situação (cancelada, superada, alterada) desde a última geração
+  if (it.s === "sum" && it.sit && velho.sumulas.has(art + "|" + chaveItem({ ...it, sit: "" }).replace(/\|$/, ""))) return hoje > (it.d || "") ? hoje : "";
+  // lista cheia na geração anterior: o que é igual ou mais antigo que o último da lista já existia, só estava além do corte
+  if (velho.corte.has(art) && (it.d || "") <= velho.corte.get(art)) return "";
+  return (it.d || "") >= diasAntes(hoje, JANELA_COLETA) && hoje > it.d ? hoje : "";
+}
+const indice = {}; let nInf = 0, nTes = 0, nSum = 0;
 if (comoPrograma) gerar();
 function gerar() {
+const hoje = /^\d{4}-\d{2}-\d{2}$/.test(process.env.CITACOES_HOJE || "") ? process.env.CITACOES_HOJE : new Date().toISOString().slice(0, 10);
+// geração anterior, lida antes de qualquer gravação
+const velhos = {};
+try { for (const f of readdirSync(`${repo}/arquivos/citacoes`)) if (/^[a-z0-9]+\.json$/.test(f) && !["indice.json", "recentes.json"].includes(f)) velhos[f.replace(/\.json$/, "")] = indiceAnterior(ler(`arquivos/citacoes/${f}`)); } catch (e) {}
 const add = (chave, item) => { const [lei, art] = chave.split(":"); ((indice[lei] ||= {})[art] ||= []).push(item); };
 for (const f of readdirSync(`${repo}/arquivos/informativos`).filter(f => /^(stf|stj)-\d{4}\.json$/.test(f))) {
   for (const ed of ler(`arquivos/informativos/${f}`)) for (const it of ed.itens || []) {
@@ -87,20 +128,40 @@ for (const f of readdirSync(`${repo}/arquivos/jurisprudencia-em-teses`).filter(f
     for (const c of cs) add(c, base);
   }
 }
-// ordena por data (mais recente primeiro) e limita por artigo
+// súmulas do STF e do STJ que nomeiam o artigo e a lei (sem ramo: só entra com a lei escrita no enunciado)
+let sumulas = []; try { sumulas = ler("arquivos/sumulas/sumulas.json").itens || []; } catch (e) {}
+const br = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
+for (const s of sumulas) {
+  const texto = String(s.texto || "").trim(), cs = citacoes(texto, "");
+  if (!cs.length || !texto) continue; nSum++;
+  // data de referência: a do enunciado ou, com situação, a última data da observação (a do cancelamento)
+  let d = s.data || "";
+  if (s.situacao) for (const m of String(s.obs || "").matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)) { const iso = `${m[3]}-${m[2]}-${m[1]}`; if (iso > d && iso <= hoje) d = iso; }
+  const base = { s: "sum", h: [s.tribunal, `${s.tipo} ${s.num}`, br(s.data)].filter(Boolean).join(" · "), x: texto.slice(0, 260), d, a: "sumulas.json", i: s.num };
+  if (s.situacao) { base.sit = String(s.situacao); if (s.obs) base.o = String(s.obs).slice(0, 240); }
+  for (const c of cs) add(c, base);
+}
+// data de entrada, ordem (o que entrou ou mudou por último primeiro) e limite por artigo
 let total = 0;
+const recentes = {}, desde = diasAntes(hoje, JANELA_RECENTES);
 for (const lei of Object.keys(indice)) for (const art of Object.keys(indice[lei])) {
-  const l = indice[lei][art].sort((a, b) => (b.d || "").localeCompare(a.d || ""));
-  indice[lei][art] = l.slice(0, 14).map(({ d, ...r }) => r); total += indice[lei][art].length;
+  const l = indice[lei][art].map(it => { const e = dataEntrada(it, art, velhos[lei] || null, hoje); return e ? { ...it, e } : it; });
+  l.sort((a, b) => (b.e || b.d || "").localeCompare(a.e || a.d || "") || (b.d || "").localeCompare(a.d || ""));
+  indice[lei][art] = l.slice(0, LIMITE); total += indice[lei][art].length;
+  const ultima = indice[lei][art].reduce((m, it) => ((it.e || it.d || "") > m ? it.e || it.d : m), "");
+  if (ultima >= desde) (recentes[lei] ||= {})[art] = ultima;
 }
 // um arquivo por lei (o leitor só baixa a lei aberta) e um índice com as contagens
 mkdirSync(`${repo}/arquivos/citacoes`, { recursive: true });
-for (const f of readdirSync(`${repo}/arquivos/citacoes`)) if (/^[a-z0-9]+\.json$/.test(f) && f !== "indice.json") unlinkSync(`${repo}/arquivos/citacoes/${f}`);
+for (const f of readdirSync(`${repo}/arquivos/citacoes`)) if (/^[a-z0-9]+\.json$/.test(f) && !["indice.json", "recentes.json"].includes(f)) unlinkSync(`${repo}/arquivos/citacoes/${f}`);
 const resumo = {};
 for (const lei of Object.keys(indice).sort()) {
   writeFileSync(`${repo}/arquivos/citacoes/${lei}.json`, JSON.stringify(indice[lei]));
   resumo[lei] = { artigos: Object.keys(indice[lei]).length, citacoes: Object.values(indice[lei]).reduce((n, l) => n + l.length, 0) };
 }
-writeFileSync(`${repo}/arquivos/citacoes/indice.json`, JSON.stringify({ gerado: new Date().toISOString().slice(0, 10), fontes: "Informativos STF/STJ (arquivos/informativos) e Jurisprudência em Teses STJ (arquivos/jurisprudencia-em-teses)", leis: resumo }));
-console.log(`ok: ${Object.keys(indice).length} leis, ${Object.values(indice).reduce((n, l) => n + Object.keys(l).length, 0)} artigos, ${total} citações (${nInf} julgados de Informativos e ${nTes} teses com citação)`);
+writeFileSync(`${repo}/arquivos/citacoes/indice.json`, JSON.stringify({ gerado: hoje, fontes: "Informativos STF/STJ (arquivos/informativos), Jurisprudência em Teses STJ (arquivos/jurisprudencia-em-teses) e súmulas do STF e do STJ (arquivos/sumulas)", leis: resumo }));
+// resumo para "Mudou desde que você leu": por lei e artigo, a data da citação mais recente (entrada no app ou referência)
+const recOrd = Object.fromEntries(Object.keys(recentes).sort().map(l => [l, recentes[l]]));
+writeFileSync(`${repo}/arquivos/citacoes/recentes.json`, JSON.stringify({ gerado: hoje, desde, leis: recOrd }));
+console.log(`ok: ${Object.keys(indice).length} leis, ${Object.values(indice).reduce((n, l) => n + Object.keys(l).length, 0)} artigos, ${total} citações (${nInf} julgados de Informativos, ${nTes} teses e ${nSum} súmulas com citação); recentes.json: ${Object.values(recentes).reduce((n, l) => n + Object.keys(l).length, 0)} artigos desde ${desde}`);
 }

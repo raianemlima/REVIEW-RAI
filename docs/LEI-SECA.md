@@ -45,7 +45,7 @@ Testes: `tests/aplicar-leiseca.test.mjs` e `tests/leiseca-leitor.test.mjs`.
 A ideia vem do material grifado usado nos grandes concursos (texto da lei, grifos de pegadinha e literalidade, questões por artigo). O leitor passou a juntar, no mesmo artigo, mais duas camadas e uma estratégia:
 
 - **Camadas.** Botões "Grifos", "Questões", "Jurisprudência" e "Doutrina" ligam e desligam cada camada sem redesenhar a tela (classes `sem-g`, `sem-q`, `sem-j`, `sem-d` em `#lsList`). A escolha fica em `S.ajustes.lsCamadas` e é sincronizada como os demais ajustes.
-- **Jurisprudência que cita o artigo.** `ferramentas/conteudo/citacoes/citacoes_lei.mjs` varre o texto público dos Informativos (`arquivos/informativos`) e da Jurisprudência em Teses (`arquivos/jurisprudencia-em-teses`), acha "art. N" e a lei nomeada perto da citação (ou, sem nome, o código que o ramo do julgado indica), descarta números acima do último artigo da lei (`MAX_ART`) e grava um arquivo por lei em `arquivos/citacoes/<lei>.json` (até 14 citações por artigo, das mais recentes) mais `indice.json`. O leitor baixa só a lei aberta (`lsCitacoes`), mostra a contagem no cabeçalho do artigo (⚖️ n), a lista em "Jurisprudência que cita o art. N" e o filtro "com jurisprudência". "Abrir no Informativo" leva à tela de Informativos com o tribunal e o número do processo na busca (ou as primeiras palavras da tese, quando o processo corre em segredo de justiça); "abrir nas Teses" faz o mesmo nas Teses do STJ. O id da lei no índice é o id base do baralho (`cf-dls` → `cf`; `l13146` e `epcd` → `epd`; `acp` → `l7347`; `jec` → `l9099`).
+- **Jurisprudência que cita o artigo.** `ferramentas/conteudo/citacoes/citacoes_lei.mjs` varre o texto público dos Informativos (`arquivos/informativos`) e da Jurisprudência em Teses (`arquivos/jurisprudencia-em-teses`), acha "art. N" e a lei nomeada perto da citação (ou, sem nome, o código que o ramo do julgado indica), descarta números acima do último artigo da lei (`MAX_ART`) e grava um arquivo por lei em `arquivos/citacoes/<lei>.json` (até 14 citações por artigo, das mais recentes) mais `indice.json` e `recentes.json`. As súmulas (`arquivos/sumulas`) entram como terceira fonte. O leitor baixa só a lei aberta (`lsCitacoes`), mostra a contagem no cabeçalho do artigo (⚖️ n), a lista em "Jurisprudência que cita o art. N" e o filtro "com jurisprudência". "Abrir no Informativo" leva à tela de Informativos com o tribunal e o número do processo na busca (ou as primeiras palavras da tese, quando o processo corre em segredo de justiça); "abrir nas Teses" faz o mesmo nas Teses do STJ. O id da lei no índice é o id base do baralho (`cf-dls` → `cf`; `l13146` e `epcd` → `epd`; `acp` → `l7347`; `jec` → `l9099`).
 - **Doutrina ligada ao artigo.** Os conceitos do pacote de doutrina trazem a base legal (`base: ["art. 134 da CF"]`). `lsDoutrinaIdx()` lê essas referências uma vez (`lsRefs`, com a tabela `LS_LEI_RX` de nomes e números de lei) e o artigo mostra "Doutrina ligada ao art. N" com o conceito, a autoria e o atalho para a tela de Doutrina com a busca preenchida. Só existe com conta (o pacote é cifrado).
 - **Ordem de leitura pelo edital.** Com o edital padrão no catálogo (`editalPadrao()`, DPE/RN por padrão), `lsOrdemEdital()` conta em quantos assuntos do edital cada lei do baralho é citada (campo `leis` dos tópicos) e em quantos grupos da objetiva ela aparece, e lista as leis dessa ordem em "Ordem de leitura para DPE RN 2026". Clicar numa lei a abre no leitor.
 
@@ -56,6 +56,21 @@ node ferramentas/conteudo/citacoes/citacoes_lei.mjs .
 ```
 
 Testes: `tests/leiseca-3em1.test.mjs` e `tests/citacoes-lei.test.mjs`.
+
+## Mudou desde que você leu (dezembro de 2026)
+
+O artigo marcado como lido volta com aviso quando entra no app um julgado, uma tese ou uma súmula que o cita, ou quando uma súmula que o cita é cancelada, superada ou alterada.
+
+- **Onde aparece.** No Hoje, o painel "Biblioteca e Lei seca" ganha o atalho "Mudou desde que você leu", com a contagem. Na Lei seca, um painel no topo lista os artigos por lei; o artigo recebe o selo "🔔 mudou" e uma caixa com o que entrou depois da leitura; o filtro "mudou desde que li" mostra só esses artigos.
+- **Como some.** "Reli: tirar o aviso" grava a hora de agora como hora da leitura (`S.ajustes.lsEm`, que já sincroniza). Desmarcar e marcar "lido" faz o mesmo. Num segundo aparelho vale a hora mais recente, então reler num tira o aviso no outro.
+- **Datas.** Cada citação de `arquivos/citacoes/<lei>.json` traz a data de referência (`d`: a do Informativo, da edição das Teses, da súmula ou do cancelamento) e, quando entrou no app depois dela, a data de entrada (`e`). O gerador compara com o índice anterior, já gravado no repositório: citação que não estava lá e tem até 120 dias recebe a data do dia; coleta de anos antigos não vira novidade; súmula que estava no índice e mudou de situação recebe a data do dia. O aviso compara o dia da leitura com `e` ou, sem ela, com `d`, e só vale o que é de um dia posterior.
+- **Resumo.** `arquivos/citacoes/recentes.json` guarda, por lei e artigo, a data mais recente dos últimos 730 dias (cerca de 28 KB). É o único arquivo pedido no Hoje; a lista do que entrou vem do arquivo da lei, baixado quando ela é aberta.
+- **Súmulas por artigo.** As súmulas do STF e do STJ que escrevem o artigo e a lei no enunciado entram na lista "Jurisprudência que cita o art. N", com a situação quando há, e abrem na Pesquisa.
+- **Limites.** Marca antiga, sem hora, conta como lida em 22/12/2026 (`LS_MUD_PISO`). O aviso não vale para o que entrou no mesmo dia da leitura. O ADCT repete a numeração da Constituição e fica fora. A sincronização guarda a hora das 3.000 marcas mais recentes; as demais voltam a contar pelo piso. Só entra no índice a citação que nomeia a lei, então mudança de entendimento que não cita o artigo não gera aviso.
+
+Depois de coletar Informativos, Teses ou súmulas, regere o índice com o comando acima e publique os arquivos de `arquivos/citacoes` no mesmo commit: é a comparação com o índice anterior que data o que entrou.
+
+Teste: `tests/leiseca-mudou.test.mjs`.
 
 ## Atalho pessoal para o DOD Leis
 

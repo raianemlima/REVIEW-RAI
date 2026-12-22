@@ -1,6 +1,6 @@
 // Índice "jurisprudência que cita o artigo" (arquivos/citacoes/<lei>.json): gerado por ferramentas/conteudo/citacoes/citacoes_lei.mjs
-// a partir do texto público dos Informativos (2019 em diante) e da Jurisprudência em Teses. O leitor de Lei seca baixa só a
-// lei aberta.
+// a partir do texto público dos Informativos (2019 em diante), da Jurisprudência em Teses e das súmulas do STF e do STJ. O
+// leitor de Lei seca baixa só a lei aberta. recentes.json (o resumo de "Mudou desde que você leu") tem teste próprio.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -11,9 +11,9 @@ const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pasta = resolve(raiz, "arquivos/citacoes");
 const lerJson = f => JSON.parse(readFileSync(resolve(pasta, f), "utf8"));
 
-test("há um arquivo por lei, o índice bate com os arquivos e cada citação aponta para um Informativo ou uma edição das Teses", () => {
+test("há um arquivo por lei, o índice bate com os arquivos e cada citação aponta para um Informativo, uma edição das Teses ou uma súmula", () => {
   const indice = lerJson("indice.json");
-  const arquivos = readdirSync(pasta).filter(f => f !== "indice.json");
+  const arquivos = readdirSync(pasta).filter(f => !["indice.json", "recentes.json"].includes(f));
   assert.deepEqual(arquivos.sort(), Object.keys(indice.leis).map(l => l + ".json").sort());
   assert.match(indice.gerado, /^\d{4}-\d{2}-\d{2}$/);
   let total = 0;
@@ -24,10 +24,10 @@ test("há um arquivo por lei, o índice bate com os arquivos e cada citação ap
       assert.match(a, /^\d{1,4}(-[A-Z])?$/, `${lei}: chave de artigo ${a}`);
       assert.ok(d[a].length >= 1 && d[a].length <= 14, `${lei} art. ${a}: ${d[a].length} citações`);
       for (const c of d[a]) {
-        assert.ok(["inf", "tes"].includes(c.s), `${lei} ${a}: fonte ${c.s}`);
+        assert.ok(["inf", "tes", "sum"].includes(c.s), `${lei} ${a}: fonte ${c.s}`);
         assert.ok(c.h && c.x && c.a && c.i !== undefined, `${lei} ${a}: campos h, x, a, i`);
         assert.ok(c.x.length <= 260);
-        if (c.s === "inf") assert.match(c.a, /^(stf|stj)-\d{4}\.json$/); else assert.match(c.a, /^ramo-.*\.json$/);
+        if (c.s === "inf") assert.match(c.a, /^(stf|stj)-\d{4}\.json$/); else if (c.s === "sum") assert.equal(c.a, "sumulas.json"); else assert.match(c.a, /^ramo-.*\.json$/);
       }
       total += d[a].length;
     }
@@ -50,13 +50,15 @@ test("o índice cobre os Informativos de 2019 em diante: cada citação aponta p
   assert.deepEqual([...new Set(Object.keys(edicoes).map(a => a.slice(4, 8)))].sort(), ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"]);
   const porAno = {};
   for (const lei of Object.keys(lerJson("indice.json").leis)) for (const [art, l] of Object.entries(lerJson(lei + ".json"))) {
-    let antes = "9999";
+    let antes = "9999-99-99";
     for (const c of l) {
+      // do que entrou ou mudou por último para o mais antigo: vale a data de entrada (e) ou, sem ela, a de referência (d)
+      assert.ok((c.e || c.d || "") <= antes, `${lei} art. ${art}: citações fora da ordem (mais recente primeiro)`); antes = c.e || c.d || "";
       if (c.s !== "inf") continue;
       assert.ok(edicoes[c.a] && edicoes[c.a].has(c.i), `${lei} art. ${art}: ${c.a} não tem a edição ${c.i}`);
       const ano = c.a.slice(4, 8); porAno[ano] = (porAno[ano] || 0) + 1;
       assert.ok(!/Ã[§£©¡³ª]/.test(c.x + c.h + (c.p || "")), `${lei} art. ${art}: texto com acento corrompido`);
-      assert.ok(ano <= antes, `${lei} art. ${art}: citações fora da ordem (mais recente primeiro)`); antes = ano;
+
     }
   }
   for (const ano of ["2019", "2020", "2021", "2022", "2023"]) assert.ok(porAno[ano] > 400, `poucas citações de ${ano}: ${porAno[ano]}`);

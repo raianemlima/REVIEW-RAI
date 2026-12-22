@@ -164,6 +164,21 @@
     pomoPinta();
   }
   const curto = n => { let s = (typeof nomeMateria === "function" ? nomeMateria(n) : String(n || "")).replace(/ da Defensoria Pública$/, "").replace("Processual ", "Proc. "); if (!/^Direitos /.test(s)) s = s.replace(/^Direito (da |do |das |dos )?/, ""); return s.replace(/^./, c => c.toUpperCase()); };
+  // "Mudou desde que você leu": artigos lidos da Lei seca que ganharam julgado, tese ou súmula depois da leitura. O resumo
+  // (arquivos/citacoes/recentes.json) chega depois da tela; o atalho entra quando chega, se o painel ainda estiver na página.
+  function mudouHoje(pn) {
+    if (typeof lsMudou !== "function" || typeof lsRecentes !== "function") return;
+    const pinta = () => {
+      const sec = pn.isConnected ? pn.querySelector('.hd-p[aria-label="Biblioteca e Lei seca"]') : null; if (!sec || sec.querySelector("[data-hd-mud]")) return;
+      let mud = []; try { mud = lsMudou(); } catch (e) {} if (!mud.length) return;
+      const leis = [...new Set(mud.map(m => m.dip.curto))], resto = mud.length - 1;
+      const bt = document.createElement("button"); bt.type = "button"; bt.className = "hd-destaque hd-mud"; bt.dataset.hdMud = mud[0].k;
+      bt.innerHTML = `<small>Mudou desde que você leu<span class="hd-n">${mud.length}</span></small><b>${escO(mud[0].dip.curto)}, art. ${escO(mud[0].a)}${resto ? ` e mais ${resto}` : ""}</b><span>Entrou julgado, tese ou súmula depois da sua leitura${leis.length > 1 ? ` em ${escO(leis.slice(0, 4).join(", "))}` : ""}. Toque para reler.</span>`;
+      bt.addEventListener("click", () => lsMudouAbrir(bt.dataset.hdMud));
+      const leisBox = sec.querySelector(".hd-leis"); if (leisBox) leisBox.after(bt); else sec.querySelector("h3").after(bt);
+    };
+    pinta(); Promise.resolve(lsRecentes()).then(pinta).catch(() => {});
+  }
   function painelHoje(guia, c) {
     if (guia.dataset.hd === "1") return;
     guia.dataset.hd = "1"; guia.classList.add("hd");
@@ -254,6 +269,7 @@
       <div class="hd-chips"><button type="button" data-hd-ir="incidencia">Mapa de incidência</button><button type="button" data-hd-ir="estatisticas">Progresso</button></div></section>` : "";
     pn.innerHTML = p1 + p2 + p3html;
     guia.prepend(rot); guia.prepend(barra); guia.appendChild(pn);
+    mudouHoje(pn);
     // ações
     guia.querySelectorAll("[data-hd-ir]").forEach(b => b.addEventListener("click", () => { const x = b.dataset.hdIr; if (x === "sessao") S.session = null; if (x === "prova") S.pvId = ""; go(x); }));
     guia.querySelectorAll("[data-hd-lei]").forEach(b => b.addEventListener("click", () => { S.lsDip = b.dataset.hdLei; S.lsGrp = 0; S.lsQ = ""; go("leiseca"); }));

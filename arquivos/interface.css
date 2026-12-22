@@ -2646,3 +2646,9 @@ html[data-rd-design="figma"] body.rd-shell #rdAjustes { min-height: 44px; }
   html[data-rd-design="figma"] body.rd-shell > header.top .brand > span { flex: 0 0 auto; }
 }
 @media (min-width: 901px) and (max-width: 1100px) { html[data-rd-design="figma"] body.rd-shell .rd-busca { width: 120px; } }
+
+/* "Mudou desde que você leu": o selo do artigo e a contagem do painel se destacam dos demais selos da Lei seca. */
+html[data-rd-design="figma"] body.rd-shell .badge.ls-mud-n, html[data-rd-design="figma"] body.rd-shell .ls-mud-painel h3 .badge { background: var(--rd-bad); color: var(--rd-on-bad); }
+html[data-rd-design="figma"] body.rd-shell .ls-mud-painel h3 { color: var(--rd-ink); letter-spacing: 0; text-transform: none; }
+html[data-rd-design="figma"] body.rd-shell .hd-destaque.hd-mud { background: var(--rd-amber-soft); border-color: color-mix(in srgb, var(--rd-amber) 40%, var(--rd-line)); }
+html[data-rd-design="figma"] body.rd-shell .hd-destaque.hd-mud small { color: var(--rd-amber); }

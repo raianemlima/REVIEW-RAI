@@ -1153,12 +1153,60 @@ function lsCitacoes(dip) {   // julgados e teses por artigo desta lei; baixa uma
 const lsCitDe = (cit, b) => (cit && b.a !== undefined && cit[lsArtKey(b.a)]) || [];
 function lsCitHtml(dip, b, cit) {
   const l = lsCitDe(cit, b); if (!l.length) return "";
-  // busca que reencontra o julgado: o número do processo quando há um (segredo de justiça não serve), senão as primeiras palavras da tese
-  const q = x => x.s === "inf" && /\d/.test(x.p || "") ? x.p : x.x.replace(/^\d+\)\s*/, "").split(/\s+/).slice(0, 7).join(" ");
-  const trib = x => (/^(STF|STJ)\b/.exec(x.h) || [])[1] || "";
   return `<details class="ls-cit"><summary>⚖️ Jurisprudência que cita o ${esc(b.r || "art. " + b.a)} (${l.length})</summary>
-    ${l.map(x => `<div class="ls-jx"><p><span class="badge">${esc(x.h)}</span> ${esc(x.x)}${x.x.length >= 260 ? "…" : ""}</p><small>${x.p ? esc(x.p) + " · " : ""}<button class="lnk" data-ls-ir="${x.s}" data-ls-q="${esc(q(x))}" data-ls-trib="${trib(x)}">${x.s === "inf" ? "abrir no Informativo" : "abrir nas Teses"}</button></small></div>`).join("")}
-    <p class="src">Índice gerado a partir do texto público dos Informativos e da Jurisprudência em Teses; a citação pode ser à redação antiga do artigo. Confira na fonte.</p></details>`;
+    ${l.map(lsCitItem).join("")}
+    <p class="src">Índice gerado a partir do texto público dos Informativos, da Jurisprudência em Teses e das súmulas do STF e do STJ; a citação pode ser à redação antiga do artigo. Confira na fonte.</p></details>`;
+}
+function lsCitItem(x) {
+  // busca que reencontra o julgado: o número do processo quando há um (segredo de justiça não serve), senão as primeiras palavras da tese
+  const q = x.s === "sum" ? x.h.split(" · ").slice(0, 2).reverse().join(" ") : x.s === "inf" && /\d/.test(x.p || "") ? x.p : x.x.replace(/^\d+\)\s*/, "").split(/\s+/).slice(0, 7).join(" ");
+  const trib = (/^(STF|STJ)\b/.exec(x.h) || [])[1] || "";
+  return `<div class="ls-jx"><p><span class="badge">${esc(x.h)}</span> ${x.sit ? `<span class="badge ls-sit">${esc(x.sit)}</span> ` : ""}${esc(x.x)}${x.x.length >= 260 ? "…" : ""}</p>${x.o ? `<p class="ls-sit-o">${esc(x.o)}${x.o.length >= 240 ? "…" : ""}</p>` : ""}<small>${x.p ? esc(x.p) + " · " : ""}<button class="lnk" data-ls-ir="${x.s}" data-ls-q="${esc(q)}" data-ls-trib="${trib}">${x.s === "inf" ? "abrir no Informativo" : x.s === "sum" ? "abrir na Pesquisa" : "abrir nas Teses"}</button></small></div>`;
+}
+// ---- "Mudou desde que você leu": julgado, tese ou súmula que entrou no app depois da leitura do artigo ----
+// Cada citação traz a data de referência (d) e, quando entrou no app depois dela, a de entrada (e). arquivos/citacoes/recentes.json
+// resume, por lei e artigo, a mais recente, para o aviso aparecer sem baixar todas as leis. O artigo lido antes desse dia volta
+// com o aviso; "Reli" renova a hora da leitura (S.ajustes.lsEm, que já sincroniza) e o aviso some. Marca antiga, sem hora,
+// conta como lida em LS_MUD_PISO: só o que entrar depois avisa.
+const LS_MUD_PISO = "2026-12-22";
+const lsDiaDe = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const lsLidoEm = k => { const t = +(objPuro(S.ajustes.lsEm) ? S.ajustes.lsEm : {})[k] || 0; return t > 1 ? lsDiaDe(t) : LS_MUD_PISO; };
+const lsNovasDe = (l, k) => { const dia = lsLidoEm(k); return (l || []).filter(x => (x.e || x.d || "") > dia); };
+// O ADCT repete a numeração da Constituição: o índice não distingue os dois, então o grupo fica fora do aviso.
+const lsGrupoFora = (dip, gi) => /ADCT|transit[óo]ri/i.test(((dip.grupos || [])[gi] || {}).nome || "");
+let _lsRec, _lsRecP;
+function lsRecentes() {   // promessa do resumo; _lsRec fica com { lei: { artigo: "aaaa-mm-dd" } }
+  if (!_lsRecP) _lsRecP = (async () => { try { const r = await fetch("arquivos/citacoes/recentes.json"); const j = r.ok ? await r.json() : null; _lsRec = j && objPuro(j.leis) ? j.leis : {}; } catch (e) { _lsRec = {}; } return _lsRec; })();
+  return _lsRecP;
+}
+function lsMudou() {   // artigos lidos que mudaram: [{ dip, gi, a, k, d }], do mais recente para o mais antigo; [] enquanto o resumo não chega
+  if (!_lsRec) { lsRecentes(); return []; }
+  ensureAj(); const dips = new Map(LS_DIPS().map(d => [d.id, d])), out = [];
+  for (const k of S.ajustes.lsLidos || []) {
+    const p = String(k).split(":"); if (p.length < 3) continue;
+    const dip = dips.get(p[0]), gi = +p[1] || 0, a = p.slice(2).join(":"); if (!dip || lsGrupoFora(dip, gi)) continue;
+    const d = (_lsRec[lsCitId(dip)] || {})[lsArtKey(a)];
+    if (d && d > lsLidoEm(k)) out.push({ dip, gi, a, k, d });
+  }
+  return out.sort((x, y) => y.d.localeCompare(x.d) || x.k.localeCompare(y.k));
+}
+const lsDataBr = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
+function lsMudouPainel(mud) {   // no topo da Lei seca: todas as leis, com atalho para cada artigo
+  if (!mud.length) return "";
+  const porLei = new Map(); for (const m of mud) (porLei.get(m.dip.id) || porLei.set(m.dip.id, []).get(m.dip.id)).push(m);
+  return `<section class="ls-mud-painel" aria-label="Mudou desde que você leu"><h3>🔔 Mudou desde que você leu <span class="badge new">${mud.length}</span></h3>
+    <p>${plural(mud.length, "artigo que você marcou como lido ganhou", "artigos que você marcou como lidos ganharam")} julgado, tese ou súmula depois da sua leitura. Releia e toque em "Reli" para tirar o aviso.</p>
+    ${[...porLei.values()].map(l => `<div class="ls-mud-lei"><b>${esc(l[0].dip.curto)}</b>${l.slice(0, 12).map(m => `<button type="button" class="btn small" data-ls-mud="${esc(m.k)}" title="mudou em ${lsDataBr(m.d)}">art. ${esc(m.a)}</button>`).join("")}${l.length > 12 ? `<span class="count">e mais ${l.length - 12}</span>` : ""}</div>`).join("")}</section>`;
+}
+function lsMudouHtml(b, k, cit) {   // dentro do artigo lido: o que entrou depois da leitura
+  const novas = lsNovasDe(lsCitDe(cit, b), k);
+  return `<div class="ls-mudou"><p class="ls-mudou-t"><b>🔔 Mudou desde que você leu</b> <span>lido em ${lsDataBr(lsLidoEm(k))}</span></p>
+    ${novas.length ? novas.map(lsCitItem).join("") : `<p class="count">${cit === null ? "Carregando o que entrou…" : "Não foi possível listar aqui o que entrou. Veja a jurisprudência do artigo, logo abaixo."}</p>`}
+    <button type="button" class="btn small primary" data-ls-reli="${esc(k)}">Reli: tirar o aviso</button></div>`;
+}
+function lsMudouAbrir(k) {   // abre a lei e o grupo do artigo, só com o que mudou
+  const p = String(k).split(":"); S.lsDip = p[0]; S.lsGrp = +p[1] || 0; S.lsQ = ""; S.lsCaiu = S.lsRaio = S.lsFgv = S.lsJur = false; S.lsMud = true;
+  S.lsMudAlvo = p.slice(2).join(":"); go("leiseca");
 }
 // Doutrina: conceitos cuja base legal ("art. 134 da CF", "art. 72 do CPC") cita o artigo
 const LS_LEI_RX = [["cf", /\b(CF|CRFB|CF\/88|Constitui[çc][ãa]o( Federal| da Rep[úu]blica)?)\b/i, /estad|do RN|Rio Grande/i], ["cc", /\b(CC|C[óo]digo Civil|10\.406)\b/i], ["cp", /\b(CP|C[óo]digo Penal|2\.848)\b/i], ["cpc", /\b(CPC|C[óo]digo de Processo Civil|13\.105)\b/i], ["cpp", /\b(CPP|C[óo]digo de Processo Penal|3\.689)\b/i], ["cdc", /\b(CDC|C[óo]digo de Defesa do Consumidor|8\.078)\b/i], ["eca", /\b(ECA|Estatuto da Crian[çc]a|8\.069)\b/i], ["lep", /\b(LEP|Lei de Execu[çc][ãa]o Penal|7\.210)\b/i], ["lmp", /\b(Maria da Penha|11\.340)\b/i], ["drogas", /\b(Lei de Drogas|11\.343)\b/i], ["desarm", /\b(Desarmamento|10\.826)\b/i], ["epd", /\b(13\.146|Pessoa com Defici[êe]ncia|LBI)\b/i], ["idoso", /\b(10\.741|Estatuto d[ao] (Pessoa )?Idos[ao])\b/i], ["lia", /\b(8\.429|Improbidade)\b/i], ["l8112", /\b8\.112\b/], ["l8987", /\b8\.987\b/], ["l9784", /\b9\.784\b/], ["l14133", /\b(14\.133|Licita[çc][õo]es)\b/i], ["lgpd", /\b(LGPD|13\.709)\b/], ["lindb", /\b(LINDB|4\.657)\b/], ["lc80", /\b((LC|Lei Complementar)( n?[º°.]?)?\s*80\b|Lei Org[âa]nica (Nacional )?da Defensoria)/i], ["l7347", /\b(7\.347|A[çc][ãa]o Civil P[úu]blica|LACP)\b/i], ["l9099", /\b(9\.099|Juizados Especiais)\b/i], ["l8072", /\b(8\.072|Hediondos)\b/i], ["l9455", /\b(9\.455|Tortura)\b/i], ["l9613", /\b(9\.613|Lavagem)\b/i], ["l12850", /\b(12\.850|Organiza[çc][ãa]o Criminosa)\b/i], ["l13869", /\b(13\.869|Abuso de Autoridade)\b/i], ["l13431", /\b13\.431\b/], ["l14344", /\b(14\.344|Henry Borel)\b/i], ["l4717", /\b(4\.717|A[çc][ãa]o Popular)\b/i], ["l7716", /\b7\.716\b/], ["l8009", /\b(8\.009|Bem de Fam[íi]lia)\b/i], ["l8245", /\b(8\.245|Loca[çc][õo]es|Inquilinato)\b/i], ["l9296", /\b9\.296\b/], ["l9605", /\b9\.605\b/], ["l9807", /\b9\.807\b/], ["l10259", /\b10\.259\b/], ["l12846", /\b(12\.846|Anticorrup[çc][ãa]o)\b/i], ["l12965", /\b(12\.965|Marco Civil)\b/i], ["cadh", /\b(CADH|Pacto de S[ãa]o Jos[ée]|Conven[çc][ãa]o Americana)\b/i]];
@@ -1202,6 +1250,7 @@ function lsOrdemHtml(dips, dip) {
 }
 function lsIr(el) {   // abre o julgado no Informativo/nas Teses ou o conceito na Doutrina, com a busca preenchida
   if (el.dataset.lsIr === "inf") { S.infF = { ...(S.infF || {}), trib: el.dataset.lsTrib || "", ano: "", area: "", q: el.dataset.lsQ || "", n: INF_PASSO }; go("informativos"); }
+  else if (el.dataset.lsIr === "sum") { S.buscaQ = el.dataset.lsQ || ""; S.buscaEsc = ""; S.buscaN = 20; go("busca"); }
   else if (el.dataset.lsIr === "tes") { S.tesF = { abertos: {}, ...(S.tesF || {}), ramo: "", nao: false, q: el.dataset.lsQ || "", n: TES_PASSO }; go("tesesstj"); }
   else if (el.dataset.lsDout !== undefined) { S.dtQ = el.dataset.lsDout; S.dtObra = ""; S.dtArea = ""; go("doutrina"); }
 }
@@ -1264,9 +1313,12 @@ function renderLeiSeca() {
   const blocos = lsBlocos(dip, gi), lidos = new Set(S.ajustes.lsLidos || []);
   const q = norm(S.lsQ || ""), qn = q.replace(/^art\.?\s*/, "").replace(/[º°o]$/, "");
   const arts = blocos.filter(b => b.a !== undefined);
-  const casa = b => (!S.lsCaiu || b.qs.length) && (!S.lsRaio || (b.n || 0) >= 6) && (!S.lsFgv || lsFgv(b)) && (!S.lsJur || !temCit || lsCitDe(cit, b).length) && (!q || (/^\d+(-[a-z])?$/.test(qn) ? norm(b.a) === qn : norm(b.x + " " + b.qs.map(x => x.q).join(" ")).includes(q)));
+  const mud = lsMudou(), mudAqui = new Set(mud.filter(m => m.dip.id === dip.id && m.gi === gi).map(m => m.k));
+  if (S.lsMud && !mudAqui.size) S.lsMud = false;   // nada mais a reler neste trecho: o filtro se desliga sozinho
+  if (_lsRec === undefined) lsRecentes().then(() => { try { if (S.tab === "leiseca" && lsMudou().length) renderLeiSeca(); } catch (e) {} });   // a tela pode ter sido fechada antes de o resumo chegar
+  const casa = b => (!S.lsMud || mudAqui.has(key(b))) && (!S.lsCaiu || b.qs.length) && (!S.lsRaio || (b.n || 0) >= 6) && (!S.lsFgv || lsFgv(b)) && (!S.lsJur || !temCit || lsCitDe(cit, b).length) && (!q || (/^\d+(-[a-z])?$/.test(qn) ? norm(b.a) === qn : norm(b.x + " " + b.qs.map(x => x.q).join(" ")).includes(q)));
   const cit = lsCitacoes(dip), temCit = !!(cit && Object.keys(cit).length);
-  const filtrando = q || S.lsCaiu || S.lsRaio || S.lsFgv || (S.lsJur && temCit);
+  const filtrando = q || S.lsCaiu || S.lsRaio || S.lsFgv || (S.lsJur && temCit) || S.lsMud;
   const temN = arts.some(b => b.n), temG = arts.some(b => b.g);
   const key = b => dip.id + ":" + gi + ":" + b.a;
   const nLidos = arts.filter(b => lidos.has(key(b))).length, nQ = arts.reduce((s, b) => s + b.qs.length, 0);
@@ -1275,9 +1327,9 @@ function renderLeiSeca() {
     if (b.a !== undefined) {
       if (!casa(b)) return "";
       const k = key(b), lido = lidos.has(k);
-      return `<article class="ls-a ${lido ? "lido" : ""}" id="ls-${esc(b.a)}"><div class="ls-top"><span>${b.a ? `<b>${esc(b.r || "Art. " + b.a)}</b>` : ""} ${b.qs.length ? `<span class="badge caiu2">caiu ${b.qs.length}×</span>` : ""}${lsCitDe(cit, b).length ? `<span class="badge ls-cit-n" title="julgados e teses que citam o artigo">⚖️ ${lsCitDe(cit, b).length}</span>` : ""}${b.n ? `<span class="badge ls-nq${b.n >= 6 ? " raio" : ""}" title="questões sobre o artigo, de 2022 a 2026">${b.n >= 6 ? "⚡ " : ""}${plural(b.n, "questão", "questões")}</span>` : ""}</span>
+      return `<article class="ls-a ${lido ? "lido" : ""}" id="ls-${esc(b.a)}"><div class="ls-top"><span>${b.a ? `<b>${esc(b.r || "Art. " + b.a)}</b>` : ""} ${b.qs.length ? `<span class="badge caiu2">caiu ${b.qs.length}×</span>` : ""}${lsCitDe(cit, b).length ? `<span class="badge ls-cit-n" title="julgados, teses e súmulas que citam o artigo">⚖️ ${lsCitDe(cit, b).length}</span>` : ""}${mudAqui.has(k) ? `<span class="badge ls-mud-n" title="entrou julgado, tese ou súmula depois da sua leitura">🔔 mudou</span>` : ""}${b.n ? `<span class="badge ls-nq${b.n >= 6 ? " raio" : ""}" title="questões sobre o artigo, de 2022 a 2026">${b.n >= 6 ? "⚡ " : ""}${plural(b.n, "questão", "questões")}</span>` : ""}</span>
         ${dod && b.a ? `<button class="btn small ghost ls-dod" data-dod="${esc(b.a)}" title="Abre a lei no DOD Leis e copia o número do artigo">DOD ↗</button>` : ""}        <label class="ls-lido"><input type="checkbox" data-lido="${esc(k)}" ${lido ? "checked" : ""}> lido</label></div>
-        <div class="ls-x">${b.g ? lsFmtG(b.g, dip.grifos === "auto" ? LS_AUTO : LS_GRIFO) : lsFmt(b.x)}</div>${lsExtras(b)}${lsCitHtml(dip, b, cit)}${lsDoutHtml(dip, b)}
+        <div class="ls-x">${b.g ? lsFmtG(b.g, dip.grifos === "auto" ? LS_AUTO : LS_GRIFO) : lsFmt(b.x)}</div>${mudAqui.has(k) ? lsMudouHtml(b, k, cit) : ""}${lsExtras(b)}${lsCitHtml(dip, b, cit)}${lsDoutHtml(dip, b)}
         ${b.qs.length ? `<details class="ls-qs"><summary>📝 Como caiu em prova (${b.qs.length})</summary>${b.qs.map(x => `<div class="ls-q"><p>${esc(x.q)}</p><small>${esc(x.b)}</small>
           ${x.g ? `<details><summary>Ver gabarito</summary><p><b>${x.g}.</b> ${esc(x.c || "")}</p></details>` : `<p class="ls-ok">Assertiva considerada correta pela banca.</p>`}</div>`).join("")}</details>` : ""}</article>`;
     }
@@ -1292,11 +1344,11 @@ function renderLeiSeca() {
     <h2>Lei seca</h2>${metodoMini("leiseca")}
     <p class="sub">O texto que mais cai, com as questões de prova de Defensoria embaixo de cada artigo. Leia, marque como lido e revise os cartões da lei.</p>
     <div class="seg" id="lsD">${dips.map(d => `<button data-v="${d.id}" aria-pressed="${d.id === dip.id}">${esc(d.curto)}</button>`).join("")}</div>
-    ${lsOrdemHtml(dips, dip)}
+    ${lsOrdemHtml(dips, dip)}${lsMudouPainel(mud)}
     <div class="ls-camadas" role="group" aria-label="Camadas do artigo"><span>Camadas:</span>${LS_CAMADAS.map(([k, n, t]) => `<button type="button" data-camada="${k}" aria-pressed="${lsCamadas()[k]}" title="${t}">${n}</button>`).join("")}</div>
     ${dip.grupos.length > 1 ? `<div class="filters" style="margin-top:10px"><select id="lsG">${dip.grupos.map((g, i) => `<option value="${i}" ${i === gi ? "selected" : ""}>${esc(g.nome)}</option>`).join("")}</select></div>` : ""}
     <div class="filters" style="margin-top:10px"><input id="lsQ" type="search" placeholder="Artigo (ex.: 121) ou palavra…" value="${esc(S.lsQ || "")}">
-      <label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsC" ${S.lsCaiu ? "checked" : ""}> só o que já caiu</label>${temCit ? `<label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsJur" ${S.lsJur ? "checked" : ""}> com jurisprudência</label>` : ""}${temN ? `<label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsRaio" ${S.lsRaio ? "checked" : ""}> muito cobrado (6+)</label><label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsFgv" ${S.lsFgv ? "checked" : ""}> caiu na FGV</label>` : ""}</div>${temG ? (dip.grifos === "auto" ? `<p class="ls-legenda"><mark class="gv">prazo, número, quórum</mark><mark class="ga">exceção, vedação</mark><mark class="gd">dever, competência, nulidade</mark><mark class="gm">definição legal</mark><span>marcação automática do app</span></p>` : `<p class="ls-legenda"><mark class="gv">pegadinha</mark><mark class="ga">ponto cobrado</mark><mark class="gd">caiu dos dois jeitos</mark><mark class="gm">literal</mark></p>`) : ""}
+      <label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsC" ${S.lsCaiu ? "checked" : ""}> só o que já caiu</label>${temCit ? `<label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsJur" ${S.lsJur ? "checked" : ""}> com jurisprudência</label>` : ""}${mudAqui.size ? `<label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsMud" ${S.lsMud ? "checked" : ""}> mudou desde que li (${mudAqui.size})</label>` : ""}${temN ? `<label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsRaio" ${S.lsRaio ? "checked" : ""}> muito cobrado (6+)</label><label class="ls-lido" style="font-size:.9rem"><input type="checkbox" id="lsFgv" ${S.lsFgv ? "checked" : ""}> caiu na FGV</label>` : ""}</div>${temG ? (dip.grifos === "auto" ? `<p class="ls-legenda"><mark class="gv">prazo, número, quórum</mark><mark class="ga">exceção, vedação</mark><mark class="gd">dever, competência, nulidade</mark><mark class="gm">definição legal</mark><span>marcação automática do app</span></p>` : `<p class="ls-legenda"><mark class="gv">pegadinha</mark><mark class="ga">ponto cobrado</mark><mark class="gd">caiu dos dois jeitos</mark><mark class="gm">literal</mark></p>`) : ""}
     <p class="count">${esc(dip.grupos[gi].nome)} · ${plural(arts.length, "artigo", "artigos")} · ${plural(nQ, "questão de prova", "questões de prova")} · ${nLidos}/${arts.length} lidos</p>
     <div class="stack" style="margin-bottom:10px"><i class="s2" style="width:${arts.length ? nLidos / arts.length * 100 : 0}%;background:var(--ok)"></i></div>
     ${dod ? `<button class="btn small ghost" id="lsDod" style="margin-bottom:8px">Abrir ${esc(dip.curto)} no DOD Leis ↗</button>` : ""}
@@ -1308,6 +1360,14 @@ function renderLeiSeca() {
   $("#lsG")?.addEventListener("change", e => { S.lsGrp = +e.target.value; renderLeiSeca(); window.scrollTo(0, 0); });
   $("#lsC").onchange = e => { S.lsCaiu = e.target.checked; renderLeiSeca(); };
   $("#lsJur")?.addEventListener("change", e => { S.lsJur = e.target.checked; renderLeiSeca(); });
+  $("#lsMud")?.addEventListener("change", e => { S.lsMud = e.target.checked; renderLeiSeca(); });
+  document.querySelectorAll("[data-ls-mud]").forEach(b => b.onclick = () => lsMudouAbrir(b.dataset.lsMud));
+  document.querySelectorAll("[data-ls-reli]").forEach(b => b.onclick = () => {
+    ensureAj(); const k = b.dataset.lsReli, em = (S.ajustes.lsEm = objPuro(S.ajustes.lsEm) ? S.ajustes.lsEm : {});
+    em[k] = Date.now(); queue("ajustes");   // a leitura passa a ser de agora: o que já estava no app deixa de ser novidade
+    const y = scrollY; renderLeiSeca(); scrollTo(0, y); toast("Aviso tirado. O artigo segue como lido.");
+  });
+  if (S.lsMudAlvo !== undefined) { const alvo = document.getElementById("ls-" + S.lsMudAlvo); delete S.lsMudAlvo; if (alvo) alvo.scrollIntoView({ block: "start" }); }
   document.querySelectorAll(".ls-camadas [data-camada]").forEach(b => b.onclick = () => { const c = lsCamadas(), k = b.dataset.camada; c[k] = !c[k]; queue("ajustes"); b.setAttribute("aria-pressed", String(c[k])); $("#lsList").className = "ls-list " + lsCamadasCls(); });
   document.querySelectorAll("[data-ls-dip]").forEach(b => b.onclick = () => { S.lsDip = b.dataset.lsDip; S.lsGrp = 0; S.lsQ = ""; S.lsOrdemAberta = true; renderLeiSeca(); window.scrollTo(0, 0); });
   $(".ls-ordem")?.addEventListener("toggle", e => { S.lsOrdemAberta = e.target.open; });
