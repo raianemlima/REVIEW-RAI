@@ -1,0 +1,19 @@
+{
+ "grupo": "E-books conferidos",
+ "atualizado": "2026-12-22",
+ "bin": "conteudo-cifrado/conferidos-dpern.bin",
+ "ebooks": [
+  {"arquivo": "DPE-RN - Princípios Institucionais (conferido 22.12.26).docx", "id": "dpern-conf-principios-institucionais", "disc": "pi", "titulo": "Princípios Institucionais · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - Constitucional (conferido 22.12.26).docx", "id": "dpern-conf-constitucional", "disc": "dc", "titulo": "Direito Constitucional · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - Direitos Humanos (conferido 22.12.26).docx", "id": "dpern-conf-direitos-humanos", "disc": "dh", "titulo": "Direitos Humanos · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - Administrativo (conferido 22.12.26).docx", "id": "dpern-conf-administrativo", "disc": "ad", "titulo": "Direito Administrativo · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - Civil (conferido 22.12.26).docx", "id": "dpern-conf-civil", "disc": "cv", "titulo": "Direito Civil · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - Processo Civil (conferido 22.12.26).docx", "id": "dpern-conf-processo-civil", "disc": "pc", "titulo": "Direito Processual Civil · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - CDC e Difusos (conferido 22.12.26).docx", "id": "dpern-conf-consumidor-difusos", "disc": "co", "titulo": "CDC e Difusos · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - ECA (conferido 22.12.26).docx", "id": "dpern-conf-eca", "disc": "ec", "titulo": "Estatuto da Criança e do Adolescente · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - Penal (conferido 22.12.26).docx", "id": "dpern-conf-penal", "disc": "dp", "titulo": "Direito Penal · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - Processo Penal (conferido 22.12.26).docx", "id": "dpern-conf-processo-penal", "disc": "pp", "titulo": "Direito Processual Penal · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - LEP (conferido 22.12.26).docx", "id": "dpern-conf-execucao-penal", "disc": "ep", "titulo": "Lei de Execução Penal · DPE/RN", "subtitulo": "Conferido em 22/12/2026: texto integral, com correções, atualizações, súmulas, teses, julgados e complemento do edital"},
+  {"arquivo": "DPE-RN - Dosimetria (conferido 22.12.26).docx", "id": "dpern-conf-lei-da-dosimetria", "disc": "ep", "titulo": "Lei da Dosimetria (Lei nº 15.402/2026) · DPE/RN", "subtitulo": "Conferido em 22/12/2026: atualização do e-book de Execução Penal, com correções, atualizações, súmula, teses e julgado"}
+ ]
+}

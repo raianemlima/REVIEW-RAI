@@ -69,6 +69,8 @@ O Aprofundamento traz os **Resumos por matéria**: um e-book por matéria (Const
 
 Há também os **Pontos de prova**: doze e-books de revisão no Aprofundamento (Criminologia, Administrativo, Tributário, Pessoa com Deficiência, Civil, Penal, Consumidor, quatro de Processo Civil e a interface CPC e Direito Civil), com quadros, súmulas e pegadinhas, já atualizados pela Lei 14.133/2021, pela Lei 14.230/2021 e pela reforma tributária. O texto vai selado no repositório. Veja [Pontos de prova](docs/PONTOS-DE-PROVA.md), com a cobertura e os limites de cada um. O Aprofundamento também traz os livros completos de Criminologia, Pessoa com Deficiência, Administrativo e Tributário ([Livros completos](docs/EBOOKS-PDF.md)).
 
+Para a **DPE/RN**, o Aprofundamento abre com os **E-books conferidos**: doze e-books (Princípios Institucionais, Constitucional, Direitos Humanos, Administrativo, Civil, Processo Civil, CDC e Difusos, ECA, Penal, Processo Penal, Execução Penal e Lei da Dosimetria) com o texto integral e, em caixas, as correções, atualizações, súmulas, teses e julgados da conferência de 22/12/2026. O texto vai selado no repositório. Veja [E-books conferidos](docs/EBOOKS-CONFERIDOS-DPERN.md).
+
 O arquivo interativo [Direitos Humanos · DPESP](direitos-humanos-dpesp.html) separa o núcleo recorrente dos programas, as ampliações do X Concurso e a comparação com o III Concurso da DPE-RN. Ele funciona offline, tem busca, filtros, modo escuro, impressão e checklist salvo apenas no navegador.
 
 ## Interface integrada ao design fornecido
