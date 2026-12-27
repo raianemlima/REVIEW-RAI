@@ -45,7 +45,7 @@
   const GLIFO_ID = { goEb: "library", goEnc: "link", goFCC: "target", goOuvir: "headphones", goT2F: "pen" };
   const GLIFO_TEMA = { auto: "monitor", claro: "sun", escuro: "moon" };
   // Título da página no cabeçalho: usa o rótulo da aba quando existe; rotas sem aba têm nome próprio.
-  const TITULOS = { simprova: "Simulado", tesesstj: "Teses do STJ", busca: "Pesquisar", ajustes: "Ajustes", prova: "Provas", ouvir: "Ouvir", jogo: "Jogo", cronograma: "Cronograma", caderno: "Caderno", preparo: "Preparo", metodos: "Métodos de estudo", incidencia: "Incidência", estatisticas: "Progresso" };
+  const TITULOS = { simprova: "Simulado", tesesstj: "Teses do STJ", busca: "Pesquisar", ajustes: "Ajustes", admin: "Administração", prova: "Provas", ouvir: "Ouvir", jogo: "Jogo", cronograma: "Cronograma", caderno: "Caderno", preparo: "Preparo", metodos: "Métodos de estudo", incidencia: "Incidência", estatisticas: "Progresso" };
   // Grupos do menu lateral: o rótulo aparece acima do primeiro item visível de cada grupo.
   const GRUPOS = [["Rotina", ["hoje", "sessao"]], ["Conteúdo", ["biblioteca", "leiseca", "informativos", "novidades", "defensoria", "teses", "doutrina"]], ["Acompanhamento", ["estatisticas"]]];
   const MENU_KEY = "revisao-dpe-menu";
@@ -121,7 +121,7 @@
     const main = $rd("#main");
     if (main) main.dataset.rdView = S.mode === "loading" ? "carregando" : S.tab;
     const ajustes = $rd("#rdAjustes");
-    ajustes?.setAttribute("aria-pressed", String(S.tab === "ajustes"));
+    ajustes?.setAttribute("aria-pressed", String(S.tab === "ajustes" || S.tab === "admin"));
     const titulo = $rd("#rdTitulo");
     if (titulo) titulo.textContent = S.mode === "loading" ? "Carregando" : tituloDe(S.tab);
     marcarGrupos();

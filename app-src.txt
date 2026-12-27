@@ -627,12 +627,130 @@ async function contaToken() {
 let contaSaindo = false;
 async function contaSair() {
   contaSaindo = true; setTimeout(() => { contaSaindo = false; }, 5000);
+  ADM.sou = null; ADM.alunos = null; ADM.msg = ""; ADM.filtro = "";   // a lista de alunos não fica na memória depois de sair
   const c = contaCfg(); contaSet(c && c.email ? { email: c.email } : null);   // guarda só o e-mail, para preencher a próxima entrada
   if (c && c.at) sbFetch("/auth/v1/logout", { method: "POST" }, c.at).catch(() => {});
   if (document.getElementById("deck-enc")) {   // app publicado: sair da conta volta para a tela de entrada
     try { localStorage.removeItem("revisao-dpe-chave"); } catch (e) {}
     flush(); setTimeout(() => location.reload(), 300);
   }
+}
+// ---- Administração: liberar e cortar o acesso de alunos ----
+// O botão só aparece para a conta que está em public.admins, mas a proteção não é o botão: cada função do banco
+// (supabase/admin.sql) confere quem chamou. A lista de alunos fica só na memória desta sessão: não entra em S,
+// no armazenamento do aparelho nem na sincronização.
+const ADM = { sou: null, alunos: null, msg: "", erro: false, filtro: "", ocupado: false };
+const ADM_ERROS = { nao_autorizado: "Esta conta não é de administrador.", email_invalido: "Digite um e-mail válido.", validade_no_passado: "A validade precisa ser uma data futura.", nota_longa: "A nota pode ter até 200 caracteres.", admin_nao_pode_ser_cortado: "Este e-mail é de administrador: o acesso dele não pode ser cortado por aqui.", email_nao_encontrado: "Este e-mail não está na lista." };
+const ADM_PRAZOS = [["1", "1 mês"], ["3", "3 meses"], ["6", "6 meses"], ["12", "1 ano"], ["data", "Até uma data"], ["sem", "Sem prazo"]];
+const ADM_RESTRITA = "Esta área é só para a conta de administrador.";
+async function admRpc(fn, args) {
+  const c = await contaToken();
+  const r = await sbFetch("/rest/v1/rpc/" + fn, { method: "POST", body: JSON.stringify(args || {}) }, c.at);
+  if (r.status === 401) { contaExpirar(); throw new SyncErro("Sua sessão expirou. Entre de novo na sua conta.", 401); }
+  if (!r.ok) { const m = await sbMsg(r); throw new SyncErro(ADM_ERROS[m] || "O servidor recusou o pedido" + (m ? " (" + m + ")" : "") + ".", r.status); }
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+// pergunta ao servidor uma vez por sessão. Sem conta, ou sem a função no banco, ninguém é administrador; sem rede, fica sem resposta e pergunta de novo depois
+async function admChecar() {
+  const c = contaCfg(); if (!c || !c.at) { ADM.sou = false; return false; }
+  if (ADM.sou !== null) return ADM.sou;
+  try { ADM.sou = (await admRpc("sou_admin")) === true; }
+  catch (e) { if (e.status === 404 || e.status === 403) ADM.sou = false; return false; }
+  return ADM.sou;
+}
+function admEntrada() {   // botão em Ajustes, escondido até o servidor confirmar
+  const b = $("#admAbrir"); if (!b) return;
+  b.onclick = () => go("admin");
+  admChecar().then(sou => { const x = $("#admAbrir"); if (x) x.hidden = !sou; });
+}
+const admFim = v => v ? new Date(v).getTime() : Infinity;
+const admData = v => new Date(v).toLocaleDateString("pt-BR");
+function admSituacao(a) {
+  if (!a.valido_ate) return { ativo: true, txt: "Sem prazo" };
+  return admFim(a.valido_ate) > Date.now() ? { ativo: true, txt: "Até " + admData(a.valido_ate) } : { ativo: false, txt: "Encerrado em " + admData(a.valido_ate) };
+}
+// data final do acesso em ISO; null = sem prazo. Os prazos em meses contam do fim do acesso atual, se ele ainda não venceu
+function admValidade(prazo, data, base) {
+  if (prazo === "sem") return null;
+  if (prazo === "data") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data || ""); if (!m) throw new SyncErro("Escolha a data final do acesso.", 0);
+    const d = new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59); if (d.getTime() <= Date.now()) throw new SyncErro(ADM_ERROS.validade_no_passado, 0);
+    return d.toISOString();
+  }
+  const d = new Date(Math.max(Date.now(), isFinite(base) ? base || 0 : 0)); d.setMonth(d.getMonth() + (+prazo || 1)); return d.toISOString();
+}
+const admFiltrados = () => { const f = ADM.filtro.trim().toLowerCase(); return (ADM.alunos || []).filter(a => !f || (a.email + " " + (a.nota || "")).toLowerCase().includes(f)); };
+async function admCarregar() { const l = await admRpc("admin_alunos"); ADM.alunos = Array.isArray(l) ? l : []; }
+async function admFazer(acao, feito) {   // uma ação por vez; depois a lista vem de novo do servidor
+  if (ADM.ocupado) return; ADM.ocupado = true; ADM.erro = false; ADM.msg = "Enviando…";
+  const m = $("#admMsg"); if (m) { m.textContent = ADM.msg; m.style.color = ""; }
+  try { await acao(); await admCarregar(); ADM.msg = feito; }
+  catch (e) { ADM.msg = e.message || "Não consegui concluir."; ADM.erro = true; }
+  ADM.ocupado = false; if (S.tab === "admin") renderAdmin();
+}
+function admLinhas(lista) {
+  if (!lista.length) return `<p class="count">${(ADM.alunos || []).length ? "Nenhum aluno com esse filtro." : "Ninguém na lista ainda."}</p>`;
+  return lista.map(a => {
+    const s = admSituacao(a), conta = a.tem_conta ? (a.confirmado ? "Conta criada" : "Conta criada, e-mail ainda não confirmado") : "Ainda não criou a conta";
+    return `<div class="panel" data-adm="${esc(a.email)}" style="margin-bottom:8px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 14em;min-width:0;overflow-wrap:anywhere">${esc(a.email)}</b><span class="chip${s.ativo ? "" : " caiu"}">${esc(s.txt)}</span></div>
+      <p class="count" style="margin:6px 0 8px">${conta}${a.nota ? " · " + esc(a.nota) : ""}</p>
+      <div class="row">${a.valido_ate ? `<button class="btn small" data-adm-mais>${s.ativo ? "Renovar por 1 mês" : "Liberar por 1 mês"}</button>` : ""}${s.ativo ? `<button class="btn small" data-adm-cortar>Cortar acesso</button>` : ""}</div></div>`;
+  }).join("");
+}
+function renderAdmin() {
+  const main = $("#main");
+  if (ADM.sou !== true) {
+    main.innerHTML = `<h2>Administração</h2><div class="panel" role="status"><p style="margin:0 0 10px" id="admEstado">${ADM.sou === null ? "Conferindo a sua conta…" : ADM_RESTRITA}</p><button class="btn small" id="admVoltar">Voltar aos Ajustes</button></div>`;
+    $("#admVoltar").onclick = () => go("ajustes");
+    if (ADM.sou === null) admChecar().then(sou => {
+      if (S.tab !== "admin") return;
+      if (sou) return renderAdmin();
+      const p = $("#admEstado"); if (p) p.textContent = ADM.sou === false ? ADM_RESTRITA : "Não consegui conferir a sua conta agora. Verifique a conexão e tente de novo.";
+    });
+    return;
+  }
+  if (!ADM.alunos) {
+    main.innerHTML = `<h2>Administração</h2><div class="panel" role="status"><p style="margin:0 0 10px" id="admEstado">Carregando a lista de alunos…</p><button class="btn small" id="admVoltar">Voltar aos Ajustes</button></div>`;
+    $("#admVoltar").onclick = () => go("ajustes");
+    admCarregar().then(() => { if (S.tab === "admin") renderAdmin(); }, e => { const p = $("#admEstado"); if (p) p.textContent = e.message || "Não consegui carregar a lista."; });
+    return;
+  }
+  const todos = ADM.alunos, ativos = todos.filter(a => admSituacao(a).ativo).length;
+  main.innerHTML = `
+    <h2>Administração</h2>
+    <p class="sub">Acesso de alunos ao app. Depois de liberado, o aluno cria a conta na tela de entrada com o mesmo e-mail.</p>
+    <form class="form" id="admForm">
+      <div class="field"><label for="adm-email">E-mail do aluno</label><input id="adm-email" type="email" autocomplete="off" maxlength="254" placeholder="aluno@exemplo.com"></div>
+      <div class="field"><label for="adm-prazo">Validade do acesso</label>
+        <select id="adm-prazo">${ADM_PRAZOS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
+        <input id="adm-data" type="date" aria-label="Data final do acesso" hidden style="margin-top:8px"></div>
+      <div class="field"><label for="adm-nota">Nota (opcional)</label><input id="adm-nota" type="text" maxlength="200" placeholder="Ex.: turma de janeiro"><span class="hint">Fica só nesta lista. O aluno não vê.</span></div>
+      <div class="row"><button class="btn primary" type="submit" id="admLiberar" ${ADM.ocupado ? "disabled" : ""}>Liberar acesso</button><button class="btn small" type="button" id="admVoltar">Voltar aos Ajustes</button></div>
+      <p class="count" id="admMsg" role="status" style="margin:10px 0 0${ADM.erro ? ";color:var(--bad)" : ""}">${esc(ADM.msg)}</p>
+    </form>
+    <h3 style="margin:18px 0 6px">Alunos</h3>
+    <p class="count" style="margin:0 0 8px" id="admResumo">${todos.length} na lista · ${ativos} com acesso · ${todos.length - ativos} com acesso encerrado</p>
+    <div class="field"><input id="adm-filtro" type="search" placeholder="Filtrar por e-mail ou nota" aria-label="Filtrar alunos" value="${esc(ADM.filtro)}"></div>
+    <div id="admLista">${admLinhas(admFiltrados())}</div>`;
+  const aviso = t => { ADM.msg = t; ADM.erro = true; const m = $("#admMsg"); m.textContent = t; m.style.color = "var(--bad)"; };
+  $("#admVoltar").onclick = () => go("ajustes");
+  $("#adm-prazo").onchange = e => { $("#adm-data").hidden = e.target.value !== "data"; };
+  $("#adm-filtro").oninput = e => { ADM.filtro = e.target.value; $("#admLista").innerHTML = admLinhas(admFiltrados()); };
+  $("#admForm").onsubmit = e => {
+    e.preventDefault(); let email, ate;
+    try { email = normEmail($("#adm-email").value); ate = admValidade($("#adm-prazo").value, $("#adm-data").value); } catch (err) { return aviso(err.message); }
+    const nota = $("#adm-nota").value.trim();
+    admFazer(() => admRpc("admin_liberar", { p_email: email, p_ate: ate, p_nota: nota || null }), "Acesso liberado para " + email + (ate ? " até " + admData(ate) : ", sem prazo") + ".");
+  };
+  $("#admLista").onclick = e => {
+    const b = e.target.closest("button"), linha = e.target.closest("[data-adm]"); if (!b || !linha) return;
+    const email = linha.dataset.adm, a = ADM.alunos.find(x => x.email === email); if (!a) return;
+    if (b.hasAttribute("data-adm-mais")) { const ate = admValidade("1", "", admFim(a.valido_ate)); admFazer(() => admRpc("admin_liberar", { p_email: email, p_ate: ate, p_nota: null }), "Acesso de " + email + " vai até " + admData(ate) + "."); }
+    else if (b.hasAttribute("data-adm-cortar")) b.parentElement.innerHTML = `<span style="flex-basis:100%">Cortar o acesso de <b>${esc(email)}</b>? O app deixa de abrir para essa conta na próxima verificação online, que acontece em até 7 dias.</span><button class="btn small primary" data-adm-cortar-sim style="background:var(--bad);border-color:var(--bad)">Cortar</button><button class="btn small" data-adm-nao>Cancelar</button>`;
+    else if (b.hasAttribute("data-adm-cortar-sim")) admFazer(() => admRpc("admin_cortar", { p_email: email }), "Acesso de " + email + " encerrado.");
+    else if (b.hasAttribute("data-adm-nao")) $("#admLista").innerHTML = admLinhas(admFiltrados());
+  };
 }
 async function contaApagarNuvem() {
   const c = await contaToken();
@@ -3553,9 +3671,9 @@ function render() {
   }
   const abaNav = S.tab === "novidades" ? "leiseca" : ["defensoria", "teses", "doutrina", "prova", "jogo", "metodos", "preparo", "caderno", "incidencia"].includes(S.tab) ? "sessao" : S.tab;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === abaNav)));
-  $("#goAjustes")?.setAttribute("aria-pressed", String(S.tab === "ajustes"));
+  $("#goAjustes")?.setAttribute("aria-pressed", String(S.tab === "ajustes" || S.tab === "admin"));
   setTimeout(bindMetodoMini, 0);
-  ({ hoje: renderHoje, sessao: renderSession, biblioteca: renderLib, novidades: renderNov, defensoria: renderDef, tesesstj: typeof renderTesesSTJ === "function" ? renderTesesSTJ : () => {}, informativos: typeof renderInformativos === "function" ? renderInformativos : () => {}, teses: renderTeses, prova: renderProva, simprova: renderSimProva, doutrina: renderDoutrina, estatisticas: renderStats, ajustes: renderAjustes, cronograma: typeof renderCronograma === "function" ? renderCronograma : () => {}, ouvir: renderOuvir, busca: renderBusca, preparo: renderPreparo, leiseca: renderLeiSeca, metodos: renderMetodos, jogo: renderJogo, caderno: renderCaderno, incidencia: typeof renderIncidencia === "function" ? renderIncidencia : () => {} })[S.tab]();
+  ({ hoje: renderHoje, sessao: renderSession, biblioteca: renderLib, novidades: renderNov, defensoria: renderDef, tesesstj: typeof renderTesesSTJ === "function" ? renderTesesSTJ : () => {}, informativos: typeof renderInformativos === "function" ? renderInformativos : () => {}, teses: renderTeses, prova: renderProva, simprova: renderSimProva, doutrina: renderDoutrina, estatisticas: renderStats, ajustes: renderAjustes, admin: typeof renderAdmin === "function" ? renderAdmin : () => {}, cronograma: typeof renderCronograma === "function" ? renderCronograma : () => {}, ouvir: renderOuvir, busca: renderBusca, preparo: renderPreparo, leiseca: renderLeiSeca, metodos: renderMetodos, jogo: renderJogo, caderno: renderCaderno, incidencia: typeof renderIncidencia === "function" ? renderIncidencia : () => {} })[S.tab]();
   updNavBadge();
   if (S.tab === "leiseca" || S.tab === "novidades") lsSeletor();
   esVoltar();
@@ -4644,7 +4762,7 @@ function renderAjustes() {
   const a = S.ajustes;
   $("#main").innerHTML = `
     <h2>Ajustes</h2>
-    ${(k => k && k.at ? `<div class="panel" id="ctTopo" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><span style="flex:1;min-width:0;overflow-wrap:anywhere">👤 <b>${esc(k.email || "")}</b></span><button class="btn small" id="ctSairTopo">Sair da conta</button></div>` : "")(contaCfg())}
+    ${(k => k && k.at ? `<div class="panel" id="ctTopo" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><span style="flex:1;min-width:0;overflow-wrap:anywhere">👤 <b>${esc(k.email || "")}</b></span><button class="btn small" id="admAbrir" hidden>Administração</button><button class="btn small" id="ctSairTopo">Sair da conta</button></div>` : "")(contaCfg())}
     <button class="btn small" id="ajMet" style="margin-bottom:10px">ℹ️ Como o app ajuda sua memória</button>
     ${mascotePicker()}
     <p class="sub">${S.mode === "db" || ultSync() != null ? "Ajustes e progresso ficam salvos neste aparelho e sincronizados com os seus outros aparelhos." : "Ajustes e progresso estão salvos só neste navegador. Para usar em outro aparelho, entre na sua conta em Sincronizar entre aparelhos."}</p>
@@ -4695,6 +4813,7 @@ function renderAjustes() {
   $("#exp").onclick = exportBackup;
   $("#privBtn").onclick = () => abrirLink(PRIVACY_URL);
   bindPwa(); bindSync();
+  admEntrada();
   $("#ctSairTopo")?.addEventListener("click", () => {   // confirmação ali mesmo, no topo (antes rolava até o fim da página e a pergunta ficava fora da vista)
   const p = $("#ctTopo"); p.style.display = "block";
   p.innerHTML = `<p style="margin:0 0 10px">Sair da conta neste aparelho? O app volta para a tela de entrada. O seu progresso continua salvo aqui e na nuvem.</p><div class="row"><button class="btn primary" id="ctTopoSim">Sair</button><button class="btn" id="ctTopoNao">Cancelar</button></div>`;

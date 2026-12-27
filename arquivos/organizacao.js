@@ -103,7 +103,7 @@
     // aba aberta que não está na barra: marca Estudar, de onde ela se abre
     const visiveis = [...tabs.querySelectorAll("button[role=tab]")].filter(b => !b.hidden);
     if (typeof S === "object" && S.tab && !visiveis.some(b => b.getAttribute("aria-selected") === "true")) {
-      const est = $o("#tab-sessao"); if (est && S.tab !== "ajustes" && S.tab !== "busca") est.setAttribute("aria-selected", "true");
+      const est = $o("#tab-sessao"); if (est && S.tab !== "ajustes" && S.tab !== "admin" && S.tab !== "busca") est.setAttribute("aria-selected", "true");
     }
   }
 
