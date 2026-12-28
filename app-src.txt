@@ -252,7 +252,7 @@ async function nativeLoad() {
 let _nsTimer = null;
 function nativeSave(now) {
   const F = plug("Filesystem"); if (!F) return; clearTimeout(_nsTimer);
-  const go = async () => { try { await F.writeFile({ path: NATIVE_FILE, data: localStorage.getItem(LS) || "", directory: "DOCUMENTS", encoding: "utf8" }); } catch (e) {} };
+  const go = async () => { try { await F.writeFile({ path: NATIVE_FILE, data: textoSalvo || localStorage.getItem(LS) || "", directory: "DOCUMENTS", encoding: "utf8" }); } catch (e) {} };
   if (now) go(); else _nsTimer = setTimeout(go, 800);
 }
 function b64ToBlob(b64, mime) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime }); }
@@ -280,6 +280,9 @@ async function manterTela(on) {
 }
 async function apagarTudo() {
   try { localStorage.removeItem(LS); localStorage.removeItem("revisao-dpe-chave"); } catch (e) {}
+  textoSalvo = "";
+  // se o IndexedDB não responder, fica um aviso no localStorage para a próxima abertura terminar de apagar
+  if (!(await noPrazo(gdbUsar("readwrite", s => s.clear())))) { try { localStorage.setItem(LS, JSON.stringify({ cards: {}, salvoEm: Date.now(), apagado: true })); } catch (e) {} }
   const F = plug("Filesystem"); if (F) { try { await F.deleteFile({ path: NATIVE_FILE, directory: "DOCUMENTS" }); } catch (e) {} }
   location.reload();
 }
@@ -3246,7 +3249,43 @@ const P = { ajustes: () => `data/users/${uid}/ajustes`, cards: d => `data/users/
 const LS = "revisao-dpe-v1";
 
 function setSave(txt) { $("#save").textContent = txt; }
-function localSave() { try { localStorage.setItem(LS, JSON.stringify({ ajustes: S.ajustes, cards: S.cards, logs: S.logs, flags: S.flags })); nativeSave(); lembreteSync(); setSave(lblLocal()); } catch (e) { setSave("sem onde salvar: exporte um backup"); } }
+// O progresso fica no IndexedDB (cabe muito mais que os ~5 MB do localStorage) e, enquanto for pequeno, também no localStorage:
+// são duas cópias, e uma versão antiga do app continua lendo a segunda. salvoEm diz qual é a mais nova.
+const GDB = "revisao-dpe", GLOJA = "progresso", GDB_ESPERA = 2500;
+const ESPELHO_MAX = 2000000;   // em caracteres: acima disso o localStorage fica para a conta e as preferências
+let gdbP = null, gdbLida = false, textoSalvo = "", carimbo = 0, apagado = false;
+function gdbAbrir() {
+  return gdbP ||= new Promise((ok, erro) => {
+    const r = indexedDB.open(GDB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(GLOJA);
+    r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); gdbP = null; }; d.onclose = () => { gdbP = null; }; ok(d); };
+    r.onerror = () => erro(r.error);
+  });
+}
+async function gdbUsar(modo, fn) {
+  for (let tentativa = 0; ; tentativa++) {
+    try {
+      const d = await gdbAbrir();
+      return await new Promise((ok, erro) => { const t = d.transaction(GLOJA, modo), r = fn(t.objectStore(GLOJA)); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => erro(t.error); });
+    } catch (e) { gdbP = null; if (tentativa) throw e; }   // o iPhone derruba a conexão em segundo plano: reabre e tenta mais uma vez
+  }
+}
+// { v } se terminou a tempo; null se falhou ou demorou (o Safari às vezes não responde ao abrir o banco)
+const noPrazo = p => Promise.race([p.then(v => ({ v }), () => null), new Promise(r => setTimeout(r, GDB_ESPERA, null))]);
+const gdbGravar = () => gdbUsar("readwrite", s => s.put(textoSalvo, "atual"));   // lê textoSalvo na hora: uma nova tentativa nunca grava texto velho
+function espelhar() { try { localStorage.setItem(LS, textoSalvo); return true; } catch (e) { return false; } }
+function localSave() {
+  const fim = ok => setSave(ok ? lblLocal() : "sem onde salvar: exporte um backup");
+  try {
+    carimbo = Math.max(Date.now(), carimbo + 1);
+    // parcial: o IndexedDB não foi lido nesta abertura, então pode haver lá progresso que falta aqui
+    textoSalvo = JSON.stringify({ ajustes: S.ajustes, cards: S.cards, logs: S.logs, flags: S.flags, salvoEm: carimbo, ...(gdbLida ? {} : { parcial: true }), ...(apagado ? { apagado: true } : {}) });
+    const espelhou = (!gdbLida || textoSalvo.length <= ESPELHO_MAX) && espelhar();
+    if (espelhou || !gdbLida) fim(espelhou);
+    if (gdbLida) gdbGravar().then(() => { if (!espelhou) fim(true); }, () => { if (!espelhou) fim(espelhar()); });
+    nativeSave(); lembreteSync();
+  } catch (e) { fim(false); }
+}
 function cardsOf(d) { return Object.fromEntries(Object.entries(S.cards).filter(([id]) => ((byId[id] || {}).disc || "pi") === d)); }
 function cleanCards(o) { const out = {}; for (const [k, v] of Object.entries(o || {})) if (v && typeof v.s === "number") out[k] = { ...v }; return out; }
 // progresso vindo de fora (backup importado, GitHub, nuvem): descarta o que tem formato errado antes de mesclar ou aplicar
@@ -3264,7 +3303,50 @@ function limparProgresso(d) {
   if (objPuro(d.flags)) for (const [id, v] of Object.entries(d.flags)) if (objPuro(v)) flags[id] = v;
   return { ...d, cards: cleanCards(d.cards), logs, flags, ajustes: aj };
 }
-function localLoad() { try { const j = JSON.parse(localStorage.getItem(LS) || "null"); if (j) Object.assign(S, { ajustes: { ...DEFAULTS, ...j.ajustes }, cards: cleanCards(j.cards), logs: j.logs || {}, flags: j.flags || {} }); } catch (e) {} }
+const lerProgresso = t => { try { const j = JSON.parse(t || "null"); return objPuro(j) ? j : null; } catch (e) { return null; } };
+// hora da cópia; a de uma versão antiga do app não tem salvoEm, e aí vale a última resposta ou mudança de ajuste
+function horaDaCopia(j) {
+  if (j.salvoEm) return j.salvoEm;
+  let h = +(j.ajustes || {}).atualizadoEm || 0;
+  for (const m of Object.values(j.logs || {})) for (const e of Object.values(m || {})) h = Math.max(h, +(e || [])[0] || 0);
+  return h;
+}
+function escolherCopia(ls, db) {
+  if (!ls || !db) return ls || db;
+  if (ls.apagado) return ls;
+  if (ls.parcial) return mesclar(limparProgresso(ls), limparProgresso(db));
+  return horaDaCopia(db) > horaDaCopia(ls) ? db : ls;
+}
+// leva para o IndexedDB o que ele não tem; na primeira vez guarda também uma cópia intocada do que havia antes
+function gdbAtualizar(bruto, primeira, limpar) {
+  return gdbUsar("readwrite", s => { if (limpar) s.clear(); if (primeira && bruto) s.put(bruto, "antes-da-migracao"); return s.put(textoSalvo, "atual"); }).catch(() => {});
+}
+async function localLoad() {
+  let bruto = null; try { bruto = localStorage.getItem(LS); } catch (e) {}
+  const ls = lerProgresso(bruto), leitura = gdbUsar("readonly", s => s.get("atual"));
+  const r = await noPrazo(leitura), db = r && lerProgresso(r.v), j = escolherCopia(ls, db);
+  if (j) Object.assign(S, { ajustes: { ...DEFAULTS, ...j.ajustes }, cards: cleanCards(j.cards), logs: j.logs || {}, flags: j.flags || {} });
+  carimbo = Math.max((ls || {}).salvoEm || 0, (db || {}).salvoEm || 0); apagado = !!(ls && ls.apagado);
+  if (!r) { leitura.then(t => gdbChegouTarde(ls, lerProgresso(t))).catch(() => {}); return; }
+  gdbLida = true; const limpar = apagado; apagado = false;
+  if (db && j === db) textoSalvo = r.v;
+  if (bruto && j !== db) {
+    const { parcial, apagado: _a, ...limpo } = j || {}; textoSalvo = JSON.stringify({ ...limpo, salvoEm: limpo.salvoEm || horaDaCopia(limpo) || 1 });
+    gdbAtualizar(bruto, r.v == null && !limpar, limpar);
+  }
+}
+// o app abriu sem esperar o IndexedDB; quando a leitura chega, junta o que estava lá com o que foi feito nesse meio-tempo
+async function gdbChegouTarde(ls, db) {
+  if (S.mode !== "local") return;
+  const limpar = apagado; gdbLida = true; apagado = false;
+  if (limpar) await gdbUsar("readwrite", s => s.clear()).catch(() => {});
+  if (!limpar && db && (!ls || ls.parcial || horaDaCopia(db) > horaDaCopia(ls))) { aplicarMesclado(mesclar(limparProgresso(S), limparProgresso(db))); if (!estudoEmAndamento()) render(); }
+  else localSave();
+}
+// pede ao navegador para não apagar os dados quando faltar espaço; o Firefox fica de fora porque abriria uma pergunta na tela
+async function pedirPersistencia() {
+  try { const a = navigator.storage; if (isNative() || /firefox/i.test(navigator.userAgent) || !a || !a.persist) return; if (!(await a.persisted())) await a.persist(); } catch (e) {}
+}
 
 function queue(kind, key, val, month) {
   if (kind === "cards") pending.cards[key] = val;
@@ -3320,8 +3402,8 @@ async function boot() {
   if (isNative()) await nativeLoad();
   if (db && uid) {
     try { await loadFromDb(); S.mode = "db"; setSave("salvo na sua conta"); }
-    catch (e) { S.mode = "local"; localLoad(); setSave(lblLocal()); }
-  } else { S.mode = "local"; localLoad(); setSave(lblLocal()); }
+    catch (e) { S.mode = "local"; await localLoad(); setSave(lblLocal()); pedirPersistencia(); }
+  } else { S.mode = "local"; await localLoad(); setSave(lblLocal()); pedirPersistencia(); }
   ensureAj(); applyMeus(); checkConq(true);
   render(); onboarding(); lembreteSync(); acaoUrl(); contaDoLink(); setTimeout(() => sincronizarSuave(true), 1200);
 }

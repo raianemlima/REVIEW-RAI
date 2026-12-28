@@ -18,7 +18,7 @@ const linha = prefixo => { const a = app.indexOf(prefixo); assert.ok(a >= 0, pre
 const ctx = vm.createContext({});
 vm.runInContext([
   linha("function cleanCards("),
-  trecho("const objPuro", "function localLoad"),
+  trecho("const objPuro", "const lerProgresso"),
   linha("function cadMesclar("),
   trecho("function mesclar(", "function aplicarMesclado"),
   "this.limparProgresso = limparProgresso; this.mesclar = mesclar;",

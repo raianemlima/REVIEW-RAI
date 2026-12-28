@@ -32,6 +32,10 @@ Depois de instalado, o app tem ícone da fênix, abre em tela cheia (sem a barra
 - Se um dia você quiser notificação push de verdade no iPhone, dá para ligar um serviço gratuito de envio (por exemplo, um Cloudflare Worker). Isso exige criar uma conta e guardar uma chave. Me peça que eu preparo.
 
 ## Limites de armazenamento
+O app guarda o progresso no **IndexedDB** (espaço maior do navegador) e, enquanto o histórico for pequeno (até 2 milhões de caracteres), mantém um espelho no **localStorage**. Ao abrir, usa a cópia mais nova; se uma se perder, a outra repõe. Na primeira abertura depois da mudança, o progresso que já existia também fica numa cópia intocada (chave `antes-da-migracao`). "Apagar todos os dados deste aparelho" remove todas as cópias.
+
+O app também pede ao navegador para não apagar os dados quando faltar espaço. O Chrome, o Edge e o Safari decidem sozinhos, sem perguntar; no Firefox o pedido não é feito, porque abriria uma pergunta na tela.
+
 O progresso fica no navegador do aparelho. Se você **limpar os dados do navegador** ou **remover o app**, perde o progresso. O iOS também pode apagar dados de sites que ficam muito tempo sem uso (quando o app não está instalado). Por isso: instale o app e faça um **backup** de vez em quando (Ajustes → Backup).
 
 ## Atualizar
