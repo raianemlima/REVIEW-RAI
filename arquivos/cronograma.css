@@ -132,3 +132,14 @@ html[data-rd-design="figma"] body.rd-shell .cr-form select { box-sizing:border-b
 .cr-concluir-btn { display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:4px 14px 4px 10px; min-height:40px; margin:2px 0 4px; background:var(--surface); cursor:pointer; }
 .cr-feito .cr-concluir-btn { background:var(--ok-soft); border-color:var(--ok); color:var(--ok); font-weight:600; }
 .cr-tarefa .cr-material > summary { font-size:.85rem; color:var(--accent); }
+
+/* Dias perdidos: replanejar os assuntos atrasados até a prova */
+.cr-replano { margin:0 0 14px; }
+.cr-replano .row { margin-top:12px; flex-wrap:wrap; }
+.cr-aviso { margin-top:10px; padding:12px 14px; border-left:3px solid var(--bad); border-radius:0 12px 12px 0; background:var(--bg); }
+.cr-aviso p { margin:5px 0 0; font-size:.9rem; line-height:1.5; }
+.cr-fora summary { cursor:pointer; padding:10px 0; min-height:24px; font-weight:600; }
+.cr-fora ul { margin:4px 0 10px; padding-left:20px; }
+.cr-fora li { font-size:.88rem; line-height:1.5; overflow-wrap:anywhere; }
+.cr-atraso { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:8px 0; padding:10px 14px; border-left:3px solid var(--bad); border-radius:0 12px 12px 0; background:var(--bg); font-size:.9rem; line-height:1.45; }
+.cr-atraso b { display:inline; margin:0; }
