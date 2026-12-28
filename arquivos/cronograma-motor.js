@@ -193,5 +193,21 @@
     const gLei = (l) => { const t = top(l), cit = t.filter(x => x.motivo === 'lei citada no edital').slice(0, 12); return { total: l.length, itens: [...cit, ...t.filter(x => !cit.includes(x))].slice(0, Math.max(limite, cit.length)) }; };
     return { tema: g(tema), lei: gLei(lei), juris: g(juris), questoes: g(questoes), termos: q.tit.slice(0, 4), assunto: titulo.trim().replace(/[.;:,]+$/, ''), leisCitadas: q.nums, total: tema.length + lei.length + juris.length + questoes.length };
   }
-  root.DPE_CRONOGRAMA_MOTOR = { gerarAgenda, obterDisciplinas, chaveTopico, materiais, relacionarConteudo, cartoesDoAssunto };
+  // julgados que ficam fora do baralho (Informativos STF/STJ e Jurisprudência em Teses do STJ): mesmo critério das teses
+  // e súmulas; usado na publicação para gravar o índice arquivos/cronograma-juris.json. lista: [{k, ramo, texto, cabeca?}]
+  const _cacheJul = new WeakMap();
+  function relacionarJulgados(lista, consulta, limite = 4) {
+    let idx = _cacheJul.get(lista); if (!idx) { idx = arr(lista).map(x => ({ x, p: prep(x.texto || ''), c: x.cabeca ? prep(x.cabeca) : null })); _cacheJul.set(lista, idx); }
+    const c = consulta || {}, { q } = montarConsulta(c), nomes = arr(c.discNomes).map(semDireito).filter(Boolean);
+    const memo = new Map(), ramoOk = r => { if (!memo.has(r)) memo.set(r, ramoCompativel(r, nomes)); return memo.get(r); };
+    const out = [];
+    for (const it of idx) {
+      const discOk = ramoOk(it.x.ramo || ''), a = avaliar(it.p, q);
+      // o assunto no título do julgado (ou da edição) vale mais que no corpo da tese
+      if (aceita(a, q, discOk)) out.push({ k: it.x.k, s: pontos(a, discOk) + (it.c ? avaliar(it.c, q).tit * 10 : 0), motivo: a.ref ? 'precedente citado' : a.lei ? 'mesma lei' : 'mesmo assunto' });
+    }
+    out.sort((a, b) => b.s - a.s || String(a.k).localeCompare(String(b.k)));
+    return { total: out.length, itens: out.slice(0, limite) };
+  }
+  root.DPE_CRONOGRAMA_MOTOR = { gerarAgenda, obterDisciplinas, chaveTopico, materiais, relacionarConteudo, cartoesDoAssunto, relacionarJulgados };
 })(typeof window !== 'undefined' ? window : globalThis);
