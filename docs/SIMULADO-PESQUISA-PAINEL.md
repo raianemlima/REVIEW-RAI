@@ -27,6 +27,17 @@ Três recursos que conversam entre si e usam o edital padrão do app (DPE/RN, `r
 - Na visão geral, súmulas e temas vinculantes vêm antes dos julgados; os botões de base filtram e mostram a contagem. Sem rede, as bases locais respondem e as demais avisam que ainda não foram baixadas.
 - A tela das 281 edições da Jurisprudência em Teses do STJ dividia o id `teses` com "Teses dos tribunais" e estava inalcançável; agora tem a rota `tesesstj` e atalho em Estudar.
 
+### Siglas, sinônimos e erro de digitação
+
+O bloco "busca inteligente" do `app-src.txt` (`bs…`) serve a Pesquisar, Informativos, Teses STJ, Teses dos tribunais, Doutrina, Biblioteca, Glossário e Quadros. É só código e dicionário: funciona sem rede.
+
+- **Siglas** (`BS_SIGLAS`): "HC" vale como palavra inteira e também acha "habeas corpus". As de classe de processo (HC, REsp, ADI) só valem da sigla para o nome; as que são palavra comum em minúsculas (RE, AI, ED) só valem em maiúsculas.
+- **Sinônimos**: `BS_IGUAIS` vale em todos os sentidos (insignificância e bagatela); `BS_SINONIMOS`, só do jeito de falar para o termo oficial ("comida" procura "alimento"). O que foi digitado continua valendo.
+- **Erro de digitação** (`bsCorrige`): só a palavra de 4 letras ou mais que não existe em lugar nenhum da base é trocada pela mais parecida (uma letra de diferença; duas, a partir de 8 letras). A tela avisa: "Não achei “preventva”. Mostrando resultados para “preventiva”.". Uma palavra certa que a base não tem também pode ser trocada por uma parecida; por isso o aviso.
+- **Número de lei** com ou sem ponto: "11343" e "11.343" dão o mesmo resultado.
+- **Para acrescentar um termo**, edite uma das três listas. `tests/busca-inteligente.test.mjs` confere que o destino existe nas bases públicas e que os atalhos do Cronograma continuam achando o julgado de origem.
+- Fora desta busca: Lei seca, Caderno e o filtro de assuntos do Cronograma.
+
 ### Base de súmulas (`arquivos/sumulas/sumulas.json`)
 
 - **1.474 súmulas**, só de fonte oficial: 736 do STF, 62 vinculantes (a 30 foi aprovada e nunca publicada: o portal diz "pendente de publicação") e 676 do STJ. Cada uma tem número, enunciado, data (ISO), a referência da data (`ref`: sessão plenária, publicação no DJE ou órgão e data do julgamento), a situação quando o tribunal marca (`cancelada`, `revogada`, `superada`, `alterada`) e a nota oficial (`obs`: quem cancelou, quando, a redação anterior).

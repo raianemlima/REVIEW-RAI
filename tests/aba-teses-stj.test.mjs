@@ -6,6 +6,8 @@ import { JSDOM } from "jsdom";
 const raiz = new URL("../", import.meta.url);
 const ler = p => readFileSync(new URL(p, raiz), "utf8");
 const aba = ler("ferramentas/ajustes/aba_teses_stj/aba.js");
+// a busca é comum às telas do app e mora no app-src.txt
+const codigo = ler("app-src.txt"), busca = codigo.slice(codigo.indexOf("// ===================== busca inteligente"), codigo.indexOf("// ===================== fim da busca inteligente"));
 const PASTA = "arquivos/jurisprudencia-em-teses/";
 
 // ambiente mínimo do app: helpers globais, estado e fetch lendo os dados do disco
@@ -24,7 +26,7 @@ function ambiente() {
     try { const txt = readFileSync(new URL(String(url), raiz), "utf8"); return { ok: true, status: 200, json: async () => JSON.parse(txt) }; }
     catch { return { ok: false, status: 404 }; }
   };
-  w.eval(helpers + aba + "\nwindow.renderTesesSTJ = renderTesesSTJ; window.getS = () => S;");
+  w.eval(helpers + busca + aba + "\nwindow.renderTesesSTJ = renderTesesSTJ; window.getS = () => S;");
   return w;
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));

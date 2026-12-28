@@ -46,9 +46,9 @@ async function renderTesesSTJ() {
   try { for (const a of arqs) todas = todas.concat(await tesJson(a)); }
   catch (e) { $("#main").innerHTML = `<h2>Teses STJ</h2><p class="sub">Não foi possível carregar os dados agora. Tente de novo com internet.</p>`; return; }
   todas.sort((a, b) => (b.data || "").localeCompare(a.data || "") || b.edicao - a.edicao);
-  const lidos = tesLidos(), palavras = norm(F.q).split(" ").filter(Boolean);
-  const lista = todas.filter(e => (!F.nao || !lidos["ed" + e.edicao])
-    && (!palavras.length || (t => palavras.every(w => t.includes(w)))(norm([e.titulo, e.ramo, ...e.teses.flatMap(t => [t.texto, ...Object.values(t.julgados).flat()])].join(" ")))));
+  const lidos = tesLidos();
+  const { itens: lista, aviso } = bsFiltrar(F.q, todas.filter(e => !F.nao || !lidos["ed" + e.edicao]),
+    e => [e.titulo, e.ramo, ...e.teses.flatMap(t => [t.texto, ...Object.values(t.julgados).flat()])].join(" "), { base: todas, nome: `tes ${F.ramo}` });
   const mostra = lista.slice(0, F.n);
   const nT = _tesIndice.reduce((s, i) => s + i.teses, 0), nJ = _tesIndice.reduce((s, i) => s + i.julgados, 0);
   $("#main").innerHTML = `
@@ -61,6 +61,7 @@ async function renderTesesSTJ() {
       <label><input type="checkbox" id="tesNao" ${F.nao ? "checked" : ""}> só não lidas</label>
     </div>
     <p class="tes-cont" aria-live="polite">${plural(lista.length, "edição", "edições")}</p>
+    ${aviso}
     <div class="tes-lista">${mostra.map(e => tesCard(e, lidos, F.abertos)).join("") || `<p class="sub">Nada com esses filtros.</p>`}</div>
     ${lista.length > mostra.length ? `<p style="text-align:center"><button class="btn" id="tesMais">Mostrar mais (${lista.length - mostra.length})</button></p>` : ""}
     <p class="src">Fonte: Jurisprudência em Teses do STJ (processo.stj.jus.br/SCON/jt). Texto oficial, sem alteração de conteúdo.</p>`;

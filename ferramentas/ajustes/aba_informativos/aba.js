@@ -86,9 +86,9 @@ async function renderInformativos() {
   catch (e) { $("#main").innerHTML = `<h2>Informativos</h2><p class="sub">Não foi possível carregar os dados agora. Tente de novo com internet.</p>`; return; }
   todos.sort((a, b) => (b.data || "").localeCompare(a.data || "") || b.info - a.info);
   const areas = [...new Set(todos.flatMap(x => x.areas))].sort((a, b) => a.localeCompare(b, "pt"));
-  const lidos = infLidos(), palavras = norm(F.q).split(" ").filter(Boolean);
-  const lista = todos.filter(x => (!F.area || x.areas.includes(F.area)) && (!F.tese || x.tese) && (!F.nao || !lidos[x.id])
-    && (!palavras.length || (t => palavras.every(w => t.includes(w)))(norm([x.titulo, x.tese, x.resumo, x.processo, x.ramo, x.extra].join(" ")))));
+  const lidos = infLidos();
+  const { itens: lista, aviso } = bsFiltrar(F.q, todos.filter(x => (!F.area || x.areas.includes(F.area)) && (!F.tese || x.tese) && (!F.nao || !lidos[x.id])),
+    x => [x.titulo, x.tese, x.resumo, x.processo, x.ramo, x.extra].join(" "), { base: todos, nome: `inf ${F.trib} ${F.ano}` });
   const mostra = lista.slice(0, F.n);
   const n = (t) => _infIndice.filter(i => i.tribunal === t).reduce((s, i) => s + i.itens, 0);
   $("#main").innerHTML = `
@@ -104,6 +104,7 @@ async function renderInformativos() {
       <label><input type="checkbox" id="infNao" ${F.nao ? "checked" : ""}> só não lidos</label>
     </div>
     <p class="inf-cont" aria-live="polite">${plural(lista.length, "julgado", "julgados")}</p>
+    ${aviso}
     <div class="inf-lista">${mostra.map(x => infCard(x, lidos)).join("") || `<p class="sub">Nada com esses filtros.</p>`}</div>
     ${lista.length > mostra.length ? `<p style="text-align:center"><button class="btn" id="infMais">Mostrar mais (${lista.length - mostra.length})</button></p>` : ""}
     <p class="src">Fontes: Informativo do STF (portal.stf.jus.br) e Informativo de Jurisprudência do STJ (processo.stj.jus.br). Resumos oficiais, sem alteração de conteúdo.</p>`;

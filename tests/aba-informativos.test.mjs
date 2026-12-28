@@ -7,6 +7,8 @@ import { JSDOM } from "jsdom";
 const raiz = new URL("../", import.meta.url);
 const ler = p => readFileSync(new URL(p, raiz), "utf8");
 const aba = ler("ferramentas/ajustes/aba_informativos/aba.js");
+// a busca é comum às telas do app e mora no app-src.txt
+const codigo = ler("app-src.txt"), busca = codigo.slice(codigo.indexOf("// ===================== busca inteligente"), codigo.indexOf("// ===================== fim da busca inteligente"));
 
 // ambiente mínimo do app: helpers globais, estado e fetch lendo arquivos/informativos do disco
 function ambiente() {
@@ -25,7 +27,7 @@ function ambiente() {
     try { const txt = readFileSync(new URL("arquivos/informativos/" + nome, raiz), "utf8"); return { ok: true, status: 200, json: async () => JSON.parse(txt) }; }
     catch { return { ok: false, status: 404 }; }
   };
-  w.eval(helpers + aba + "\nwindow.renderInformativos = renderInformativos; window.infAreas = infAreas; window.getS = () => S; window.infJunta = infJunta; window.infMarcar = infMarcar;");
+  w.eval(helpers + busca + aba + "\nwindow.renderInformativos = renderInformativos; window.infAreas = infAreas; window.getS = () => S; window.infJunta = infJunta; window.infMarcar = infMarcar;");
   return w;
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
