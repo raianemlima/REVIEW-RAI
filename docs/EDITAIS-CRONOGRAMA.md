@@ -117,13 +117,14 @@ Critérios: título do assunto (sem numeração e subitens) reduzido a raízes d
 
 ### Informativos e Jurisprudência em Teses no Cronograma
 
-Os Informativos (22,9 MB, desde 2019) e a Jurisprudência em Teses do STJ (2,7 MB) só baixam quando a aba abre, então a ligação com os assuntos é calculada antes, com o mesmo critério das teses e súmulas (`relacionarJulgados` em `arquivos/cronograma-motor.js`), comparando o assunto com o título, a tese e o processo de cada julgado (sem o resumo, que trazia falsos acertos) e dando mais peso ao assunto no título. O resultado fica em `arquivos/cronograma-juris.json` (~1 MB, cerca de 280 KB compactado: total por assunto e os 3 primeiros julgados), que o Cronograma baixa uma vez e o service worker guarda.
+Os Informativos (22,9 MB, desde 2019) e a Jurisprudência em Teses do STJ (2,7 MB) só baixam quando a aba abre, então a ligação com os assuntos é calculada na publicação, sem serviço externo e sem peso no celular. O resultado fica em `arquivos/cronograma-juris.json` (cerca de 850 KB: total por assunto e os 3 primeiros julgados), que o Cronograma baixa uma vez e o service worker guarda.
 
-- Gerar: `node ferramentas/conteudo/cronograma_juris.mjs` (cerca de 1 minuto e meio). A publicação gera de novo a cada push, então o índice acompanha informativos, teses e editais novos. `--checar` só confere se o arquivo está em dia.
+**Como liga** (`ferramentas/conteudo/ligacao_sentido.mjs`): aprende o vocabulário com os próprios julgados e editais (análise semântica latente), divide o assunto em título e subitens e compara cada ponto com o título e a tese do julgado por sentido, peso das palavras e expressões em comum. Siglas e números de lei valem pelo tema (Lei 9.099 = juizados especiais). Matéria diferente exige mais evidência. Abaixo do limite de confiança (`LIMITE`), o assunto fica sem julgado: é melhor não mostrar do que mostrar um errado.
+
+- Gerar: `node ferramentas/conteudo/cronograma_juris.mjs` (cerca de 40 segundos). A publicação gera de novo a cada push, então o índice acompanha informativos, teses e editais novos. `--checar` só confere se o arquivo está em dia.
 - Sem o índice (primeira abertura sem internet), o Cronograma mostra só o conteúdo do baralho.
-- Em 28/12/2026, com os Informativos desde 2019 e o edital da DPE/RN: 4.236 de 6.059 assuntos (70%) têm julgados ligados, 201 de 289 na DPE/RN.
 - Processo em segredo de justiça não tem número: nesses julgados o botão busca pelo começo do título.
-- Cobertura medida em 21/12/2026, antes dessa ampliação, com as fontes públicas (sem os cartões cifrados do baralho): assuntos com alguma súmula ou julgado passaram de 38% para 69% (3.864 de 5.976 ganharam julgados). Restam 1.832 sem nada, 146 deles em matérias sem jurisprudência típica (Português, História, Geografia etc.); os demais concentram-se em Difusos e Coletivos, Civil, Direitos Humanos e Processo Penal.
-- Precisão numa amostra (21/12/2026) de 40 assuntos: o primeiro julgado era pertinente em cerca de 27, fraco em 5 e errado em 8. Os erros vêm de títulos de uma palavra ambígua ("Recursos" do processo × destinação de recursos). É busca por correspondência, não curadoria.
+- Pertinência do primeiro julgado, em 28/12/2026, lida pelo Claude por título e tese em 60 assuntos sorteados entre os que tinham julgado: com a ligação antiga, por palavras, 24 pertinentes, 13 fracos e 23 errados; com a nova, 42 pertinentes, 3 fracos, 2 errados e 13 assuntos sem julgado (um deles tinha um pertinente antes). A leitura não foi revisada por um jurista.
+- Cobertura: 3.747 de 6.059 assuntos (62%) têm julgado; eram 4.236 (70%), com muitos errados. Na DPE/RN, 175 de 289.
 
 Teste: `tests/cronograma-juris.test.mjs`.
