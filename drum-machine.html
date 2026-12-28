@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111313">
+  <meta name="description" content="A tiny browser-based drum machine. Make a beat, press play, and make it yours.">
+  <title>Pulse — Browser Drum Machine</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="drum-machine.css">
+  <script src="drum-machine.js" defer></script>
+</head>
+<body>
+  <main class="machine">
+    <header class="topbar">
+      <a class="wordmark" href="index.html" aria-label="Review DPE home"><span class="brand-mark" aria-hidden="true">R</span> pulse<span class="wordmark-dot">.</span></a>
+      <span class="top-note"><i aria-hidden="true"></i> YOUR BROWSER IS THE STUDIO</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">A LITTLE RHYTHM MACHINE</p>
+        <h1 id="page-title">Make a beat.<br><span>Find your pulse.</span></h1>
+      </div>
+      <p class="intro-copy">Four sounds. Sixteen steps. No downloads, no fuss — just tap a pattern and press play.</p>
+    </section>
+
+    <section class="workstation" aria-label="Drum machine">
+      <div class="transport">
+        <div class="transport-left">
+          <button class="play-button" id="play" type="button" aria-label="Play pattern" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8v12.4L18 12 8 5.8Z"/></svg>
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button class="reset-button" id="clear" type="button">Clear pattern</button>
+        </div>
+        <div class="tempo-control">
+          <span class="control-label">TEMPO</span>
+          <div class="tempo-readout">
+            <button type="button" id="tempo-down" aria-label="Decrease tempo">−</button>
+            <label class="sr-only" for="tempo">Tempo in beats per minute</label>
+            <input id="tempo" type="number" min="60" max="180" value="112" inputmode="numeric">
+            <span class="bpm">BPM</span>
+            <button type="button" id="tempo-up" aria-label="Increase tempo">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sequencer-heading">
+        <div class="section-title"><span class="live-dot" aria-hidden="true"></span><h2>Step sequencer</h2></div>
+        <p class="scroll-hint">Scroll to see all 16 steps <span aria-hidden="true">→</span></p>
+      </div>
+
+      <div class="grid-scroll" tabindex="0" aria-label="Scrollable 16-step drum pattern">
+        <div class="sequencer" id="sequencer" role="group" aria-label="Drum pattern, 16 steps">
+          <div class="grid-corner">SOUND</div>
+          <div class="step-number">01</div><div class="step-number">02</div><div class="step-number">03</div><div class="step-number">04</div>
+          <div class="step-number">05</div><div class="step-number">06</div><div class="step-number">07</div><div class="step-number">08</div>
+          <div class="step-number">09</div><div class="step-number">10</div><div class="step-number">11</div><div class="step-number">12</div>
+          <div class="step-number">13</div><div class="step-number">14</div><div class="step-number">15</div><div class="step-number">16</div>
+          <div class="beat-label kick-label"><span class="sound-symbol" aria-hidden="true">K</span><span><b>Kick</b><small>LOW / A</small></span></div>
+          <div class="step-row" data-track="kick"></div>
+          <div class="beat-label snare-label"><span class="sound-symbol" aria-hidden="true">S</span><span><b>Snare</b><small>SNAP / S</small></span></div>
+          <div class="step-row" data-track="snare"></div>
+          <div class="beat-label clap-label"><span class="sound-symbol" aria-hidden="true">C</span><span><b>Clap</b><small>CLAP / D</small></span></div>
+          <div class="step-row" data-track="clap"></div>
+          <div class="beat-label hat-label"><span class="sound-symbol" aria-hidden="true">H</span><span><b>Hi-hat</b><small>TICK / F</small></span></div>
+          <div class="step-row" data-track="hat"></div>
+        </div>
+      </div>
+
+      <div class="studio-controls">
+        <div class="swing-control">
+          <div class="control-heading"><label for="swing">Swing</label><output id="swing-value" for="swing">0%</output></div>
+          <input id="swing" type="range" min="0" max="60" value="0">
+          <p>Give the groove a little lean.</p>
+        </div>
+        <div class="volume-control">
+          <div class="control-heading"><label for="volume">Master</label><output id="volume-value" for="volume">80%</output></div>
+          <input id="volume" type="range" min="0" max="100" value="80">
+          <p>Overall output level.</p>
+        </div>
+        <button class="shuffle-button" id="randomize" type="button"><span aria-hidden="true">↻</span> Surprise me</button>
+      </div>
+
+      <div class="bottomline">
+        <span class="save-state" id="save-state" role="status">Pattern saves automatically</span>
+        <span class="shortcut-note">Tap a step to toggle it <span aria-hidden="true">·</span> A S D F to play sounds</span>
+      </div>
+      <p class="error-message" id="error-message" role="alert" hidden></p>
+    </section>
+
+    <footer><span>Made for the joy of a good groove.</span><span class="footer-stamp">PULSE / 001</span></footer>
+  </main>
+</body>
+</html>
