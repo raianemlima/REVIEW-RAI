@@ -207,6 +207,7 @@
       passos.push({ rot: "Questões", tit: "Prática do dia", est: "" });
       rot.insertAdjacentHTML("beforeend", `<ol class="hd-trilho" aria-label="Roteiro de hoje">${passos.map(p => `<li class="${p.est}" title="${escO(p.tit)}"><span class="hd-no" aria-hidden="true">${p.est === "feito" ? ic("check") : p.est === "agora" ? ic("bolt") : ""}</span><span class="hd-rot">${escO(p.rot)}</span><span class="rd-sr">${p.est === "feito" ? " (feito)" : p.est === "agora" ? " (agora)" : ""}</span></li>`).join("")}</ol>`);
     }
+    const atraso = guia.querySelector("#crAtraso"); if (atraso) rot.appendChild(atraso);   // à vista: "O dia inteiro" vem recolhido
     if (m && m.diaDaProva) rot.insertAdjacentHTML("beforeend", `<p class="hd-fase"><b>Hoje é o dia da prova.</b> <span>Confira o local, leve caneta preta de material transparente e não deixe questão em branco.</span></p>`);
     else if (m && m.fase) rot.insertAdjacentHTML("beforeend", `<p class="hd-fase"><b>Fase ${m.fase.n} de ${m.fase.total} · ${escO(m.fase.nome)}</b> <span>até ${escO(m.fase.ate)}. ${escO(m.fase.foco)}</span></p>`);
     if (!ag.ativo && m && typeof window.DPE_PLANO_RAPIDO === "function") {

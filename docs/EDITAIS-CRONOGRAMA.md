@@ -36,6 +36,20 @@ Percentuais orientam **prioridade aproximada de visitas**. A visita mínima a ca
 
 A sequência automática percorre os assuntos antes de voltar ao início. Uma escolha manual entra nessa sequência, evitando repetição automática precoce. Repetir manualmente um assunto ainda não concluído continua sendo possível. O horizonte navegável atual é de 52 semanas.
 
+## Dias perdidos: replanejar até a prova
+
+O rodízio segue o calendário: um assunto que passou do dia sem ser marcado como estudado fica para trás. Quando isso acontece, o **Hoje** avisa quantos assuntos estão atrasados e o **Cronograma** mostra o quadro **Dias perdidos**, com o botão **Replanejar até a prova**.
+
+- Todos os assuntos ainda não estudados (atrasados e futuros) são redistribuídos de hoje até a véspera da prova. Se algum assunto de hoje já foi estudado, hoje fica como está e a redistribuição começa amanhã.
+- Quando nem tudo cabe, os blocos são repartidos pelo peso de cada matéria. O quadro lista o que ficou sem dia e estima as horas por semana que resolveriam. Dentro da matéria vale a ordem do edital, não uma medida de incidência.
+- Quando sobra tempo, os blocos finais viram revisita.
+- O que já foi estudado, os cartões e o FSRS não mudam. Os dias passados ficam registrados como estavam.
+- As trocas manuais de assunto em blocos futuros são desfeitas ao replanejar; as feitas depois valem.
+- Mudar horas, dias, matérias ou percentuais e salvar refaz a distribuição. **Voltar ao rodízio comum** desfaz o replanejamento.
+- A data é a de Ajustes ou, sem ela, a prevista no edital (hoje só a DPE/RN). Sem data, o quadro pede que ela seja informada.
+
+O plano salvo ganha `replano` (`em`, `desde`, `ate`, `fila`, `passado`) e `desdeDia`, a data de ativação. Planos antigos, sem esses campos, continuam iguais. Testes: `tests/cronograma-replanejar.test.mjs`.
+
 ## O que estudar em cada bloco
 
 Expanda **Assunto completo e materiais**. O bloco começa por **Já temos na plataforma**, com os cartões relacionados encontrados na Biblioteca, seus temas e uma prévia da pergunta. Use **Abrir estes conteúdos na Biblioteca** para consultar respostas, explicações, notas e situação de revisão dentro do app. Se não houver correspondência específica, o bloco informa essa lacuna e oferece a disciplina para consulta ampla na Biblioteca.

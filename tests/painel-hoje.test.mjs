@@ -97,6 +97,16 @@ test("com plano: linha do tempo dos assuntos, próximo passo com as questões da
   } finally { a.close(); }
 });
 
+test("assuntos atrasados: o aviso fica à vista no roteiro, fora do dia recolhido, e leva ao replanejamento", async () => {
+  const a = ambiente();
+  try {
+    a.run('window.DPE_PLANO_RAPIDO("rn-2026", { horasSemana: 21, dias: [1, 2, 3, 4, 5, 6, 7] }); { const c = S.ajustes.cronograma, d = new Date(c.inicio + "T12:00:00"); d.setDate(d.getDate() - 14); c.inicio = isoLocal(d); delete c.desdeDia; } go("hoje")'); await tick();
+    const aviso = a.d.querySelectorAll("#crAtraso"); assert.equal(aviso.length, 1);
+    assert.ok(aviso[0].closest(".hd-roteiro")); assert.equal(aviso[0].closest("details"), null);
+    a.d.querySelector("#crIrReplano").click(); assert.ok(a.d.querySelector("#crReplanejar"));
+  } finally { a.close(); }
+});
+
 test("os três blocos levam às telas reais; foco esconde o resto só no Hoje; cronômetro de 25 minutos liga e zera", async () => {
   const a = ambiente();
   try {
