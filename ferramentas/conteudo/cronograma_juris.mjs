@@ -1,7 +1,7 @@
 // Liga cada assunto dos editais do Cronograma aos julgados que ficam fora do baralho:
 // Informativos do STF e do STJ (arquivos/informativos/) e Jurisprudência em Teses do STJ (arquivos/jurisprudencia-em-teses/).
-// Esses dados pesam ~25 MB e só baixam quando a aba é aberta; por isso a ligação é calculada aqui, com o mesmo critério do app
-// (DPE_CRONOGRAMA_MOTOR.relacionarJulgados), e gravada num índice pequeno que o Cronograma carrega.
+// Esses dados pesam ~25 MB e só baixam quando a aba é aberta; por isso a ligação é calculada aqui, pelo sentido
+// (ligacao_sentido.mjs), e gravada num índice pequeno que o Cronograma carrega. Assunto sem julgado seguro fica sem julgado.
 //
 //   node ferramentas/conteudo/cronograma_juris.mjs            # grava arquivos/cronograma-juris.json
 //   node ferramentas/conteudo/cronograma_juris.mjs --checar   # só confere se o índice está em dia (sai com 1 se não estiver)
@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { preparar, relacionar } from "./ligacao_sentido.mjs";
 
 const RAIZ = new URL("../../", import.meta.url), caminho = f => fileURLToPath(new URL(f, RAIZ));
 const lerJson = f => JSON.parse(readFileSync(caminho(f), "utf8"));
@@ -37,7 +38,7 @@ export function julgados() {
       if (!it.tese && /acolheu a proposta de afeta/i.test(titulo)) return;   // aviso de afetação de repetitivo: ainda não há tese
       const k = `inf:${ed.tribunal}${ed.info}-${i}`;
       itens.push({ k, f: "inf", trib: ed.tribunal, rot: `${ed.tribunal} · Informativo ${ed.info}`, tit: curto(titulo, 140), txt: curto(it.tese || it.resumo, 220), q: buscaDoInformativo(processo, titulo) });
-      lista.push({ k, ramo: it.ramo || "", texto: `${titulo} ${it.tese || ""} ${processo}`, cabeca: titulo });
+      lista.push({ k, ramo: it.ramo || "", cabeca: titulo, tese: it.tese || "", resumo: it.resumo || "" });
     });
   }
   const jt = "arquivos/jurisprudencia-em-teses/", ramoDe = new Map(lerJson(jt + "indice.json").map(e => [e.edicao, e.ramo]));
@@ -47,7 +48,7 @@ export function julgados() {
       const k = `jt:${ed.edicao}-${t.n}`;
       // busca: o começo da própria tese (o título da edição repete em várias edições do mesmo tema)
       itens.push({ k, f: "jt", trib: "STJ", rot: `Jurisprudência em Teses · ed. ${ed.edicao}, tese ${t.n}`, tit: curto(ed.titulo, 100), txt: curto(t.texto, 220), q: String(t.texto).split(/\s+/).slice(0, 8).join(" "), ed: ed.edicao });
-      lista.push({ k, ramo: ed.ramo || ramoDe.get(ed.edicao) || "", texto: `${ed.titulo} ${t.texto}`, cabeca: ed.titulo });
+      lista.push({ k, ramo: ed.ramo || ramoDe.get(ed.edicao) || "", cabeca: ed.titulo, tese: t.texto });
     }
   }
   return { itens, lista };
@@ -57,11 +58,12 @@ export function gerar() {
   const { motor, programas, canonicas } = carregarApp(), { itens, lista } = julgados();
   const nomeCanon = Object.fromEntries(canonicas.map(d => [d.id, d.nome]));
   const usados = new Map(), assuntos = {};
+  const base = preparar(lista, [...new Set(Object.values(programas).flatMap(p => p.disciplinas.flatMap(d => d.topicos.map(t => t.texto || t.titulo))))]);
   const pos = k => { if (!usados.has(k)) usados.set(k, usados.size); return usados.get(k); };
   for (const [cid, prog] of Object.entries(programas).sort(([a], [b]) => a.localeCompare(b))) for (const d of prog.disciplinas) {
     const discNomes = [d.nome, ...(d.canonicais || []).map(c => nomeCanon[c])].filter(Boolean);
     for (const t of d.topicos) {
-      const r = motor.relacionarJulgados(lista, { titulo: t.titulo, texto: t.texto, leis: t.leis, juris: t.juris, discNomes }, POR_ASSUNTO);
+      const r = relacionar(base, t, discNomes, POR_ASSUNTO);
       if (r.total) assuntos[motor.chaveTopico(cid, d.id, t.id)] = [r.total, r.itens.map(x => pos(x.k))];
     }
   }

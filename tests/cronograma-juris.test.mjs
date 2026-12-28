@@ -5,23 +5,54 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 import { JSDOM } from "jsdom";
+import { pontosDoAssunto, preparar, relacionar } from "../ferramentas/conteudo/ligacao_sentido.mjs";
 
 const ler = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const html = ler("index.html"), app = ler("app-src.txt").replace(/\nboot\(\);\s*$/, "\n");
 const fsrs = html.slice(html.indexOf("// Motor de revisão:"), html.indexOf("</script>", html.indexOf("// Motor de revisão:")));
 const fontes = ["cronograma-pesos.js", "cronograma-taxonomia.js", "cronograma-conteudo.js", "cronograma-motor.js", "cronograma.js"].map(f => ler("arquivos/" + f));
-const motor = () => { const window = {}; vm.runInNewContext(ler("arquivos/cronograma-motor.js"), { window }); return window.DPE_CRONOGRAMA_MOTOR; };
 
-test("motor: julgado entra pelo assunto e pelo ramo; título do julgado pesa mais que o corpo", () => {
-  const m = motor();
-  const lista = [
-    { k: "a", ramo: "DIREITO PENAL", texto: "Furto. Princípio da insignificância. Reincidência. Tese sobre furto de pequeno valor.", cabeca: "Furto. Princípio da insignificância." },
-    { k: "b", ramo: "DIREITO PENAL", texto: "Roubo majorado. Arma branca. O furto anterior e a insignificância não se comunicam.", cabeca: "Roubo majorado. Arma branca." },
-    { k: "c", ramo: "DIREITO CIVIL", texto: "Furto em estacionamento. Insignificância do dano. Responsabilidade do shopping.", cabeca: "Furto em estacionamento." },
-  ];
-  const r = m.relacionarJulgados(lista, { titulo: "8. Furto e princípio da insignificância.", texto: "", leis: [], juris: [], discNomes: ["Direito Penal"] });
-  assert.deepEqual(Array.from(r.itens, x => x.k), ["a", "b"], "o do ramo civil fica de fora; o com o assunto no título vem primeiro");
-  assert.equal(r.total, 2);
+// base pequena e fictícia: o vocabulário é aprendido com os próprios textos, então cada tema aparece algumas vezes
+const J = (k, ramo, cabeca, tese) => ({ k, ramo, cabeca, tese });
+const BASE = [
+  J("furto1", "DIREITO PENAL", "Furto. Princípio da insignificância. Reincidência.", "A reincidência não impede a insignificância no furto de pequeno valor."),
+  J("furto2", "DIREITO PENAL", "Furto qualificado. Insignificância. Valor da coisa.", "O furto qualificado afasta, em regra, a insignificância."),
+  J("roubo", "DIREITO PENAL", "Roubo majorado. Arma branca.", "O furto anterior e a insignificância não se comunicam ao roubo."),
+  J("shopping", "DIREITO CIVIL", "Furto em estacionamento. Responsabilidade do shopping.", "O shopping responde pelo furto de veículo em estacionamento."),
+  J("locacao", "DIREITO CIVIL", "Locação de imóvel urbano. Despejo. Art. 59 da Lei n. 8.245/1991.", "A liminar de despejo exige caução na locação."),
+  J("locacao2", "DIREITO CIVIL", "Locação. Fiança. Prorrogação do contrato.", "O fiador da locação responde na prorrogação."),
+  J("verba", "DIREITO PROCESSUAL PENAL", "Destinação de recursos públicos. Fundo penitenciário.", "Os recursos do fundo penitenciário têm destinação vinculada."),
+  J("usucapiao", "DIREITO CIVIL", "Usucapião de imóvel rural.", "A posse mansa conduz à usucapião."),
+  J("alimentos", "DIREITO CIVIL", "Alimentos entre parentes. Avós.", "A obrigação dos avós é subsidiária."),
+  J("licitacao", "DIREITO ADMINISTRATIVO", "Licitação. Pregão eletrônico.", "O pregão admite lote único."),
+  J("concurso", "DIREITO ADMINISTRATIVO", "Concurso público. Nomeação.", "O aprovado nas vagas tem direito à nomeação."),
+  J("icms", "DIREITO TRIBUTÁRIO", "ICMS. Base de cálculo.", "O tributo incide sobre a circulação."),
+  J("adocao", "DIREITO DA CRIANÇA E DO ADOLESCENTE", "Adoção. Cadastro nacional.", "O cadastro admite exceções."),
+  J("juri", "DIREITO PROCESSUAL PENAL", "Tribunal do júri. Quesitos.", "A ordem dos quesitos gera nulidade."),
+  J("remicao", "EXECUÇÃO PENAL", "Remição por estudo.", "O estudo a distância permite remição."),
+  J("saude", "DIREITO DO CONSUMIDOR", "Plano de saúde. Cobertura. Tratamento.", "É abusiva a recusa de cobertura do tratamento pelo plano."),
+];
+const base = preparar([...BASE, ...BASE.map(x => ({ ...x, k: x.k + "b" })), ...BASE.map(x => ({ ...x, k: x.k + "c" }))], [], { k: 8 });
+const liga = (titulo, materia, texto = titulo) => relacionar(base, { titulo, texto }, [materia], 99).itens.map(x => x.k);
+
+test("ligação pelo sentido: vale o assunto do título do julgado, na matéria certa", () => {
+  const r = liga("8. Furto e princípio da insignificância.", "Direito Penal");
+  assert.match(r[0], /^furto/); assert.ok(!r.some(k => /^(shopping|saude|locacao)/.test(k)), r.join());
+});
+
+test("ligação pelo sentido: o número da lei encontra o tema, mesmo escrito de outro jeito", () => {
+  assert.match(liga("39. Lei Federal nº 8.245/1991.", "Direito Civil")[0], /^locacao/);
+});
+
+test("ligação pelo sentido: sem julgado seguro, o assunto fica sem julgado", () => {
+  assert.deepEqual(liga("Direito Penal", "Direito Penal"), [], "o nome da matéria não escolhe julgado");
+  assert.deepEqual(liga("Tratados internacionais", "Direitos Humanos"), []);
+  assert.deepEqual(liga("", "Direito Penal"), []);
+});
+
+test("pontos do assunto: tira a numeração do edital e preserva o número da lei", () => {
+  const p = pontosDoAssunto({ titulo: "23 Lei nº 13.869/2019 (abuso de autoridade).", texto: "23.1 Sujeitos do crime. 23.2 Ação penal." }, ["Direito Penal"]);
+  assert.ok(p[0].leis.includes("13869")); assert.ok(!p.some(x => x.t.includes("23")));
 });
 
 test("índice: cada chave é um assunto real dos editais e cada posição aponta para um julgado", () => {
