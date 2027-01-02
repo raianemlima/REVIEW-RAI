@@ -19,6 +19,7 @@ Inscrição de 31/12/2026 a 25/01/2027, pagamento até 27/01/2027 (R$ 300,00), i
 |---|---|---|
 | **Cronograma** › "DPU · VII Concurso" (`dpu-2026`) | 25 matérias e 484 blocos de estudo do item 18 do edital. Itens extensos foram divididos pelos subitens. Cada bloco tem página do PDF, leis, prioridade A, B ou C, temas equivalentes em outros editais (`equiv`) e, quando há, a seção do e-book (`resumo`) | `ferramentas/conteudo/dados/dpu/dpu-2026.json` |
 | **Replanejar até a prova** | Em edital com prioridade, todos os A de todas as matérias entram antes dos B, e os B antes dos C | `repartirPorPrioridade` em `cronograma-motor.js` |
+| **Aprofundamento** › grupo "DPU · Grupo IV" | Seis e-books próprios, um capítulo para cada um dos 65 assuntos de Internacional, Filosofia, Sociologia, Ciência Política, Relações Étnico-Raciais e Populações Vulneráveis, com itens de certo ou errado. O Cronograma abre cada capítulo em "Ler o resumo" | `conteudo-cifrado/dpu-grupo-iv.bin` (selado) |
 | **Seus outros planos** | Ativar outro edital guarda o plano anterior inteiro em `S.ajustes.cronogramasGuardados`; a troca é por toque. O progresso é por edital e não muda | `cronograma.js` |
 | **Dividir a semana** (DPE/RN e DPU) | `planoDuplo` monta os dois planos por dia da semana. A segunda prova recebe só os assuntos que a principal não cobre (na DPU, os A). O Hoje oferece a troca no dia da outra prova (`planoDoDia`) | `cronograma.js` |
 | **Simulado no formato da prova** | Com o plano da DPU ativo: certo ou errado, 1,5 minuto por item, nota líquida e aviso de eliminação por grupo. Cada item sai de uma alternativa de questão real de múltipla escolha | `SIMP_REGRA` em `app-src.txt` |
@@ -36,6 +37,18 @@ A DPE/RN continua como edital padrão. A DPU só assume data, fases e simulado q
 - Questões abertas de Trabalho, Processo do Trabalho, Penal Militar, Processo Penal Militar, Relações Étnico-Raciais, Internacional, Sociologia e Ciência Política (Eleitoral tem duas). No simulado, as vagas dessas matérias vão para outras do mesmo grupo, e a tela avisa.
 - Súmulas e temas da TNU, enunciados das Câmaras de Coordenação e Revisão da DPU e resoluções do CSDPU (18.2.2).
 - Prova anterior da DPU (2017) com gabarito.
+
+## E-books do Grupo IV
+
+O texto fica fora do repositório, que é público. Cada assunto começa com `@@ <id do assunto> | <título do capítulo>`. O script recusa assunto faltando ou repetido e sintaxe que o leitor não mostra.
+
+```bash
+python3 ferramentas/conteudo/dpu/montar_ebooks_grupo_iv.py <pasta dos .md> saida/
+node ferramentas/ajustes/selar_conteudo.mjs conteudo-cifrado/dpu-grupo-iv.bin saida/dpu-*.json
+node --test tests/resumos-por-materia.test.mjs tests/dpu.test.mjs
+```
+
+Os textos foram escritos a partir do edital, da legislação e da jurisprudência consultadas em 02/01/2027, sem revisão de jurista.
 
 ## Atualizar depois de uma retificação
 

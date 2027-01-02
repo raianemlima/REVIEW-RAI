@@ -125,3 +125,28 @@ test("simulado da DPU: certo ou errado, 1,5 min por item, erro anula acerto, bra
     plano(a, "rn-2026"); a.run('S.simpVer = false; go("simprova")'); assert.equal(a.d.querySelector(".simp-ultimo"), null, "a nota da DPU não entra na evolução da DPE/RN");
   } finally { a.close(); }
 });
+
+test("e-books do Grupo IV: o script liga cada assunto do edital a um capítulo e recusa assunto faltando", async () => {
+  const { mkdtempSync, writeFileSync, readFileSync: ler } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const { spawnSync } = await import("node:child_process");
+  const { PYTHON } = await import("./python.mjs");
+  const raiz = join(dirname(fileURLToPath(import.meta.url)), ".."), pasta = mkdtempSync(join(tmpdir(), "grupo-iv-"));
+  const edital = JSON.parse(ler(join(raiz, "ferramentas/conteudo/dados/dpu/dpu-2026.json"), "utf8"));
+  const livros = { "1-internacional": "direito_internacional", "2-filosofia": "filosofia_do_direito", "3-sociologia": "sociologia_juridica", "4-politica": "ciencia_politica", "5-etnico": "relacoes_etnico_raciais", "6-vulneraveis": "populacoes_vulneraveis" };
+  const topicos = id => edital.disciplinas.find(d => d.id === id).topicos;
+  const escreve = (arq, ts) => writeFileSync(join(pasta, arq + ".md"), ts.map(t => `@@ ${t.id} | ${t.titulo}\n## Ideia central\n\nTexto fictício.\n`).join("\n"));
+  for (const [arq, id] of Object.entries(livros)) escreve(arq, topicos(id));
+  const roda = () => spawnSync(PYTHON, [join(raiz, "ferramentas/conteudo/dpu/montar_ebooks_grupo_iv.py"), pasta, join(pasta, "saida")], { encoding: "utf8" });
+  const ok = roda();
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /65 assuntos/);
+  const e = JSON.parse(ler(join(pasta, "saida/dpu-direito-internacional.json"), "utf8"));
+  topicos("direito_internacional").forEach((t, i) => assert.deepEqual(e.editais["dpu-2026"][t.id], [i, 0, 1]));
+  escreve("2-filosofia", topicos("filosofia_do_direito").slice(1));
+  const falta = roda();
+  assert.notEqual(falta.status, 0);
+  assert.match(falta.stderr, /faltam/);
+});
