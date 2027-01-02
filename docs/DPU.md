@@ -22,6 +22,7 @@ Inscrição de 31/12/2026 a 25/01/2027, pagamento até 27/01/2027 (R$ 300,00), i
 | **Seus outros planos** | Ativar outro edital guarda o plano anterior inteiro em `S.ajustes.cronogramasGuardados`; a troca é por toque. O progresso é por edital e não muda | `cronograma.js` |
 | **Dividir a semana** (DPE/RN e DPU) | `planoDuplo` monta os dois planos por dia da semana. A segunda prova recebe só os assuntos que a principal não cobre (na DPU, os A). O Hoje oferece a troca no dia da outra prova (`planoDoDia`) | `cronograma.js` |
 | **Simulado no formato da prova** | Com o plano da DPU ativo: certo ou errado, 1,5 minuto por item, nota líquida e aviso de eliminação por grupo. Cada item sai de uma alternativa de questão real de múltipla escolha | `SIMP_REGRA` em `app-src.txt` |
+| **Linha da banca** (Hoje e Aprofundamento) | E-book selado com o estudo da comissão e das bancas. O atalho do Hoje abre o do edital em uso (campo `banca`); `links: true` mantém as fontes clicáveis | `conteudo-cifrado/bancas-examinadoras.bin` |
 | [Plano estratégico](../plano-dpu-2027.html) | Regras e consequências, calculadoras, quando deixar em branco, mapa do programa, horas, fases, quatro semanas, diagnóstico e datas | `plano-dpu-2027.html` |
 
 A DPE/RN continua como edital padrão. A DPU só assume data, fases e simulado quando o plano dela é o ativo.

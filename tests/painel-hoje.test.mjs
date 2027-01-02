@@ -176,3 +176,17 @@ test("menu com legenda e trilha, e cabeçalho com concurso, busca, novidades e n
     a.d.querySelector("#rdNivel").click(); assert.equal(a.run("S.tab"), "estatisticas");
   } finally { a.close(); }
 });
+
+test("atalho Linha da banca: aparece só quando há estudo da banca do edital em uso e abre no Aprofundamento", async () => {
+  const a = ambiente(), eb = (id, banca) => ({ id, banca, titulo: id, subtitulo: "", disc: "dc", grupo: "Linha da banca", atualizado: "2027-01-02", links: true, caps: [{ id: "c1", t: "Cap", md: "Texto" }] });
+  try {
+    a.run(`DECK.ebooks=${JSON.stringify([eb("b-dpu", "dpu-2026")])};go("hoje")`); await tick();
+    assert.equal(a.d.querySelector("#hdBanca"), null, "o estudo da DPU não aparece com a DPE/RN em uso");
+    a.run(`DECK.ebooks=${JSON.stringify([eb("b-dpu", "dpu-2026"), eb("b-rn", "rn-2026")])};go("hoje")`); await tick();
+    a.d.querySelector("#hdBanca").click(); await tick();
+    assert.deepEqual([a.run("S.tab"), a.run("S.libView"), a.run("S.ebId")], ["biblioteca", "ebooks", "b-rn"]);
+    a.run('window.DPE_PLANO_RAPIDO("dpu-2026", { horasSemana: 21, dias: [1, 2, 3, 4, 5, 6, 7] }); go("hoje")'); await tick();
+    a.d.querySelector("#hdBanca").click(); await tick();
+    assert.equal(a.run("S.ebId"), "b-dpu", "com o plano da DPU em uso, abre o da DPU");
+  } finally { a.close(); }
+});
