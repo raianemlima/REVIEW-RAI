@@ -32,6 +32,7 @@ test("mapa com as 25 matérias e as mesmas contagens A, B e C do catálogo; data
     const texto = document.body.textContent;
     for (const t of ["14/03/2027", "25/01/2027", "27/01/2027", "R$ 300,00", "9.13.4", "10.12.9", "17.33.1", "484 blocos", "hipótese"]) assert.ok(texto.includes(t), t);
     assert.equal(document.querySelectorAll("#fases tr[data-inicio]").length, 5);
+    assert.match(document.querySelector("#tabDuas").textContent, /83 dos 192[\s\S]*109 blocos A/);
     assert.equal(document.querySelectorAll("#checklist [data-check]").length, 13);
   } finally { dom.window.close(); }
 });

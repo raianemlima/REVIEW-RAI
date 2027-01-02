@@ -60,6 +60,29 @@ test("dois concursos: ativar a DPU guarda o plano da DPE/RN, e a troca devolve c
   } finally { a.close(); }
 });
 
+test("duas provas: DPE/RN principal com 5 dias, DPU com 2 dias e só os A que a DPE/RN não cobre; o Hoje oferece a troca do dia", () => {
+  const a = abrir(); try {
+    plano(a, "rn-2026", 12); a.run('S.ajustes.cronogramaProgresso = { "rn-2026:direito_civil:d007_t001": { concluido: true, em: 1 } }');
+    const r = a.json('window.DPE_PLANO_DUPLO({ principal: "rn-2026", segundo: "dpu-2026", horasDia: 3, diasSegundo: [2, 6], revisaoMin: 20 })'); assert.equal(r.ok, true);
+    const todos = a.json("({ ...S.ajustes.cronogramasGuardados, [S.ajustes.cronograma.conteudoId]: S.ajustes.cronograma })"), rn = todos["rn-2026"], dpu = todos["dpu-2026"];
+    assert.deepEqual([rn.horasSemana, rn.dias, dpu.horasSemana, dpu.dias], [15, [1, 3, 4, 5, 7], 6, [2, 6]]);
+    assert.ok(rn.replano && dpu.replano, "os dois já distribuídos até a prova"); assert.equal(a.run("Object.keys(S.ajustes.cronogramaProgresso).length"), 1);
+    const T = a.json('Object.fromEntries(window.DPE_CONTEUDOS_EDITAIS["dpu-2026"].disciplinas.flatMap(d => d.topicos.map(t => [d.id + ":" + t.id, t])))');
+    const sel = Object.entries(dpu.topicosSelecionados).flatMap(([d, ts]) => ts.map(t => T[d + ":" + t]));
+    assert.equal(sel.length, 109); assert.ok(sel.every(t => t.prioridade === "A" && !(t.equiv || []).some(x => x.startsWith("rn-2026:"))));
+    assert.ok(!dpu.subjects.includes("direito_civil"), "Civil da DPU é coberto pela DPE/RN");
+    // em dia da outra prova, o Hoje oferece a troca
+    const dia = a.run("(dayToDate(today()).getDay() || 7)"), doDia = [2, 6].includes(dia) ? "dpu-2026" : "rn-2026";
+    assert.equal(a.run("S.ajustes.cronograma.conteudoId"), doDia); assert.equal(a.json("window.DPE_PLANO_DO_DIA()"), null);
+    a.run(`window.DPE_RETOMAR_PLANO("${doDia === "rn-2026" ? "dpu-2026" : "rn-2026"}")`); assert.equal(a.json("window.DPE_PLANO_DO_DIA()").id, doDia);
+    // pela tela
+    a.run('go("cronograma")'); a.d.querySelectorAll("[data-cr-duas-dia]").forEach(x => { x.checked = false; }); a.d.querySelector("#crDuasMontar").click();
+    assert.match(a.d.querySelector("#crDuasMsg").textContent, /ao menos um dia para cada/);
+    a.d.querySelector('[data-cr-duas-dia="3"]').checked = true; a.d.querySelector("#crDuasMontar").click();
+    assert.deepEqual(a.json('({ ...S.ajustes.cronogramasGuardados, [S.ajustes.cronograma.conteudoId]: S.ajustes.cronograma })["dpu-2026"].dias'), [3]);
+  } finally { a.close(); }
+});
+
 test("sincronizar aparelhos com planos diferentes mantém os dois", () => {
   const a = abrir(); try {
     plano(a, "rn-2026"); a.run("const copia = JSON.parse(JSON.stringify(S.ajustes))"); plano(a, "dpu-2026"); a.run("S.ajustes.cronograma.atualizadoEm += 1000");

@@ -157,3 +157,8 @@ html[data-rd-design="figma"] body.rd-shell .cr-form select { box-sizing:border-b
 .cr-plano-guardado > div { flex:1 1 200px; }
 .simp-julgar { margin:12px 0; padding:12px 14px; border-left:3px solid var(--accent); border-radius:0 12px 12px 0; background:var(--bg); }
 .simp-julgar p { margin:6px 0 0; }
+.cr-duas { margin:0 0 14px; }
+.cr-duas summary { font-weight:700; cursor:pointer; min-height:44px; display:flex; align-items:center; }
+.cr-duas-dias { display:flex; flex-wrap:wrap; gap:8px 14px; margin:10px 0 14px; }
+.cr-duas-dias > span { flex:1 1 100%; font-weight:600; }
+.cr-duas-dias label { display:inline-flex; align-items:center; gap:6px; min-height:36px; }
