@@ -20,7 +20,7 @@ test("Ajustes: explica a situação das disciplinas e usa o edital da DPE/RN já
     await new Promise(r => setTimeout(r, 50));   // a tela termina tarefas assíncronas antes de a janela fechar
     const texto = w.document.querySelector("#main").textContent.replace(/\s+/g, " ");
     assert.match(texto, /Direito Civil situação \(conferir\)/, "a situação da disciplina continua à vista");
-    assert.match(texto, /“Pendências revistas” quer dizer que os cartões marcados para conferir foram relidos/);
+    assert.match(texto, /“Relidos” quer dizer que os cartões marcados para conferir foram lidos de novo/);
     assert.match(texto, /4 grupos de 25 questões/);
     assert.match(texto, /prova objetiva da DPE\/RN está prevista para 04\/04\/2027/);
     assert.doesNotMatch(texto, /ainda não publicado|até o edital dividir/);
