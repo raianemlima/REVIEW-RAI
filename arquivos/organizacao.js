@@ -187,12 +187,16 @@
     const ag = typeof window.DPE_AGENDA_HOJE === "function" ? window.DPE_AGENDA_HOJE() : { ativo: false, blocos: [] };
     const pr = typeof missaoPratica === "function" ? missaoPratica() : null;
     const escuro = typeof temaEscuro === "function" && temaEscuro();
+    // estudo da banca do edital em uso (e-book do Aprofundamento com o campo "banca")
+    const banca = m && typeof ebLista === "function" ? ebLista().find(e => e.banca === m.id) : null;
     // 1. barra de foco e atalhos
     const barra = document.createElement("div"); barra.className = "hd-barra";
     barra.innerHTML = `<div class="hd-ferr"><button type="button" class="hd-pomo" id="hdPomo" aria-pressed="false">${ic("timer")}<b>25:00</b></button><button type="button" class="hd-mini" id="hdPomoZero" aria-label="Zerar o cronômetro de foco" title="Zerar">↺</button>
         <button type="button" class="hd-seg" id="hdFoco" aria-pressed="${!!S.hojeFoco}" title="Esconde o menu e os blocos de baixo">${ic("eye")}<span>Foco</span></button>
         <span class="hd-tema" role="group" aria-label="Tema"><button type="button" data-hd-tema="claro" aria-pressed="${!escuro}">Claro</button><button type="button" data-hd-tema="escuro" aria-pressed="${escuro}">Escuro</button></span></div>
-      <div class="hd-atalhos"><button type="button" data-hd-ir="cronograma">${ic("calendar")}Cronograma</button><button type="button" data-hd-ir="simprova">${ic("clipboard")}Simulado</button><button type="button" data-hd-ir="busca">${ic("search")}Pesquisar</button>${m ? `<a href="${escO(m.pagina)}">${ic("map")}Plano da prova</a>` : ""}</div>`;
+      <div class="hd-atalhos"><button type="button" data-hd-ir="cronograma">${ic("calendar")}Cronograma</button><button type="button" data-hd-ir="simprova">${ic("clipboard")}Simulado</button><button type="button" data-hd-ir="busca">${ic("search")}Pesquisar</button>${m ? `<a href="${escO(m.pagina)}">${ic("map")}Plano da prova</a>` : ""}${banca ? `<button type="button" id="hdBanca">${ic("book")}Linha da banca</button>` : ""}</div>`;
+    const btBanca = barra.querySelector("#hdBanca");
+    if (btBanca) btBanca.onclick = () => { S.libView = "ebooks"; S.ebId = banca.id; S.ebCap = (S.ajustes.ebPos || {})[banca.id] || 0; go("biblioteca"); window.scrollTo(0, 0); };
     // 2. roteiro do dia
     const rot = document.createElement("section"); rot.className = "hd-roteiro";
     const topo = guia.querySelector(".hg-topo"), prog = guia.querySelector(".hg-progresso");

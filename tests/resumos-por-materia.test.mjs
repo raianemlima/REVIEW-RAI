@@ -74,7 +74,7 @@ test("aplicar_ebooks sem senha, sem e-books ou com .bin de outra chave não mexe
 
 test("os e-books do Aprofundamento no repositório estão selados (sem texto legível do material) e sem nome de curso no arquivo", () => {
   const pasta = join(raiz, "conteudo-cifrado"), bins = readdirSync(pasta).filter(f => f.endsWith(".bin")).sort();
-  assert.deepEqual(bins, ["conferidos-dpern.bin", "cv-posse.bin", "dh-margem-de-apreciacao.bin", "dpeam-estudo.bin", "livros-manuais.bin", "livros-sinopses.bin", "manual-direito-constitucional.bin", "manual-direito-processual-penal.bin", "resumos-por-materia.bin", "revisao-pontos-de-prova.bin"]);
+  assert.deepEqual(bins, ["bancas-examinadoras.bin", "conferidos-dpern.bin", "cv-posse.bin", "dh-margem-de-apreciacao.bin", "dpeam-estudo.bin", "livros-manuais.bin", "livros-sinopses.bin", "manual-direito-constitucional.bin", "manual-direito-processual-penal.bin", "resumos-por-materia.bin", "revisao-pontos-de-prova.bin"]);
   for (const f of bins) {
     const buf = readFileSync(join(pasta, f));
     assert.ok(ehSelado(buf), `${f} selado (LSX1)`);
@@ -236,4 +236,20 @@ test("gerar_resumos recusa resumo com nome de curso, título no corpo ou grupo c
   assert.equal(titulo.ok, false); assert.match(titulo.stderr, /não pode ter títulos/);
   const falta = await gerar(clustersFicticios, resumosFicticios.split("=== constitucional-004")[0]);
   assert.equal(falta.ok, false); assert.match(falta.stderr, /constitucional-004: grupo com trechos e sem resumo/);
+});
+
+test("Aprofundamento: só o e-book com fontes abre links; nos demais, o endereço continua fora do texto", () => {
+  const md = "## Fontes\n\nVeja o [edital](https://exemplo.invalid/a_b?x=1&y=2).[3](https://exemplo.invalid/n3) e [ruim](javascript:alert(1))\n";
+  const eb = (id, links) => ({ id, titulo: id, subtitulo: "", disc: "dc", atualizado: "2027-01-02", links, caps: [{ id: "c1", t: "Cap", md }] });
+  const a = ambiente([eb("com", true), eb("sem")]);
+  try {
+    a.run('S.libView="ebooks";S.ebId="com";S.ebCap=0;go("biblioteca")');
+    const ls = [...a.d.querySelectorAll(".eb-texto a")];
+    assert.deepEqual(ls.map(x => x.getAttribute("href")), ["https://exemplo.invalid/a_b?x=1&y=2", "https://exemplo.invalid/n3"]);
+    assert.ok(ls.every(x => x.rel === "noopener noreferrer" && x.target === "_blank"));
+    assert.equal(ls[1].parentElement.className, "eb-ref");
+    a.run('S.ebId="sem";renderEbooks()');
+    assert.equal(a.d.querySelectorAll(".eb-texto a").length, 0);
+    assert.match(a.d.querySelector(".eb-texto").textContent, /Veja o edital\./);
+  } finally { a.close(); }
 });

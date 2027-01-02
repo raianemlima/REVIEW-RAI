@@ -4767,15 +4767,22 @@ document.addEventListener("keydown", e => {
 // ===================== Aprofundamento: materiais de estudo em capítulos (Biblioteca) =====================
 // Texto em Markdown dentro do baralho cifrado (DECK.ebooks). O renderizador escapa tudo e só aceita a sintaxe usada nos e-books.
 const ebLista = () => DECK.ebooks || [];
-function ebInline(s) {
+// links = true (e-book com fontes, como "Linha da banca"): o endereço http(s) vira link, e o de rótulo só numérico vira chamada de nota
+function ebInline(s, links) {
   return esc(s).replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, t, u) => {
+      if (links !== true) return t;
+      const a = `<a href="${u.replace(/\*/g, "%2A")}" target="_blank" rel="noopener noreferrer"${/^\d+$/.test(t) ? ` aria-label="Fonte ${t}"` : ""}>${t}</a>`;
+      return /^\d+$/.test(t) ? `<sup class="eb-ref">${a}</sup>` : a;
+    })
     .replace(/\[([^\]]+)\]\((?:#[^)]*|https?:\/\/[^)\s]+)\)/g, "$1")
     .replace(/\*\*\*(.+?)\*\*\*/g, "<b><i>$1</i></b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
     .replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g, "$1<i>$2</i>");
 }
-function ebMd(src, pre) {
+function ebMd(src, pre, links) {
+  const inl = s => ebInline(s, links);
   const L = src.split("\n"), out = [], toc = [], st = []; let par = [], k = 0, i = 0;
-  const fechaPar = () => { if (par.length) { out.push(`<p>${par.map(ebInline).join(" ").replace(/ {2,}/g, " ")}</p>`); par = []; } };
+  const fechaPar = () => { if (par.length) { out.push(`<p>${par.map(inl).join(" ").replace(/ {2,}/g, " ")}</p>`); par = []; } };
   const fechaLista = () => { while (st.length) out.push(`</li></${st.pop().t}>`); };
   const celulas = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
   for (; i < L.length; i++) {
@@ -4783,29 +4790,29 @@ function ebMd(src, pre) {
     if (!l.trim()) { fechaPar(); if (!(L[i + 1] || "").match(/^\s*([-*•]|\d+\.)\s+/)) fechaLista(); continue; }
     if (h) {
       fechaPar(); fechaLista(); const n = Math.min(h[1].length + 1, 6), id = `${pre}-${k++}`;
-      if (n <= 4) toc.push({ id, n, t: h[2].replace(/\*+/g, "") });
-      out.push(`<h${n} id="${id}">${ebInline(h[2])}</h${n}>`); continue;
+      if (n <= 4) toc.push({ id, n, t: h[2].replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*+/g, "") });
+      out.push(`<h${n} id="${id}">${inl(h[2])}</h${n}>`); continue;
     }
     if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { fechaPar(); fechaLista(); out.push("<hr>"); continue; }
     if (/^\s*\|/.test(l) && /^\s*\|?\s*:?-{3,}/.test(L[i + 1] || "")) {
       fechaPar(); fechaLista(); const cab = celulas(l), linhas = []; i += 2;
       while (i < L.length && /^\s*\|/.test(L[i])) linhas.push(celulas(L[i++])); i--;
-      out.push(`<div class="scroll-x"><table class="quadro eb-tab"><thead><tr>${cab.map(c => `<th>${ebInline(c)}</th>`).join("")}</tr></thead><tbody>${linhas.map(r => `<tr>${r.map(c => `<td>${ebInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      out.push(`<div class="scroll-x"><table class="quadro eb-tab"><thead><tr>${cab.map(c => `<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${linhas.map(r => `<tr>${r.map(c => `<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
       continue;
     }
     if (/^>/.test(l)) {
       fechaPar(); fechaLista(); const q = [];
       while (i < L.length && /^>/.test(L[i])) q.push(L[i++].replace(/^>\s?/, "")); i--;
-      out.push(`<blockquote>${q.filter(x => x.trim()).map(ebInline).join("<br>")}</blockquote>`); continue;
+      out.push(`<blockquote>${q.filter(x => x.trim()).map(inl).join("<br>")}</blockquote>`); continue;
     }
     if (it) {
       fechaPar(); const d = it[1].replace(/\t/g, "  ").length, t = it[3] ? "ol" : "ul";
       while (st.length && d < st[st.length - 1].d) out.push(`</li></${st.pop().t}>`);
       if (!st.length || d > st[st.length - 1].d) { out.push(t === "ol" && it[3] !== "1" ? `<ol start="${it[3]}">` : `<${t}>`); st.push({ d, t }); }
       else { out.push("</li>"); if (st[st.length - 1].t !== t) { out.push(`</${st.pop().t}><${t}>`); st.push({ d, t }); } }
-      out.push(`<li>${ebInline(it[4])}`); continue;
+      out.push(`<li>${inl(it[4])}`); continue;
     }
-    if (st.length && /^\s+\S/.test(l)) { out.push(" " + ebInline(l.trim())); continue; }   // continuação do item da lista
+    if (st.length && /^\s+\S/.test(l)) { out.push(" " + inl(l.trim())); continue; }   // continuação do item da lista
     fechaLista(); par.push(l.trim());
   }
   fechaPar(); fechaLista();
@@ -4833,7 +4840,7 @@ function renderEbooks() {
     document.querySelectorAll("[data-eb]").forEach(b => b.onclick = () => { S.ebId = b.dataset.eb; S.ebCap = S.ajustes.ebPos[S.ebId] || 0; renderEbooks(); window.scrollTo(0, 0); });
     return;
   }
-  const ci = Math.max(0, Math.min(S.ebCap || 0, e.caps.length - 1)), c = e.caps[ci], { html, toc } = ebMd(c.md, "eb" + ci), chave = e.id + ":" + c.id;
+  const ci = Math.max(0, Math.min(S.ebCap || 0, e.caps.length - 1)), c = e.caps[ci], { html, toc } = ebMd(c.md, "eb" + ci, e.links === true), chave = e.id + ":" + c.id;
   if (S.ajustes.ebPos[e.id] !== ci) { S.ajustes.ebPos[e.id] = ci; queue("ajustes"); }
   const fonte = S.ajustes.ebFonte || 1, n = e.caps.filter(x => lidos.has(e.id + ":" + x.id)).length;
   $("#main").innerHTML = `<button class="btn small ghost" id="ebBack">← Aprofundamento</button>
