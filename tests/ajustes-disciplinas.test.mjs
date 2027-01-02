@@ -10,7 +10,7 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(join(raiz, "index.html"), "utf8"), app = readFileSync(join(raiz, "app-src.txt"), "utf8");
 const motor = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(s => s.includes("function priority("));
 
-test("Ajustes: explica o \"conferir\" das disciplinas e usa o edital da DPE/RN já publicado", async () => {
+test("Ajustes: explica a situação das disciplinas e usa o edital da DPE/RN já publicado", async () => {
   const dom = new JSDOM('<!doctype html><html><body><header><button id="goBusca"></button><button id="goAjustes"></button><span id="save"></span><nav id="tabs"></nav></header><main id="main"></main></body></html>', { url: "https://fixture.invalid/", runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window, run = s => vm.runInContext(s, dom.getInternalVMContext());
   w.scrollTo = () => {};
@@ -20,7 +20,7 @@ test("Ajustes: explica o \"conferir\" das disciplinas e usa o edital da DPE/RN j
     await new Promise(r => setTimeout(r, 50));   // a tela termina tarefas assíncronas antes de a janela fechar
     const texto = w.document.querySelector("#main").textContent.replace(/\s+/g, " ");
     assert.match(texto, /Direito Civil situação \(conferir\)/, "a situação da disciplina continua à vista");
-    assert.match(texto, /“Conferir” quer dizer que há cartões ainda não comparados com o texto oficial/);
+    assert.match(texto, /“Relidos” quer dizer que os cartões marcados para conferir foram lidos de novo/);
     assert.match(texto, /4 grupos de 25 questões/);
     assert.match(texto, /prova objetiva da DPE\/RN está prevista para 04\/04\/2027/);
     assert.doesNotMatch(texto, /ainda não publicado|até o edital dividir/);

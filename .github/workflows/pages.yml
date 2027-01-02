@@ -36,7 +36,7 @@ jobs:
           APP_SENHA: ${{ secrets.APP_SENHA }}
           CHAVE_ARQUIVOS: ${{ secrets.CHAVE_ARQUIVOS }}
         run: node ferramentas/ci/injetar_arquivos.mjs _site/index.html
-      - name: Revisões de texto dos cartões (segredos APP_SENHA e REVISOES_CHAVE)
+      - name: Revisões de texto dos cartões (segredo APP_SENHA; REVISOES_CHAVE só para .bin cifrados com ela)
         env:
           APP_SENHA: ${{ secrets.APP_SENHA }}
           REVISOES_CHAVE: ${{ secrets.REVISOES_CHAVE }}
