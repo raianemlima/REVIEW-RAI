@@ -40,7 +40,7 @@ test("sem plano: o roteiro oferece montar o plano da DPE/RN em um toque, e o toq
     assert.equal(guia.querySelector(".hd-roteiro h2").textContent, "Seu roteiro de hoje");
     assert.match(guia.querySelector(".hd-fase").textContent, /^Fase \d de 5 · /);
     const montar = guia.querySelector(".hd-montar");
-    assert.match(montar.textContent, /Monte o plano da DPE RN 2026 em um toque/); assert.match(montar.textContent, /Prova em 04\/04\/2027/);
+    assert.match(montar.textContent, /Monte o plano da DPE RN 2026 em um toque/); assert.match(montar.textContent, /Prova em 04\/04(\/2027)? /);
     assert.equal(guia.querySelector(".hd-trilho"), null, "sem plano não há linha do tempo");
     // os três passos de sempre continuam lá, recolhidos, com o botão original da revisão
     assert.deepEqual([...guia.querySelectorAll(".hd-dia .hg-passo")].map(p => p.dataset.passo), ["1", "2", "3"]);

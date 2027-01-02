@@ -1,0 +1,725 @@
+{
+"direito_civil:1": [
+"rn-2026:direito_civil:d007_t008"
+],
+"direito_civil:2": [
+"rn-2026:direito_civil:d007_t003"
+],
+"direito_civil:3": [
+"rn-2026:direito_civil:d007_t009"
+],
+"direito_civil:4": [
+"rn-2026:direito_civil:d007_t009"
+],
+"direito_civil:7": [
+"rn-2026:direito_civil:d007_t010"
+],
+"direito_civil:8": [
+"rn-2026:direito_civil:d007_t011",
+"rn-2026:direito_civil:d007_t041"
+],
+"direito_civil:9": [
+"rn-2026:direito_civil:d007_t012"
+],
+"direito_civil:10": [
+"rn-2026:direito_civil:d007_t015"
+],
+"direito_civil:11": [
+"rn-2026:direito_civil:d007_t016"
+],
+"direito_civil:12": [
+"rn-2026:direito_civil:d007_t017"
+],
+"direito_civil:13": [
+"rn-2026:direito_civil:d007_t018"
+],
+"direito_civil:14": [
+"rn-2026:direito_civil:d007_t019",
+"rn-2026:direito_civil:d007_t038"
+],
+"direito_civil:15": [
+"rn-2026:direito_civil:d007_t038"
+],
+"direito_civil:16": [
+"rn-2026:direito_civil:d007_t021",
+"rn-2026:direito_civil:d007_t013"
+],
+"direito_civil:17": [
+"rn-2026:direito_civil:d007_t024"
+],
+"direito_civil:18": [
+"rn-2026:direito_civil:d007_t025",
+"rn-2026:direito_civil:d007_t026"
+],
+"direito_civil:19": [
+"rn-2026:direito_civil:d007_t027",
+"rn-2026:direito_civil:d007_t029"
+],
+"direito_civil:20": [
+"rn-2026:direito_civil:d007_t037",
+"rn-2026:direito_civil:d007_t044",
+"rn-2026:direito_civil:d007_t039"
+],
+"direito_civil:21": [
+"rn-2026:direito_civil:d007_t030"
+],
+"direito_civil:22": [
+"rn-2026:direito_civil:d007_t030"
+],
+"direito_civil:23": [
+"rn-2026:direito_civil:d007_t034"
+],
+"direito_civil:24": [
+"rn-2026:direito_civil:d007_t032"
+],
+"direito_civil:25": [
+"rn-2026:direito_civil:d007_t033"
+],
+"direito_civil:26": [
+"rn-2026:direito_civil:d007_t042",
+"rn-2026:direito_civil:d007_t035"
+],
+"direito_civil:28": [
+"rn-2026:direito_civil:d007_t036"
+],
+"direito_civil:29": [
+"rn-2026:direito_civil:d007_t036"
+],
+"direito_civil:30": [
+"rn-2026:direito_civil:d007_t036"
+],
+"direito_processual_civil:1": [
+"rn-2026:direito_processual_civil:d008_t003",
+"rn-2026:direito_processual_civil:d008_t002"
+],
+"direito_processual_civil:2": [
+"rn-2026:direito_processual_civil:d008_t004"
+],
+"direito_processual_civil:3": [
+"rn-2026:direito_processual_civil:d008_t005"
+],
+"direito_processual_civil:5": [
+"rn-2026:direito_processual_civil:d008_t006"
+],
+"direito_processual_civil:6a": [
+"rn-2026:direito_processual_civil:d008_t007",
+"rn-2026:direito_processual_civil:d008_t033"
+],
+"direito_processual_civil:6b": [
+"rn-2026:direito_processual_civil:d008_t007"
+],
+"direito_processual_civil:7": [
+"rn-2026:direito_processual_civil:d008_t017"
+],
+"direito_processual_civil:8": [
+"rn-2026:direito_processual_civil:d008_t034"
+],
+"direito_processual_civil:9": [
+"rn-2026:direito_processual_civil:d008_t008"
+],
+"direito_processual_civil:10": [
+"rn-2026:direito_processual_civil:d008_t009"
+],
+"direito_processual_civil:11": [
+"rn-2026:direito_processual_civil:d008_t011"
+],
+"direito_processual_civil:13": [
+"rn-2026:direito_processual_civil:d008_t010"
+],
+"direito_processual_civil:14": [
+"rn-2026:direito_processual_civil:d008_t014"
+],
+"direito_processual_civil:15": [
+"rn-2026:direito_processual_civil:d008_t018"
+],
+"direito_processual_civil:16": [
+"rn-2026:direito_processual_civil:d008_t032"
+],
+"direito_processual_civil:18": [
+"rn-2026:direito_processual_civil:d008_t027",
+"rn-2026:direito_processual_civil:d008_t028"
+],
+"direito_processual_civil:19": [
+"rn-2026:direito_processual_civil:d008_t025",
+"rn-2026:direito_processual_civil:d008_t022"
+],
+"direito_processual_civil:20": [
+"rn-2026:direito_processual_civil:d008_t015"
+],
+"direito_processual_civil:22": [
+"rn-2026:direito_processual_civil:d008_t016"
+],
+"direito_processual_civil:23": [
+"rn-2026:direito_processual_civil:d008_t016"
+],
+"direito_processual_civil:24": [
+"rn-2026:direito_processual_civil:d008_t020"
+],
+"direito_do_consumidor:1": [
+"rn-2026:direito_do_consumidor:d009_t001"
+],
+"direito_do_consumidor:2": [
+"rn-2026:direito_do_consumidor:d009_t006",
+"rn-2026:direito_do_consumidor:d009_t001"
+],
+"direito_do_consumidor:3": [
+"rn-2026:direito_do_consumidor:d009_t001"
+],
+"direito_do_consumidor:5": [
+"rn-2026:direito_do_consumidor:d009_t001"
+],
+"direito_do_consumidor:6": [
+"rn-2026:direito_do_consumidor:d009_t006"
+],
+"direito_do_consumidor:8": [
+"rn-2026:direito_do_consumidor:d009_t006"
+],
+"direito_do_consumidor:9": [
+"rn-2026:direito_do_consumidor:d009_t006"
+],
+"direito_do_consumidor:10": [
+"rn-2026:direito_do_consumidor:d009_t006"
+],
+"direito_do_consumidor:21": [
+"rn-2026:direito_do_consumidor:d009_t004",
+"rn-2026:direito_do_consumidor:d009_t007"
+],
+"direito_do_consumidor:22": [
+"rn-2026:direito_do_consumidor:d009_t002"
+],
+"direito_do_consumidor:23": [
+"rn-2026:direito_do_consumidor:d009_t003"
+],
+"tutela_processual_coletiva:1": [
+"rn-2026:direitos_difusos_coletivos:d011_t001"
+],
+"tutela_processual_coletiva:2": [
+"rn-2026:direitos_difusos_coletivos:d011_t002"
+],
+"tutela_processual_coletiva:3": [
+"rn-2026:direitos_difusos_coletivos:d011_t003"
+],
+"tutela_processual_coletiva:4": [
+"rn-2026:direitos_difusos_coletivos:d011_t002"
+],
+"tutela_processual_coletiva:5": [
+"rn-2026:direitos_difusos_coletivos:d011_t004"
+],
+"tutela_processual_coletiva:7": [
+"rn-2026:direitos_difusos_coletivos:d011_t005"
+],
+"tutela_processual_coletiva:9": [
+"rn-2026:direitos_difusos_coletivos:d011_t015"
+],
+"tutela_processual_coletiva:10": [
+"rn-2026:direitos_difusos_coletivos:d011_t017",
+"rn-2026:direitos_difusos_coletivos:d011_t018"
+],
+"tutela_processual_coletiva:11": [
+"rn-2026:direitos_difusos_coletivos:d011_t006",
+"rn-2026:direitos_difusos_coletivos:d011_t007",
+"rn-2026:direitos_difusos_coletivos:d011_t009"
+],
+"tutela_processual_coletiva:12": [
+"rn-2026:direitos_difusos_coletivos:d011_t012"
+],
+"tutela_processual_coletiva:13": [
+"rn-2026:direitos_difusos_coletivos:d011_t013"
+],
+"tutela_processual_coletiva:20": [
+"rn-2026:direitos_difusos_coletivos:d011_t025"
+],
+"tutela_processual_coletiva:21": [
+"rn-2026:direitos_difusos_coletivos:d011_t024"
+],
+"tutela_processual_coletiva:27": [
+"rn-2026:direitos_difusos_coletivos:d011_t022"
+],
+"tutela_processual_coletiva:28": [
+"rn-2026:direitos_difusos_coletivos:d011_t021"
+],
+"tutela_processual_coletiva:19": [
+"rn-2026:direitos_difusos_coletivos:d011_t028",
+"rn-2026:direitos_difusos_coletivos:d011_t029"
+],
+"tutela_processual_coletiva:14": [
+"rn-2026:direitos_difusos_coletivos:d011_t002"
+],
+"direito_penal:1": [
+"rn-2026:direito_penal:d004_t001",
+"rn-2026:direito_penal:d004_t005"
+],
+"direito_penal:2": [
+"rn-2026:direito_penal:d004_t003"
+],
+"direito_penal:4": [
+"rn-2026:direito_penal:d004_t005"
+],
+"direito_penal:5": [
+"rn-2026:direito_penal:d004_t002"
+],
+"direito_penal:6": [
+"rn-2026:direito_penal:d004_t002"
+],
+"direito_penal:9": [
+"rn-2026:direito_penal:d004_t006"
+],
+"direito_penal:10": [
+"rn-2026:direito_penal:d004_t007"
+],
+"direito_penal:13": [
+"rn-2026:direito_penal:d004_t007"
+],
+"direito_penal:14": [
+"rn-2026:direito_penal:d004_t008"
+],
+"direito_penal:15": [
+"rn-2026:direito_penal:d004_t009"
+],
+"direito_penal:18": [
+"rn-2026:direito_penal:d004_t010"
+],
+"direito_penal:20": [
+"rn-2026:direito_penal:d004_t011"
+],
+"direito_penal:21": [
+"rn-2026:direito_penal:d004_t011"
+],
+"direito_penal:22": [
+"rn-2026:direito_penal:d004_t012"
+],
+"direito_penal:24": [
+"rn-2026:direito_penal:d004_t014"
+],
+"direito_penal:25": [
+"rn-2026:direito_penal:d004_t013"
+],
+"direito_penal:26": [
+"rn-2026:direito_penal:d004_t015"
+],
+"direito_penal:27": [
+"rn-2026:direito_penal:d004_t015"
+],
+"direito_penal:28": [
+"rn-2026:direito_penal:d004_t015"
+],
+"direito_penal:29": [
+"rn-2026:direito_penal:d004_t015"
+],
+"direito_penal:46": [
+"rn-2026:direito_penal:d004_t016"
+],
+"direito_penal:47": [
+"rn-2026:direito_penal:d004_t016"
+],
+"direito_processual_penal:1": [
+"rn-2026:direito_processual_penal:d005_t001",
+"rn-2026:direito_processual_penal:d005_t007"
+],
+"direito_processual_penal:2": [
+"rn-2026:direito_processual_penal:d005_t001"
+],
+"direito_processual_penal:3": [
+"rn-2026:direito_processual_penal:d005_t009"
+],
+"direito_processual_penal:5": [
+"rn-2026:direito_processual_penal:d005_t012"
+],
+"direito_processual_penal:7": [
+"rn-2026:direito_processual_penal:d005_t013"
+],
+"direito_processual_penal:8": [
+"rn-2026:direito_processual_penal:d005_t014",
+"rn-2026:direito_processual_penal:d005_t016"
+],
+"direito_processual_penal:9": [
+"rn-2026:direito_processual_penal:d005_t018"
+],
+"direito_processual_penal:10": [
+"rn-2026:direito_processual_penal:d005_t017"
+],
+"direito_processual_penal:11": [
+"rn-2026:direito_processual_penal:d005_t010"
+],
+"direito_processual_penal:12": [
+"rn-2026:direito_processual_penal:d005_t010"
+],
+"direito_processual_penal:13": [
+"rn-2026:direito_processual_penal:d005_t010",
+"rn-2026:direito_processual_penal:d005_t005"
+],
+"direito_processual_penal:14": [
+"rn-2026:direito_processual_penal:d005_t011"
+],
+"direito_processual_penal:15": [
+"rn-2026:direito_processual_penal:d005_t021"
+],
+"direito_processual_penal:16": [
+"rn-2026:direito_processual_penal:d005_t020"
+],
+"direito_processual_penal:17": [
+"rn-2026:direito_processual_penal:d005_t022"
+],
+"direito_processual_penal:18": [
+"rn-2026:direito_processual_penal:d005_t023"
+],
+"direito_processual_penal:19": [
+"rn-2026:direito_processual_penal:d005_t023"
+],
+"direito_processual_penal:21": [
+"rn-2026:direito_processual_penal:d005_t003",
+"rn-2026:direito_processual_penal:d005_t024"
+],
+"direito_constitucional:1": [
+"rn-2026:direito_constitucional:d001_t001"
+],
+"direito_constitucional:4": [
+"rn-2026:direito_constitucional:d001_t003",
+"rn-2026:direito_constitucional:d001_t006"
+],
+"direito_constitucional:5": [
+"rn-2026:direito_constitucional:d001_t004"
+],
+"direito_constitucional:6": [
+"rn-2026:direito_constitucional:d001_t007"
+],
+"direito_constitucional:7a": [
+"rn-2026:direito_constitucional:d001_t008",
+"rn-2026:direito_constitucional:d001_t009"
+],
+"direito_constitucional:7b": [
+"rn-2026:direito_constitucional:d001_t025"
+],
+"direito_constitucional:7c": [
+"rn-2026:direito_constitucional:d001_t010"
+],
+"direito_constitucional:8": [
+"rn-2026:direito_constitucional:d001_t009"
+],
+"direito_constitucional:9": [
+"rn-2026:direito_constitucional:d001_t012",
+"rn-2026:direito_constitucional:d001_t013"
+],
+"direito_constitucional:10a": [
+"rn-2026:direito_constitucional:d001_t015",
+"rn-2026:direito_constitucional:d001_t016"
+],
+"direito_constitucional:10b": [
+"rn-2026:direito_constitucional:d001_t017"
+],
+"direito_constitucional:11": [
+"rn-2026:direito_constitucional:d001_t018"
+],
+"direito_constitucional:12a": [
+"rn-2026:direito_constitucional:d001_t005"
+],
+"direito_constitucional:12b": [
+"rn-2026:direito_constitucional:d001_t005"
+],
+"direito_constitucional:14": [
+"rn-2026:direito_constitucional:d001_t022"
+],
+"direito_constitucional:15": [
+"rn-2026:direito_constitucional:d001_t021"
+],
+"direito_constitucional:16a": [
+"rn-2026:direito_constitucional:d001_t026",
+"rn-2026:direito_constitucional:d001_t027",
+"rn-2026:direito_constitucional:d001_t029"
+],
+"direito_constitucional:16b": [
+"rn-2026:direito_constitucional:d001_t036",
+"rn-2026:direito_constitucional:d001_t037"
+],
+"direito_constitucional:17": [
+"rn-2026:direito_constitucional:d001_t019"
+],
+"direito_administrativo:1": [
+"rn-2026:direito_administrativo:d002_t001"
+],
+"direito_administrativo:2": [
+"rn-2026:direito_administrativo:d002_t003",
+"rn-2026:direito_administrativo:d002_t002"
+],
+"direito_administrativo:3": [
+"rn-2026:direito_administrativo:d002_t008"
+],
+"direito_administrativo:4": [
+"rn-2026:direito_administrativo:d002_t005"
+],
+"direito_administrativo:5": [
+"rn-2026:direito_administrativo:d002_t004"
+],
+"direito_administrativo:8": [
+"rn-2026:direito_administrativo:d002_t009",
+"rn-2026:direito_administrativo:d002_t010"
+],
+"direito_administrativo:9": [
+"rn-2026:direito_administrativo:d002_t007"
+],
+"direito_administrativo:10a": [
+"rn-2026:direito_administrativo:d002_t006"
+],
+"direito_administrativo:10b": [
+"rn-2026:direito_administrativo:d002_t006"
+],
+"direito_administrativo:11": [
+"rn-2026:direito_administrativo:d002_t013"
+],
+"direito_administrativo:13": [
+"rn-2026:direito_administrativo:d002_t014"
+],
+"direito_administrativo:14": [
+"rn-2026:direito_administrativo:d002_t012"
+],
+"direito_administrativo:15": [
+"rn-2026:direito_administrativo:d002_t011"
+],
+"principios_institucionais:1a": [
+"rn-2026:principios_institucionais:d003_t001"
+],
+"principios_institucionais:1b": [
+"rn-2026:principios_institucionais:d003_t007",
+"rn-2026:principios_institucionais:d003_t002"
+],
+"principios_institucionais:2": [
+"rn-2026:principios_institucionais:d003_t003",
+"rn-2026:principios_institucionais:d003_t004",
+"rn-2026:principios_institucionais:d003_t006"
+],
+"principios_institucionais:4": [
+"rn-2026:principios_institucionais:d003_t012"
+],
+"principios_institucionais:5": [
+"rn-2026:principios_institucionais:d003_t009",
+"rn-2026:principios_institucionais:d003_t008"
+],
+"principios_institucionais:6a": [
+"rn-2026:principios_institucionais:d003_t005"
+],
+"direitos_humanos:1": [
+"rn-2026:direitos_humanos:d010_t001"
+],
+"direitos_humanos:3a": [
+"rn-2026:direitos_humanos:d010_t003"
+],
+"direitos_humanos:3b": [
+"rn-2026:direitos_humanos:d010_t004"
+],
+"direitos_humanos:3c": [
+"rn-2026:direitos_humanos:d010_t004"
+],
+"direitos_humanos:3d": [
+"rn-2026:direitos_humanos:d010_t002"
+],
+"direitos_humanos:9": [
+"rn-2026:direitos_humanos:d010_t009",
+"rn-2026:direitos_humanos:d010_t013"
+],
+"relacoes_etnico_raciais:2": [
+"rn-2026:direitos_humanos:d010_t006",
+"rn-2026:direitos_humanos:d010_t008",
+"rn-2026:direitos_humanos:d010_t007",
+"am-2025:direito_antidiscriminatorio:d012_t001",
+"am-2025:direito_antidiscriminatorio:d012_t003",
+"am-2025:direito_antidiscriminatorio:d012_t002"
+],
+"relacoes_etnico_raciais:1": [
+"rn-2026:direitos_humanos:d010_t009"
+],
+"populacoes_vulneraveis:1": [
+"rn-2026:direitos_humanos:d010_t015",
+"rn-2026:direitos_humanos:d010_t014"
+],
+"populacoes_vulneraveis:5": [
+"rn-2026:direitos_humanos:d010_t010"
+],
+"populacoes_vulneraveis:6": [
+"rn-2026:direitos_humanos:d010_t011"
+],
+"populacoes_vulneraveis:7": [
+"rn-2026:direitos_humanos:d010_t012"
+],
+"populacoes_vulneraveis:13": [
+"rn-2026:direitos_humanos:d010_t012"
+],
+"direito_processual_penal:22": [
+"rn-2026:execucao_penal:d006_t001",
+"rn-2026:execucao_penal:d006_t002",
+"rn-2026:execucao_penal:d006_t005"
+],
+"direito_processual_penal:23": [
+"rn-2026:execucao_penal:d006_t004"
+],
+"direito_processual_penal:24": [
+"rn-2026:execucao_penal:d006_t006",
+"rn-2026:execucao_penal:d006_t007",
+"rn-2026:execucao_penal:d006_t008",
+"rn-2026:execucao_penal:d006_t009",
+"rn-2026:execucao_penal:d006_t010"
+],
+"populacoes_vulneraveis:2a": [
+"rn-2026:direito_crianca_adolescente:d012_t001",
+"rn-2026:direito_crianca_adolescente:d012_t006",
+"rn-2026:direito_crianca_adolescente:d012_t004"
+],
+"populacoes_vulneraveis:2b": [
+"rn-2026:direito_crianca_adolescente:d012_t007",
+"rn-2026:direito_crianca_adolescente:d012_t015",
+"rn-2026:direito_crianca_adolescente:d012_t016"
+],
+"filosofia_do_direito:1": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t001"
+],
+"filosofia_do_direito:2": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t002"
+],
+"filosofia_do_direito:3": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t003"
+],
+"filosofia_do_direito:4": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t004"
+],
+"filosofia_do_direito:5": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t005"
+],
+"filosofia_do_direito:6": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t006"
+],
+"sociologia_juridica:1": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t007"
+],
+"sociologia_juridica:2": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t008"
+],
+"sociologia_juridica:3": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t009"
+],
+"sociologia_juridica:4": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t010"
+],
+"sociologia_juridica:5": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t011"
+],
+"sociologia_juridica:6": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t012"
+],
+"sociologia_juridica:7": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t013"
+],
+"sociologia_juridica:8": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t014"
+],
+"sociologia_juridica:9": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t015"
+],
+"sociologia_juridica:10": [
+"to-2021:filosofia_sociologia_juridica:filosofia_juridica_e_sociologia_juridica_t016"
+],
+"direito_do_trabalho:1": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t001"
+],
+"direito_do_trabalho:2": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t003"
+],
+"direito_do_trabalho:3": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t004",
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t005"
+],
+"direito_do_trabalho:4": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t006"
+],
+"direito_do_trabalho:5": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t007"
+],
+"direito_do_trabalho:6": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t008"
+],
+"direito_do_trabalho:7": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t012"
+],
+"direito_do_trabalho:8": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t014"
+],
+"direito_do_trabalho:9": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t015",
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t013"
+],
+"direito_do_trabalho:10": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t016"
+],
+"direito_do_trabalho:12": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t019"
+],
+"direito_do_trabalho:14": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t021"
+],
+"direito_do_trabalho:15": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t020"
+],
+"direito_do_trabalho:22": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t009"
+],
+"direito_do_trabalho:23": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t010"
+],
+"direito_do_trabalho:24": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t011"
+],
+"direito_do_trabalho:26": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t017"
+],
+"direito_do_trabalho:29": [
+"ce-2022:direito_do_trabalho:direito_do_trabalho_t018"
+],
+"direito_previdenciario_assistencia:1": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t001"
+],
+"direito_previdenciario_assistencia:2a": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t003"
+],
+"direito_previdenciario_assistencia:2b": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t003"
+],
+"direito_previdenciario_assistencia:2c": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t003"
+],
+"direito_previdenciario_assistencia:2d": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t003"
+],
+"direito_previdenciario_assistencia:2e": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t003"
+],
+"direito_previdenciario_assistencia:2f": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t007"
+],
+"direito_previdenciario_assistencia:3": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t002"
+],
+"direito_previdenciario_assistencia:4": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t004"
+],
+"direito_previdenciario_assistencia:5a": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t008"
+],
+"direito_previdenciario_assistencia:5b": [
+"ce-2022:direito_previdenciario:direito_previdenciario_t008"
+],
+"ciencia_politica:1": [
+"ro-2022:direito_sociologia_estado:d015_t007"
+],
+"ciencia_politica:3": [
+"ro-2022:direito_sociologia_estado:d015_t006",
+"ro-2022:direito_sociologia_estado:d015_t008"
+],
+"ciencia_politica:7": [
+"ro-2022:direito_sociologia_estado:d015_t009",
+"ro-2022:direito_sociologia_estado:d015_t011",
+"ro-2022:direito_sociologia_estado:d015_t012"
+],
+"relacoes_etnico_raciais:3": [
+"am-2025:direito_antidiscriminatorio:d012_t008",
+"am-2025:direito_antidiscriminatorio:d012_t010",
+"am-2025:direito_antidiscriminatorio:d012_t011"
+]
+}

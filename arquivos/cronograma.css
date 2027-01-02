@@ -143,3 +143,17 @@ html[data-rd-design="figma"] body.rd-shell .cr-form select { box-sizing:border-b
 .cr-fora li { font-size:.88rem; line-height:1.5; overflow-wrap:anywhere; }
 .cr-atraso { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:8px 0; padding:10px 14px; border-left:3px solid var(--bad); border-radius:0 12px 12px 0; background:var(--bg); font-size:.9rem; line-height:1.45; }
 .cr-atraso b { display:inline; margin:0; }
+
+/* Prioridade do assunto (edital com A, B, C) e planos guardados */
+.cr-pri { display:inline-block; padding:1px 8px; border-radius:99px; border:1px solid var(--line); font-size:.74rem; font-weight:700; line-height:1.6; }
+.cr-pri-a { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+.cr-pri-c { opacity:.75; }
+.cr-pri-escolha { margin:0 0 12px; }
+.cr-pri-escolha .row { flex-wrap:wrap; }
+.cr-ja { margin:8px 0; padding:8px 12px; border-left:3px solid var(--accent); border-radius:0 10px 10px 0; background:var(--bg); font-size:.86rem; line-height:1.45; }
+.cr-planos { margin:0 0 14px; }
+.cr-plano-guardado { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+.cr-plano-guardado b, .cr-plano-guardado small { display:block; overflow-wrap:anywhere; }
+.cr-plano-guardado > div { flex:1 1 200px; }
+.simp-julgar { margin:12px 0; padding:12px 14px; border-left:3px solid var(--accent); border-radius:0 12px 12px 0; background:var(--bg); }
+.simp-julgar p { margin:6px 0 0; }

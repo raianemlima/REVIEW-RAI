@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b32">
+  <title>Review DPE · Plano DPU 2027</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f1e9; --surface: #fcfbf8; --surface-soft: #e6ece8; --surface-muted: #ebe7dc;
+      --ink: #252b29; --muted: #5c6660; --line: #dad5c8;
+      --brand: #173b32; --brand-deep: #0f2a23; --brand-soft: #e2eae5;
+      --gold: #b99a62; --gold-ink: #7d6334; --gold-soft: #f1e9d8;
+      --ok: #1f6b43; --ok-soft: #e1efe5; --amber: #8a5a00; --amber-soft: #f6ebd3; --bad: #a3321f; --bad-soft: #f7e3df;
+      --bar: #dad5c8;
+      --shadow-soft: 0 1px 2px rgba(37, 43, 41, .06), 0 8px 24px rgba(37, 43, 41, .06);
+      --radius: 16px; --radius-sm: 10px;
+      --f-ui: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #151917; --surface: #1e2422; --surface-soft: #22302a; --surface-muted: #262d2a;
+      --ink: #ece9e1; --muted: #a7b0ab; --line: #2f3835;
+      --brand: #8fc7ae; --brand-deep: #a9d8c3; --brand-soft: #1e332b;
+      --gold: #d2b77f; --gold-ink: #d2b77f; --gold-soft: #332c1e;
+      --ok: #7ccb98; --ok-soft: #17302a; --amber: #e5bb63; --amber-soft: #352b17; --bad: #f0968a; --bad-soft: #3a1f1b;
+      --bar: #2f3835;
+      --shadow-soft: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-ui); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+    .shell { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+    .topbar { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 92%, transparent); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(16px); }
+    .topbar-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
+    .brand img { width: 30px; height: 30px; border-radius: 9px; }
+    .brand strong { color: var(--gold-ink); }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn, .ghost-btn { min-width: 40px; min-height: 40px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); cursor: pointer; }
+    .ghost-btn { padding: 0 14px; font-weight: 500; }
+    .icon-btn:hover, .ghost-btn:hover { background: var(--surface-soft); }
+    main { padding: 28px 0 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow-soft); }
+    .eyebrow { color: var(--gold-ink); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 6px 0 10px; font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.15; letter-spacing: -.02em; }
+    h2 { margin: 0 0 10px; font-size: 1.25rem; letter-spacing: -.01em; }
+    h3 { margin: 18px 0 8px; font-size: 1rem; }
+    .lead { color: var(--muted); margin: 0 0 8px; max-width: 70ch; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    .stat { background: var(--surface-soft); border-radius: var(--radius-sm); padding: 14px; }
+    .stat b { display: block; font-size: 1.5rem; color: var(--brand); letter-spacing: -.02em; }
+    .stat span { color: var(--muted); font-size: .86rem; }
+    .toc { display: flex; flex-wrap: wrap; gap: 6px; }
+    .toc a { text-decoration: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: .86rem; font-weight: 500; }
+    .toc a:hover { background: var(--surface-soft); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+    .point { font-weight: 500; margin: 0 0 12px; }
+    .note, .legend { color: var(--muted); font-size: .9rem; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .tag { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: .74rem; font-weight: 600; background: var(--surface-muted); color: var(--muted); }
+    .tag.core { background: var(--gold-soft); color: var(--gold-ink); }
+    .tag.g1 { background: var(--brand-soft); color: var(--brand); }
+    .bars { display: grid; gap: 8px; margin: 10px 0 4px; }
+    .bar-row { display: grid; grid-template-columns: minmax(150px, 1fr) 2fr; gap: 10px; align-items: center; font-size: .9rem; }
+    .bar-track { position: relative; height: 26px; border-radius: 8px; background: var(--surface-muted); overflow: hidden; }
+    .bar-track i { position: absolute; inset: 0 auto 0 0; background: var(--brand); border-radius: 8px; }
+    .bar-track small { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 10px; color: var(--ink); font-weight: 500; mix-blend-mode: normal; }
+    .sim { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; margin: 8px 0 10px; }
+    .sim label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 4px; }
+    .sim input { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); padding: 8px 10px; }
+    .sim input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+    .result { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; background: var(--brand-soft); border-radius: var(--radius-sm); padding: 12px 14px; }
+    .result b { font-size: 1.7rem; color: var(--brand); letter-spacing: -.02em; }
+    .result span { color: var(--ink); }
+    .weeks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .week { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; background: var(--bg); display: grid; gap: 6px; align-content: start; }
+    .week .when { color: var(--gold-ink); font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+    .week h3 { margin: 0; }
+    .week p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; }
+    .check:hover { background: var(--surface-soft); }
+    .check input { margin-top: 4px; accent-color: var(--brand); }
+    .check.done span { color: var(--muted); text-decoration: line-through; }
+    .progress { height: 6px; border-radius: 999px; background: var(--bar); overflow: hidden; margin: 6px 0 12px; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s ease; }
+    .rank { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+    .diag-table input { width: 92px; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 4px 8px; }
+    ol, ul { padding-left: 20px; } li { margin: 4px 0; }
+    .metodo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 10px 0 6px; }
+    .camada { border-left: 4px solid var(--brand); background: var(--bg); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 12px; }
+    .camada b { display: block; margin-bottom: 2px; }
+    .camada span { color: var(--muted); font-size: .88rem; }
+    .camada.l2 { border-color: var(--bad); } .camada.l3 { border-color: var(--amber); } .camada.l4 { border-color: var(--gold); } .camada.l5 { border-color: var(--ok); }
+    footer { color: var(--muted); font-size: .84rem; padding: 10px 0 40px; }
+    @media (max-width: 720px) {
+      table.stack thead { display: none; }
+      table.stack tr { display: grid; border-bottom: 1px solid var(--line); padding: 8px 0; }
+      table.stack td { border: 0; padding: 3px 0; }
+      table.stack td::before { content: attr(data-label); display: block; color: var(--muted); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+      .bar-row { grid-template-columns: 1fr; }
+      .stats, .sim { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .weeks, .metodo { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (min-width: 721px) and (max-width: 960px) { .metodo { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sim { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media print { .topbar, .toc, .no-print { display: none; } .panel, .hero { break-inside: avoid; border: 0; padding: 0 0 12px; } body { background: #fff; color: #000; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .progress i { transition: none; } }
+    .apri { display: flex; gap: 6px; flex-wrap: wrap; } .tag.pa { background: var(--brand); color: var(--surface); } .tag.pb { background: var(--gold-soft); color: var(--gold-ink); }
+    section[id] { scroll-margin-top: 84px; }
+    @media (max-width: 560px) { .diag-table { min-width: 0; } .diag-table th, .diag-table td { padding-inline: 4px; } .diag-table input { width: 64px; min-width: 0; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="index.html"><img src="icons/icon.svg" alt=""> Review <strong>DPE</strong></a>
+      <div class="top-actions no-print">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema claro e escuro" title="Tema">◐</button>
+        <button class="ghost-btn" id="printBtn" type="button">Imprimir</button>
+      </div>
+    </div>
+  </header>
+
+    <main class="shell">
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="eyebrow">DPU · VII Concurso · Edital nº 1, de 30/12/2026 (Cebraspe)</div>
+      <h1 id="pageTitle">Plano estratégico · Defensor Público Federal</h1>
+      <p class="lead">Prova objetiva prevista para <b>14/03/2027</b>, à tarde, com 5 horas; dissertativas em 17 e 18/04/2027. São dez semanas para um programa de 25 matérias. Com esse prazo, a escolha do que estudar primeiro pesa mais do que a quantidade de horas. O programa já está no <b>Cronograma</b> do app (edital “DPU · VII Concurso”), com prioridade em cada assunto.</p>
+      <p class="lead" id="countdown" aria-live="polite"></p>
+      <div class="stats">
+        <div class="stat"><b>200</b><span>itens de certo ou errado em 5 horas, 4 grupos de 50</span></div>
+        <div class="stat"><b>−0,50</b><span>por erro: cada item errado anula um certo</span></div>
+        <div class="stat"><b>300ª</b><span>posição de corte na ampla concorrência para as dissertativas</span></div>
+        <div class="stat"><b>45%</b><span>da nota final vêm das dissertativas; a objetiva vale 25%</span></div>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="Seções do plano">
+      <a href="#regras">Regras</a><a href="#nota">Nota</a><a href="#branco">Marcar ou deixar em branco</a><a href="#programa">Programa</a><a href="#horas">Horas</a><a href="#fases">Fases</a><a href="#piloto">Semanas 1 a 4</a><a href="#sessao">Sessão</a><a href="#duas">DPU e DPE/RN</a><a href="#diag">Diagnóstico</a><a href="#datas">Datas</a>
+    </nav>
+
+    <section class="panel" id="regras" aria-labelledby="regrasTitle">
+      <h2 id="regrasTitle">1. Regras do edital e o que mudam no estudo</h2>
+      <p class="point">Esta prova pune o chute e zera quem abandona um grupo. Saber o que não marcar vale tanto quanto saber a resposta.</p>
+      <div class="table-wrap"><table class="stack">
+        <thead><tr><th>Regra do edital</th><th>Consequência para o estudo</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Regra">200 itens para julgar certo ou errado, 4 grupos de 50, 5 horas (subitens 8.1 e 9.1)</td><td data-label="Consequência">Um minuto e meio por item. Treine em blocos de 50 itens em 75 minutos.</td></tr>
+          <tr><td data-label="Regra">Acerto +0,50, erro −0,50, em branco ou dupla marcação 0,00 (9.13.2)</td><td data-label="Consequência">A nota é certas menos erradas. Anote a confiança em cada item do treino: é ela que decide o que marcar (seção 3).</td></tr>
+          <tr><td data-label="Regra">Eliminado quem fizer menos de 50,00 pontos no total ou 0,00 ou menos em qualquer grupo (9.13.4)</td><td data-label="Consequência">Nenhum grupo pode ser sacrificado. Trabalho, Militar e Eleitoral precisam de um mínimo, mesmo sem aprofundamento.</td></tr>
+          <tr><td data-label="Regra">Seguem os 300 primeiros da ampla concorrência, com empates na última posição, e os cotistas que alcançarem o mínimo; pode haver convocação adicional de mulheres (9.13.5)</td><td data-label="Consequência">50,00 é piso, não meta. O corte depende dos concorrentes: busque 60,00 líquidos ou mais nos simulados.</td></tr>
+          <tr><td data-label="Regra">Quatro provas dissertativas de 5 horas, uma por grupo: 5 questões de até 10 linhas (3,00 cada) e uma peça ou dissertação de até 90 linhas (10,00). Mínimo de 7,50 em cada prova e 50,00 no conjunto (10.12.9)</td><td data-label="Consequência">Resposta de 10 linhas exige síntese: dispositivo, tese e conclusão. Comece a escrever em janeiro, uma vez por semana.</td></tr>
+          <tr><td data-label="Regra">Consulta só a legislação não comentada e não anotada; súmulas não entram (10.11)</td><td data-label="Consequência">A lei se consulta; súmula e tese precisam estar na memória. Cartões para jurisprudência, prática de localizar artigo para a lei.</td></tr>
+          <tr><td data-label="Regra">Média final = (objetiva × 2,5 + dissertativas × 4,5 + orais × 2 + títulos × 1) ÷ 10, sem arredondar (15.1)</td><td data-label="Consequência">Depois da objetiva, escrever bem decide a classificação. Títulos somam: separe comprovantes de prática jurídica cedo.</td></tr>
+          <tr><td data-label="Regra">Cobra jurisprudência do STF, dos tribunais superiores e da TNU, enunciados das Câmaras de Coordenação e Revisão da DPU e resoluções do CSDPU (18.2.2). Julgados valem se publicados até 30 dias antes da prova (17.33.1)</td><td data-label="Consequência">Súmulas e temas da TNU e enunciados da DPU ainda não estão no app. Reserve uma sessão por semana para eles, nos sites oficiais. Para a objetiva, informativos até 12/02/2027.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="panel" id="nota" aria-labelledby="notaTitle">
+      <h2 id="notaTitle">2. A conta da nota</h2>
+      <p class="point">Digite certas e erradas por grupo. O que sobrar dos 50 itens conta como em branco.</p>
+      <div class="sim" id="simObj"><div><label for="c0">Grupo I: certas</label><input id="c0" data-g="0" type="number" inputmode="numeric" min="0" max="50" step="1" placeholder="0"></div><div><label for="e0">Grupo I: erradas</label><input id="e0" data-g="0" type="number" inputmode="numeric" min="0" max="50" step="1" placeholder="0"></div><div><label for="c1">Grupo II: certas</label><input id="c1" data-g="1" type="number" inputmode="numeric" min="0" max="50" step="1" placeholder="0"></div><div><label for="e1">Grupo II: erradas</label><input id="e1" data-g="1" type="number" inputmode="numeric" min="0" max="50" step="1" placeholder="0"></div><div><label for="c2">Grupo III: certas</label><input id="c2" data-g="2" type="number" inputmode="numeric" min="0" max="50" step="1" placeholder="0"></div><div><label for="e2">Grupo III: erradas</label><input id="e2" data-g="2" type="number" inputmode="numeric" min="0" max="50" step="1" placeholder="0"></div><div><label for="c3">Grupo IV: certas</label><input id="c3" data-g="3" type="number" inputmode="numeric" min="0" max="50" step="1" placeholder="0"></div><div><label for="e3">Grupo IV: erradas</label><input id="e3" data-g="3" type="number" inputmode="numeric" min="0" max="50" step="1" placeholder="0"></div>
+        <div class="result" aria-live="polite"><b id="simNota">0,00</b><span id="simStatus"></span></div>
+      </div>
+      <h3>Média final do concurso</h3>
+      <div class="sim">
+        <div><label for="nfPO">Objetiva (0 a 100)</label><input id="nfPO" type="text" inputmode="decimal" autocomplete="off" placeholder="62,00"></div>
+        <div><label for="nfPDE">Dissertativas (0 a 100)</label><input id="nfPDE" type="text" inputmode="decimal" autocomplete="off" placeholder="65,00"></div>
+        <div><label for="nfPOR">Orais (0 a 100)</label><input id="nfPOR" type="text" inputmode="decimal" autocomplete="off" placeholder="70,00"></div>
+        <div><label for="nfT">Títulos (0 a 100)</label><input id="nfT" type="text" inputmode="decimal" autocomplete="off" placeholder="12,00"></div>
+        <div class="result" aria-live="polite"><b id="nfNota">0,00</b><span id="nfStatus"></span></div>
+      </div>
+    </section>
+
+    <section class="panel" id="branco" aria-labelledby="brancoTitle">
+      <h2 id="brancoTitle">3. Marcar ou deixar em branco</h2>
+      <p class="point">Marcar só compensa quando a chance de acertar passa de 50%. Com 50% de chance, o ganho médio é zero e o risco é todo seu.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Sua confiança</th><th class="num">Ganho médio em 20 itens</th><th>Decisão</th></tr></thead>
+        <tbody>
+          <tr><td>Sei o fundamento (cerca de 90%)</td><td class="num">+8,00</td><td>Marcar</td></tr>
+          <tr><td>Estou inclinada a uma resposta (cerca de 70%)</td><td class="num">+4,00</td><td>Marcar</td></tr>
+          <tr><td>Uma pista fraca (cerca de 55%)</td><td class="num">+1,00</td><td>Marcar só se o grupo estiver folgado</td></tr>
+          <tr><td>Nenhuma ideia (50%)</td><td class="num">0,00</td><td>Deixar em branco</td></tr>
+          <tr><td>Costumo errar este tema (menos de 50%)</td><td class="num">negativo</td><td>Deixar em branco</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li><b>Meça a sua confiança real.</b> Nos treinos, marque o nível antes de conferir. Se o que você chama de 70% acerta 55%, a régua está otimista e precisa baixar.</li>
+        <li><b>Palavras absolutas pedem atenção</b> (“sempre”, “exclusivamente”, “independentemente”), mas não decidem sozinhas. Procure a exceção na lei ou na tese.</li>
+        <li><b>Salve cada grupo.</b> Antes de entregar, confira se cada bloco de 50 tem itens seguros suficientes para ficar acima de zero.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="programa" aria-labelledby="progTitle">
+      <h2 id="progTitle">4. Mapa do programa: 25 matérias, 484 blocos de estudo</h2>
+      <p class="point"><b>192 blocos A</b> (núcleo), <b>214 B</b> (recorrentes) e <b>78 C</b> (cauda longa). Com “Replanejar até a prova”, o Cronograma coloca os A de todas as matérias antes dos B, e os B antes dos C.</p>
+      <p class="note">A prioridade e os itens estimados são hipótese deste plano, feita pela atribuição federal da DPU e pela recorrência dos temas em provas de Defensoria. O edital só garante 50 itens por grupo. “Questões” conta o banco aberto do app; as provas do conteúdo protegido não entram nessa contagem.</p>
+      <div class="bars" id="bars" role="list" aria-label="Itens estimados por matéria"></div>
+      <div class="table-wrap"><table id="mapa" class="stack">
+        <thead><tr><th>Matéria</th><th>Grupo</th><th>Blocos A, B e C</th><th class="num">Questões no app</th><th>Por onde começar</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <h3>O que o app cobre bem e o que pede fonte externa</h3>
+      <ul>
+        <li><b>Bem coberto:</b> Constitucional, Administrativo, Penal, Processo Penal, Civil, Processo Civil, Consumidor, Tutela Coletiva e Princípios Institucionais, com lei seca, questões, julgados e e-books.</li>
+        <li><b>Coberto em parte:</b> Direitos Humanos, Populações Vulneráveis, Previdenciário, Criminologia, Ambiental, Tributário e Filosofia.</li>
+        <li><b>Sem questões no banco aberto:</b> Trabalho, Processo do Trabalho, Penal Militar, Processo Penal Militar, Relações Étnico-Raciais, Internacional, Sociologia e Ciência Política. Eleitoral tem duas. Use a lei seca oficial e provas anteriores da banca.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="horas" aria-labelledby="horasTitle">
+      <h2 id="horasTitle">5. Quantas horas por semana e o que cabe nelas</h2>
+      <p class="point">Conta feita pelo próprio Cronograma, a partir de 02/01, com seis dias de estudo por semana e blocos de 40 minutos só para assuntos. A revisão dos cartões entra por fora.</p>
+      <div class="table-wrap"><table id="tabHoras" class="stack">
+        <thead><tr><th>Horas por semana</th><th>Blocos até 13/03</th><th>O que cabe</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Horas"><b>10 a 12</b></td><td data-label="Blocos">183</td><td data-label="Cabe">Quase todo o núcleo: 183 dos 192 blocos A, nenhum B.</td></tr>
+          <tr><td data-label="Horas"><b>15</b></td><td data-label="Blocos">244</td><td data-label="Cabe">Todo o núcleo A e 52 blocos B.</td></tr>
+          <tr><td data-label="Horas"><b>18</b> (ponto de partida recomendado)</td><td data-label="Blocos">305</td><td data-label="Cabe">Todo o núcleo A e 113 dos 214 blocos B.</td></tr>
+          <tr><td data-label="Horas"><b>24</b></td><td data-label="Blocos">366</td><td data-label="Cabe">Todo o núcleo A e 174 blocos B.</td></tr>
+          <tr><td data-label="Horas"><b>28</b></td><td data-label="Blocos">427</td><td data-label="Cabe">Todos os A e B e 21 dos 78 blocos C.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Se as suas horas já incluem a revisão, informe 20 minutos de revisão por dia no Cronograma: com 18 horas, cabem todos os A e 52 blocos B. A conta usa todos os dias até a véspera. Para deixar a última semana só para revisar, use “Só A” ou “A e B” e desmarque o que sobrar.</p>
+    </section>
+
+    <section class="panel" id="fases" aria-labelledby="fasesTitle">
+      <h2 id="fasesTitle">6. Fases até 14/03/2027 (e depois)</h2>
+      <p class="point">Dez semanas até a objetiva e quase cinco até as dissertativas. A escrita começa na primeira semana, não depois da objetiva.</p>
+      <div class="table-wrap"><table class="stack">
+        <thead><tr><th>Fase</th><th>Período</th><th>Foco</th><th>Produto que comprova avanço</th></tr></thead>
+        <tbody>
+          <tr data-inicio="2027-01-02" data-fim="2027-01-17"><td data-label="Fase">1. Diagnóstico e núcleo federal</td><td data-label="Período">02/01 a 17/01</td><td data-label="Foco">Meia prova no Simulado (certo ou errado com desconto). Assuntos A de Previdenciário, Processo Penal, Processo Civil e Direitos Humanos. LC 80/1994 na parte da União.</td><td data-label="Produto">Nota líquida por grupo anotada; inscrição paga; rotina diária firmada</td></tr>
+          <tr data-inicio="2027-01-18" data-fim="2027-02-14"><td data-label="Fase">2. Cobertura dos assuntos A</td><td data-label="Período">18/01 a 14/02</td><td data-label="Foco">Os quatro grupos em rodízio, sem passar quatro dias longe de nenhum. Trabalho e Processo do Trabalho juntos; Penal Militar e Processo Penal Militar juntos. Meia prova por semana.</td><td data-label="Produto">Três quartos dos blocos A estudados; quatro meias provas; quatro textos escritos</td></tr>
+          <tr data-inicio="2027-02-15" data-fim="2027-03-07"><td data-label="Fase">3. Integração e formato</td><td data-label="Período">15/02 a 07/03</td><td data-label="Foco">Fechar os A e entrar nos B dos grupos com pior nota líquida. Prova completa por semana, em 5 horas. Informativos recentes, súmulas e temas da TNU.</td><td data-label="Produto">Três provas completas; 60,00 líquidos ou mais; regra pessoal de quando deixar em branco</td></tr>
+          <tr data-inicio="2027-03-08" data-fim="2027-03-13"><td data-label="Fase">4. Reta final</td><td data-label="Período">08/03 a 13/03</td><td data-label="Foco">Só revisão: caderno de erros, súmulas, prazos, competências. Nenhum conteúdo novo. Véspera leve.</td><td data-label="Produto">Lista de pontos frágeis reduzida; local de prova conferido</td></tr>
+          <tr data-inicio="2027-03-15" data-fim="2027-04-16"><td data-label="Fase">5. Dissertativas</td><td data-label="Período">15/03 a 16/04</td><td data-label="Foco">Uma peça e três questões de 10 linhas por semana, à mão, alternando os quatro grupos e consultando só lei seca.</td><td data-label="Produto">Cinco peças e quinze questões corrigidas; roteiro por tipo de peça federal</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="panel" id="piloto" aria-labelledby="pilotoTitle">
+      <div class="row"><h2 id="pilotoTitle">7. As quatro primeiras semanas</h2><span id="pilotProgressText" class="lead"></span></div>
+      <p class="point">Marque o produto da semana quando ele existir. Horas e páginas medem esforço, não avanço.</p>
+      <div class="progress" aria-hidden="true"><i id="pilotProgress"></i></div>
+      <div class="weeks" id="weeks"></div>
+    </section>
+
+    <section class="panel" id="sessao" aria-labelledby="sessaoTitle">
+      <h2 id="sessaoTitle">8. Modelo de sessão (3 horas)</h2>
+      <p class="point">Se o dia encurtar, corte conteúdo novo. Revisão nunca sai.</p>
+      <ol>
+        <li><b>Revisão ativa (30 min):</b> cartões vencidos, tentando lembrar antes de virar.</li>
+        <li><b>Assunto novo (60 a 80 min):</b> um ou dois blocos do Cronograma. Ao fim, escreva de memória o que entendeu e só depois confira.</li>
+        <li><b>Questões (40 min):</b> itens da matéria, com a confiança marcada antes do gabarito.</li>
+        <li><b>Caderno de erros (15 min):</b> cada erro vira uma pergunta curta, com o motivo: não sabia, esqueci, li mal ou confundi.</li>
+        <li><b>Lei seca (15 min):</b> os artigos do assunto do dia, depois da teoria.</li>
+      </ol>
+      <h3>Dentro do app</h3>
+      <ul>
+        <li><b>Cronograma:</b> escolha “DPU · VII Concurso”, informe horas e dias, ative e toque em “Replanejar até a prova”: é esse botão que põe os assuntos A de todas as matérias na frente, até 13/03.</li>
+        <li><b>Assunto do dia:</b> cada bloco leva ao resumo, à lei seca, às questões e aos julgados que o app tem sobre ele.</li>
+        <li><b>Simulado no formato da prova:</b> com o plano da DPU em uso, vira certo ou errado, um minuto e meio por item, com desconto e nota líquida por grupo.</li>
+        <li><b>Dias perdidos:</b> “Replanejar até a prova” redistribui o que ficou para trás, sempre com os A primeiro.</li>
+      </ul>
+      <h3>Escrita, uma vez por semana</h3>
+      <p>Cada resposta tem três andares: a lei (constitucional, legal e convencional), a jurisprudência (STF, STJ, TNU e Corte IDH) e um fundamento teórico ligado ao caso. A tese é sempre a mais favorável à pessoa assistida, desde que defensável.</p>
+    </section>
+
+    <section class="panel" id="duas" aria-labelledby="duasTitle">
+      <h2 id="duasTitle">9. Quem também vai fazer a DPE/RN</h2>
+      <p class="point">As datas não colidem: DPU em 14/03, DPE/RN em 04/04, dissertativas da DPU em 17 e 18/04 e discursivas do RN em 16/05.</p>
+      <ul>
+        <li><b>Até 14/03, a DPU comanda.</b> Civil, Processo Civil, Consumidor, Coletiva, Penal, Processo Penal, Constitucional, Administrativo, Princípios Institucionais, Direitos Humanos e Criança servem às duas provas.</li>
+        <li><b>De 15/03 a 03/04, o RN comanda:</b> legislação estadual, múltipla escolha e o que é só dele, com uma peça por semana para não perder a escrita federal.</li>
+        <li><b>De 05 a 16/04, escrita da DPU</b> em tempo integral.</li>
+        <li><b>Mude o reflexo na troca:</b> na DPU, chute custa ponto; na DPE/RN, questão em branco é ponto perdido.</li>
+        <li>O Cronograma guarda os dois planos. Em “Seus outros planos” você troca com um toque, e o que já foi estudado em cada um continua marcado. Quando um assunto da DPU já foi estudado pelo RN, o bloco avisa.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="diag" aria-labelledby="diagRankTitle">
+      <div class="row"><h2 id="diagRankTitle">10. Diagnóstico por matéria</h2><button class="ghost-btn no-print" id="resetDiag" type="button">Limpar diagnóstico</button></div>
+      <p class="point">Anote certas e erradas por matéria. Os números ficam salvos só neste aparelho.</p>
+      <div class="table-wrap"><table class="diag-table" id="diagTabela">
+        <thead><tr><th>Matéria</th><th>Certas</th><th>Erradas</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <h3>O que atacar primeiro</h3>
+      <p class="lead">Entram matérias com 10 ou mais itens marcados. A ordem soma a perda líquida e o peso estimado da matéria. Use como pista, não como veredito.</p>
+      <ol class="rank" id="diagRank"></ol>
+    </section>
+
+    <section class="panel" id="datas" aria-labelledby="datasTitle">
+      <div class="row"><h2 id="datasTitle">11. Datas do edital</h2><button class="ghost-btn no-print" id="resetChecklist" type="button">Limpar marcações</button></div>
+      <p class="point">O Anexo I traz datas previstas, sujeitas a mudança. Confira a <a href="http://www.cebraspe.org.br/concursos/dpu_26_defensor" target="_blank" rel="noopener noreferrer">página do concurso</a>.</p>
+      <div class="progress" aria-hidden="true"><i id="adminProgress"></i></div>
+      <div id="checklist"></div>
+    </section>
+  </main>
+  <footer class="shell">Review DPE · plano de estudo derivado do Edital nº 1 – DPU, de 30/12/2026 (Cebraspe), lido em 02/01/2027. Confira sempre retificações e a versão vigente do edital. Prioridades, pesos por matéria e metas são propostas ajustáveis, não dados da banca nem promessa de aprovação.</footer>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = s => document.querySelector(s);
+      const $$ = s => [...document.querySelectorAll(s)];
+      const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const storage = {
+        get(key, fallback = null) { try { return localStorage.getItem(key) ?? fallback; } catch (_) { return fallback; } },
+        set(key, value) { try { localStorage.setItem(key, value); } catch (_) {} },
+        remove(key) { try { localStorage.removeItem(key); } catch (_) {} }
+      };
+      // [id no catálogo, nome, grupo, blocos A, B, C, itens estimados, questões no banco aberto, comum com a DPE/RN, por onde começar]
+      const rubricas = [
+        ["direito_civil", "Direito Civil", "I", 9, 16, 5, 10, 84, true, "29 assuntos já têm tema equivalente ou seção de e-book. Moradia de interesse social, responsabilidade civil, usucapião e regularização fundiária são o terreno da DPU."],
+        ["direito_processual_civil", "Direito Processual Civil", "I", 12, 10, 3, 12, 82, true, "Fazenda Pública em juízo, Juizados Especiais, tutela provisória e precedentes valem mais aqui do que na prova estadual."],
+        ["direito_do_consumidor", "Direito do Consumidor", "I", 13, 9, 3, 7, 38, true, "Bancos, consignado, superendividamento e a proibição das apostas de quota fixa (MP 1.394/2026). Caixa e Correios levam o consumidor à Justiça Federal."],
+        ["direito_do_trabalho", "Direito do Trabalho", "I", 10, 14, 5, 7, 0, false, "Matéria nova para quem vem da Defensoria estadual. Comece por trabalho escravo, migrantes, trabalho doméstico, terceirização e extinção do contrato."],
+        ["direito_processual_do_trabalho", "Direito Processual do Trabalho", "I", 7, 12, 6, 6, 0, false, "Sem questões e sem resumo no app: estude pela CLT (arts. 643 a 910) e pelas súmulas do TST. Aproveite o que é igual ao CPC."],
+        ["tutela_processual_coletiva", "Tutela Processual Coletiva", "I", 10, 14, 5, 8, 27, true, "Maior retorno do Grupo I: programa que se repete em Civil, Ambiental e Princípios Institucionais. Foque legitimidade, coisa julgada e litígios estruturais."],
+        ["direito_penal", "Direito Penal", "II", 21, 29, 12, 17, 91, true, "Parte geral mais os crimes federais: moeda falsa, estelionato previdenciário, contrabando e descaminho, sistema financeiro e tráfico internacional."],
+        ["criminologia", "Criminologia", "II", 5, 6, 1, 5, 16, false, "Programa curto, com e-book próprio no app. Teorias do conflito e política de drogas primeiro."],
+        ["direito_processual_penal", "Direito Processual Penal", "II", 14, 10, 0, 15, 111, true, "Inclui execução penal. Competência federal, acordo de não persecução, juiz das garantias e provas digitais."],
+        ["direito_penal_militar", "Direito Penal Militar", "II", 5, 7, 1, 4, 0, false, "Curto e quase só lei seca: crime militar (art. 9º do CPM), deserção, insubordinação e posse de entorpecente em quartel."],
+        ["direito_processual_penal_militar", "Direito Processual Penal Militar", "II", 5, 6, 4, 4, 0, false, "Justiça Militar da União, competência, conselhos de justiça e recursos. Estude junto com Penal Militar, na mesma semana."],
+        ["direito_eleitoral", "Direito Eleitoral", "II", 4, 9, 3, 5, 2, false, "Inelegibilidades, direitos políticos e ações eleitorais. Constitucional já cobre parte do caminho."],
+        ["direito_constitucional", "Direito Constitucional", "III", 12, 10, 1, 12, 131, true, "131 questões no banco aberto. Saúde, competência da Justiça Federal, controle de constitucionalidade e povos indígenas."],
+        ["direito_administrativo", "Direito Administrativo", "III", 8, 9, 2, 10, 81, true, "Servidor federal (Lei 8.112/1990), militares, concurso e cotas, processo administrativo federal e improbidade."],
+        ["direito_ambiental", "Direito Ambiental", "III", 4, 6, 4, 4, 10, false, "Territórios, unidades de conservação, responsabilidade e a nova lei de licenciamento (Lei 15.190/2025)."],
+        ["direito_tributario", "Direito Tributário", "III", 4, 7, 4, 5, 9, false, "Núcleo pequeno: limitações, obrigação, crédito e processo. Reforma tributária é B, sem aprofundar."],
+        ["direito_previdenciario_assistencia", "Direito Previdenciário e da Assistência Social", "III", 11, 5, 1, 13, 3, false, "A matéria da DPU. Segurados, incapacidade, BPC, Cadastro Único, Juizado Federal e TNU. É onde cada hora rende mais, e onde o app tem só 3 questões abertas."],
+        ["principios_institucionais", "Princípios Institucionais da Defensoria Pública", "III", 6, 2, 0, 6, 45, true, "LC 80/1994 na parte da União, art. 134 da CF, custos vulnerabilis. Literal, curto e decisivo também nas dissertativas."],
+        ["direitos_humanos", "Direitos Humanos", "IV", 9, 7, 2, 13, 51, true, "Corte IDH e casos brasileiros, Comissão, obrigações do Estado, tortura e defensores de direitos humanos."],
+        ["relacoes_etnico_raciais", "Relações Étnico-Raciais e Antidiscriminatório", "IV", 4, 4, 0, 6, 0, false, "Direito antidiscriminatório, quilombolas e povos tradicionais, seletividade penal. Converse com Penal (racismo)."],
+        ["populacoes_vulneraveis", "Direito das Populações Vulneráveis", "IV", 8, 6, 2, 11, 63, true, "Junta ECA, mulheres, pessoa com deficiência, população em situação de rua e pessoas presas: muito já está na DPE/RN."],
+        ["direito_internacional", "Direito Internacional", "IV", 5, 5, 3, 9, 0, false, "Migração e refúgio (Leis 13.445/2017 e 9.474/1997), nacionalidade, cooperação e Tribunal Penal Internacional."],
+        ["filosofia_do_direito", "Filosofia do Direito", "IV", 2, 3, 2, 4, 15, false, "Só sete itens. Interpretação do Direito e teorias da justiça primeiro."],
+        ["sociologia_juridica", "Sociologia Jurídica", "IV", 2, 4, 4, 3, 0, false, "Dez itens de uma linha. Pluralismo jurídico e eficácia. Uma leitura bem feita basta."],
+        ["ciencia_politica", "Ciência Política", "IV", 2, 4, 5, 4, 0, false, "Estado, povo, democracia e políticas públicas. Estude colado em Constitucional."]
+      ];
+      const semanas = [
+        { quando: "Semana 1 · 02 a 10/01", foco: "Diagnóstico e decisões", fazer: "Ativar o plano da DPU no Cronograma e tocar em “Replanejar até a prova”. Uma meia prova no Simulado, com a confiança anotada. Pedir isenção até 05/01, se for o caso, e fazer a inscrição. Segurados, carência e benefício por incapacidade. Ler os arts. 1º a 51 da LC 80/1994." },
+        { quando: "Semana 2 · 11 a 17/01", foco: "Núcleo federal", fazer: "BPC, Juizado Especial Federal e TNU; competência da Justiça Federal (cível e criminal); migração e refúgio; Comissão e Corte IDH. Primeira resposta de 10 linhas, sobre BPC." },
+        { quando: "Semana 3 · 18 a 24/01", foco: "Matérias novas do Grupo I e do Grupo II", fazer: "Relação de emprego, trabalho escravo e doméstico; competência e recursos trabalhistas; crime militar e Justiça Militar da União. Meia prova. Última semana para se inscrever (até 25/01)." },
+        { quando: "Semana 4 · 25 a 31/01", foco: "Avaliar o sistema", fazer: "Refazer sem consulta os assuntos da semana 1. Meia prova e comparação com o diagnóstico. Pagar a inscrição até 27/01. Decidir qual grupo ganha mais blocos em fevereiro. Primeira peça: ação de concessão de benefício." }
+      ];
+      const datas = [
+        "Pedido de isenção da taxa e impugnação do edital: 31/12/2026 a 05/01/2027",
+        "Inscrição preliminar: 31/12/2026 a 25/01/2027 (taxa de R$ 300,00)",
+        "Isenção: resultado provisório de 12 a 14/01; recursos em 13 e 14/01; resultado final em 20/01",
+        "Conferir a foto enviada: 26 e 27/01",
+        "Pagamento da taxa (GRU): até 27/01/2027",
+        "Relação provisória de inscritos: 02/02; recursos: 03 e 04/02",
+        "Relação final e consulta aos locais de prova: 12/02",
+        "Prova objetiva: 14/03/2027, domingo à tarde, 5 horas",
+        "Gabaritos preliminares: 16/03; recursos: 17 e 18/03",
+        "Resultado da objetiva e convocação para as dissertativas: 09/04",
+        "Provas dissertativas: 17/04 (Grupo I de manhã, Grupo II à tarde) e 18/04 (Grupo III de manhã, Grupo IV à tarde)",
+        "Padrão preliminar de respostas: 20/04; recursos: 22 e 23/04; resultado provisório: 19/05",
+        "Requisitos: bacharelado em Direito e três anos de atividade jurídica depois do grau, verificados na inscrição definitiva. Separar comprovantes desde já"
+      ];
+      const PROVA = new Date(2027, 2, 14);
+      function renderCountdown() {
+        const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        const dias = Math.round((PROVA - hoje) / 86400000);
+        $("#countdown").textContent = dias > 1 ? `Faltam ${dias} dias para a prova objetiva prevista.` : dias === 1 ? "A prova objetiva prevista é amanhã." : dias === 0 ? "A prova objetiva prevista é hoje." : "A data prevista da objetiva já passou; confira o cronograma vigente e a fase 5.";
+      }
+      function renderMapa() {
+        const max = Math.max(...rubricas.map(r => r[6]));
+        $("#bars").innerHTML = rubricas.slice().sort((a, b) => b[6] - a[6]).slice(0, 8).map(r => `<div class="bar-row" role="listitem"><span>${esc(r[1])}</span><span class="bar-track"><i style="width:${Math.round(100 * r[6] / max)}%;background:var(--brand-soft);border-right:3px solid var(--brand)"></i><small>cerca de ${r[6]} itens (estimativa)</small></span></div>`).join("");
+        $("#mapa tbody").innerHTML = rubricas.map(([id, nome, grupo, a, b, c, itens, q, rn, obs]) => `<tr data-rubrica="${esc(id)}" data-assuntos="${a + b + c}"><td data-label="Matéria"><b>${esc(nome)}</b>${rn ? '<br><span class="tag">serve também à DPE/RN</span>' : ""}</td><td data-label="Grupo"><span class="tag g1">Grupo ${esc(grupo)}</span></td><td data-label="Blocos"><span class="apri"><span class="tag pa">${a} A</span><span class="tag pb">${b} B</span><span class="tag">${c} C</span></span></td><td class="num" data-label="Questões no app">${q || "nenhuma"}</td><td data-label="Por onde começar">${esc(obs)}</td></tr>`).join("");
+      }
+      const inteiro = (v, max) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; };
+      const br = v => v.toFixed(2).replace(".", ",").replace("-", "−");
+      function renderSim(ev) {
+        const t = ev && ev.target;
+        if (t && t.dataset.g !== undefined) {   // certas e erradas do grupo não passam de 50
+          const par = $((t.id[0] === "c" ? "#e" : "#c") + t.dataset.g), teto = 50 - inteiro(par.value, 50);
+          if (t.value !== "" && Number(t.value) > teto) t.value = String(teto);
+        }
+        const g = [0, 1, 2, 3].map(i => [inteiro($("#c" + i).value, 50), inteiro($("#e" + i).value, 50)]);
+        const liq = g.map(([c, e]) => (c - e) / 2), total = liq.reduce((a, b) => a + b, 0), brancos = 200 - g.reduce((n, [c, e]) => n + c + e, 0);
+        $("#simNota").textContent = br(total);
+        const zero = liq.map((v, i) => v <= 0 ? ["I", "II", "III", "IV"][i] : "").filter(Boolean);
+        $("#simStatus").textContent = brancos === 200 ? "Preencha os quatro grupos." : zero.length ? `Eliminaria: grupo${zero.length > 1 ? "s" : ""} ${zero.join(", ")} com 0,00 ou menos. ${brancos} em branco.`
+          : total < 50 ? `Abaixo do mínimo de 50,00: faltam ${br(50 - total)} pontos. ${brancos} em branco.` : `Atinge o mínimo de 50,00. A convocação depende de ficar entre os 300 primeiros${total < 60 ? "; para ter margem, busque 60,00" : ""}. ${brancos} em branco.`;
+      }
+      const decimal = (v, max) => { const n = Number(String(v).replace(",", ".")); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; };
+      function renderNF() {
+        const cent = id => Math.round(decimal($(id).value, 100) * 100), po = cent("#nfPO"), pde = cent("#nfPDE"), por = cent("#nfPOR"), t = cent("#nfT");
+        $("#nfNota").textContent = br(Math.floor((po * 25 + pde * 45 + por * 20 + t * 10) / 100) / 100);   // sem arredondar (15.1.1)
+        const avisos = [];
+        if (po && po < 5000) avisos.push("objetiva abaixo de 50,00 elimina");
+        if (pde && pde < 5000) avisos.push("dissertativas abaixo de 50,00 eliminam");
+        if (por && por < 5000) avisos.push("orais abaixo de 50,00 eliminam");
+        $("#nfStatus").textContent = avisos.length ? avisos.join("; ") + "." : "Peso: dissertativas 45%, objetiva 25%, orais 20%, títulos 10%.";
+      }
+      function lista(chave) { try { const v = JSON.parse(storage.get(chave, "[]")); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
+      const chavePiloto = "review-dpe:plano-dpu-2027:piloto:v1", chaveDatas = "review-dpe:plano-dpu-2027:datas:v1", chaveDiag = "review-dpe:plano-dpu-2027:diag:v1";
+      function lerDiag() { try { const v = JSON.parse(storage.get(chaveDiag, "{}")); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } }
+      const par = (d, id) => Array.isArray(d[id]) ? d[id] : [0, 0];
+      function renderDiagTabela() {
+        const d = lerDiag();
+        $("#diagTabela tbody").innerHTML = rubricas.map(([id, nome]) => { const [c, e] = par(d, id);
+          return `<tr><td>${esc(nome)}</td><td><input type="number" inputmode="numeric" min="0" step="1" data-diag-certas="${id}" value="${c || ""}" aria-label="Certas em ${esc(nome)}"></td><td><input type="number" inputmode="numeric" min="0" step="1" data-diag-erradas="${id}" value="${e || ""}" aria-label="Erradas em ${esc(nome)}"></td></tr>`; }).join("");
+        renderRank();
+      }
+      function renderRank() {
+        const d = lerDiag(), dados = rubricas.map(r => { const [c, e] = par(d, r[0]); return { id: r[0], nome: r[1], itens: r[6], c, e, t: c + e }; }).filter(x => x.t >= 10);
+        const perda = x => (2 * x.e / x.t) * x.itens / 2;   // pontos que o erro tira da nota, na proporção dos itens estimados
+        $("#diagRank").innerHTML = dados.sort((x, y) => perda(y) - perda(x)).map(x => `<li data-rubrica="${esc(x.id)}"><b>${esc(x.nome)}</b>: ${x.c} certas e ${x.e} erradas. No ritmo atual, os erros custam cerca de ${br(perda(x))} pontos na prova.</li>`).join("") || "<li>Ainda sem amostra suficiente.</li>";
+      }
+      function atualizarDiag(ev) {
+        const id = ev.target.dataset.diagCertas || ev.target.dataset.diagErradas; if (!id) return;
+        const c = inteiro($(`[data-diag-certas="${id}"]`).value, 999), e = inteiro($(`[data-diag-erradas="${id}"]`).value, 999), d = lerDiag();
+        if (c || e) d[id] = [c, e]; else delete d[id];
+        storage.set(chaveDiag, JSON.stringify(d)); renderRank();
+      }
+      function renderWeeks() {
+        const feitos = new Set(lista(chavePiloto));
+        $("#weeks").innerHTML = semanas.map((s, i) => `<article class="week"><div class="when">${esc(s.quando)}</div><h3>${esc(s.foco)}</h3><p>${esc(s.fazer)}</p><label class="check${feitos.has(i) ? " done" : ""}"><input type="checkbox" data-week="${i}" ${feitos.has(i) ? "checked" : ""}><span>Produto da semana concluído</span></label></article>`).join("");
+        atualizar("[data-week]", chavePiloto, "week", "#pilotProgress", "#pilotProgressText");
+      }
+      function renderChecklist() {
+        const feitos = new Set(lista(chaveDatas));
+        $("#checklist").innerHTML = datas.map((d, i) => `<label class="check${feitos.has(i) ? " done" : ""}"><input type="checkbox" data-check="${i}" ${feitos.has(i) ? "checked" : ""}><span>${esc(d)}</span></label>`).join("");
+        atualizar("[data-check]", chaveDatas, "check", "#adminProgress");
+      }
+      function atualizar(seletor, chave, campo, barra, texto) {
+        const caixas = $$(seletor), marcadas = caixas.filter(c => c.checked);
+        caixas.forEach(c => c.closest(".check").classList.toggle("done", c.checked));
+        $(barra).style.width = `${caixas.length ? Math.round(marcadas.length / caixas.length * 100) : 0}%`;
+        if (texto) $(texto).textContent = `${marcadas.length} de ${caixas.length} produtos`;
+        storage.set(chave, JSON.stringify(marcadas.map(c => Number(c.dataset[campo]))));
+      }
+      function marcarFaseAtual() {
+        const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        $$("[data-inicio]").forEach(tr => {
+          const ini = new Date(tr.dataset.inicio + "T00:00:00"), fim = new Date(tr.dataset.fim + "T23:59:59");
+          if (hoje >= ini && hoje <= fim) { tr.style.background = "var(--brand-soft)"; tr.setAttribute("aria-current", "date"); }
+        });
+      }
+      // tema: segue a escolha salva pelo app (revisao-dpe-tema) ou o sistema
+      function temaInicial() {
+        const salvo = storage.get("revisao-dpe-tema", "auto");
+        const escuro = salvo === "escuro" || (salvo !== "claro" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = escuro ? "dark" : "light";
+      }
+      $("#simObj").addEventListener("input", renderSim);
+      ["#nfPO", "#nfPDE", "#nfPOR", "#nfT"].forEach(id => $(id).addEventListener("input", renderNF));
+      $("#diagTabela").addEventListener("input", atualizarDiag);
+      $("#resetDiag").addEventListener("click", () => { storage.remove(chaveDiag); renderDiagTabela(); });
+      $("#weeks").addEventListener("change", () => atualizar("[data-week]", chavePiloto, "week", "#pilotProgress", "#pilotProgressText"));
+      $("#checklist").addEventListener("change", () => atualizar("[data-check]", chaveDatas, "check", "#adminProgress"));
+      $("#resetChecklist").addEventListener("click", () => { storage.remove(chaveDatas); renderChecklist(); });
+      $("#themeBtn").addEventListener("click", () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark"; });
+      $("#printBtn").addEventListener("click", () => window.print());
+      temaInicial(); renderCountdown(); renderMapa(); renderSim(); renderNF(); renderWeeks(); renderChecklist(); renderDiagTabela(); marcarFaseAtual();
+    })();
+  </script>
+</body>
+</html>

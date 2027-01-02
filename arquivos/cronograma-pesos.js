@@ -1776,5 +1776,105 @@ window.DPE_PESOS_EDITAIS = {
       }
     ],
     "nota": "Prova objetiva do Edital nº 1 – DPE/RN (Cebraspe): 100 questões de múltipla escolha com cinco opções (A a E), 0,10 ponto cada, em 4 grupos de 25, sem divisão por disciplina dentro do grupo (subitens 7.1, 8.4 e 8.13.2). Reservar 25% do tempo a cada grupo e repartir entre as disciplinas listadas é hipótese de tempo, não peso oficial individual. Eliminado quem fizer menos de 6,00 (60 acertos); seguem à discursiva os 400 primeiros da ampla concorrência e os cotistas com a nota mínima (8.13.4 e 8.13.5). Na nota final, a objetiva pesa 2/9, as discursivas 4/9, a oral 2/9 e os títulos 1/9 (item 14.1)."
+  },
+  "dpu-2026": {
+    "fonte": "Edital nº 1 – DPU, de 30 de dezembro de 2026 (Cebraspe), item 18.2 · VII Concurso de Defensor Público Federal",
+    "tipo": "grupos",
+    "grupos": [
+      {
+        "label": "Grupo I: Direito Civil, Processual Civil, Consumidor, Trabalho, Processual do Trabalho e Tutela Coletiva",
+        "valor": 50,
+        "subjects": [
+          "direito_civil",
+          "direito_processual_civil",
+          "direito_do_consumidor",
+          "direito_do_trabalho",
+          "direito_processual_do_trabalho",
+          "tutela_coletiva",
+          "direitos_difusos_e_coletivos"
+        ],
+        "partes": {
+          "direito_civil": 10,
+          "direito_processual_civil": 12,
+          "direito_do_consumidor": 7,
+          "direito_do_trabalho": 7,
+          "direito_processual_do_trabalho": 6,
+          "tutela_processual_coletiva": 8
+        },
+        "evidencia": "Edital nº 1 – DPU (30/12/2026), subitem 8.1: Grupo I, 50 itens da prova objetiva. A divisão entre as matérias do grupo é estimativa."
+      },
+      {
+        "label": "Grupo II: Direito Penal, Criminologia, Processual Penal, Penal Militar, Processual Penal Militar e Eleitoral",
+        "valor": 50,
+        "subjects": [
+          "direito_penal",
+          "legislacao_penal_extravagante",
+          "criminologia",
+          "direito_processual_penal",
+          "execucao_penal",
+          "direito_penal_militar",
+          "direito_processual_penal_militar",
+          "direito_eleitoral"
+        ],
+        "partes": {
+          "direito_penal": 17,
+          "criminologia": 5,
+          "direito_processual_penal": 15,
+          "direito_penal_militar": 4,
+          "direito_processual_penal_militar": 4,
+          "direito_eleitoral": 5
+        },
+        "evidencia": "Edital nº 1 – DPU (30/12/2026), subitem 8.1: Grupo II, 50 itens da prova objetiva. A divisão entre as matérias do grupo é estimativa."
+      },
+      {
+        "label": "Grupo III: Constitucional, Administrativo, Ambiental, Tributário, Previdenciário e Assistência Social e Princípios Institucionais",
+        "valor": 50,
+        "subjects": [
+          "direito_constitucional",
+          "direito_administrativo",
+          "direito_ambiental_urbanistico",
+          "direito_tributario",
+          "direito_previdenciario",
+          "direito_institucional_defensoria_publica"
+        ],
+        "partes": {
+          "direito_constitucional": 12,
+          "direito_administrativo": 10,
+          "direito_ambiental": 4,
+          "direito_tributario": 5,
+          "direito_previdenciario_assistencia": 13,
+          "principios_institucionais": 6
+        },
+        "evidencia": "Edital nº 1 – DPU (30/12/2026), subitem 8.1: Grupo III, 50 itens da prova objetiva. A divisão entre as matérias do grupo é estimativa."
+      },
+      {
+        "label": "Grupo IV: Direitos Humanos, Étnico-Raciais, Populações Vulneráveis, Internacional, Filosofia, Sociologia e Ciência Política",
+        "valor": 50,
+        "subjects": [
+          "direitos_humanos",
+          "direito_antidiscriminatorio",
+          "direito_filosofia_formacao_humanistica",
+          "direito_populacoes_vulneraveis",
+          "direito_da_crianca_e_adolescente",
+          "direito_do_idoso",
+          "direito_pessoas_idosas_deficiencia",
+          "direito_internacional",
+          "filosofia_sociologia_juridica",
+          "direito_sociologia_estado",
+          "ciencia_politica"
+        ],
+        "partes": {
+          "direitos_humanos": 13,
+          "relacoes_etnico_raciais": 6,
+          "populacoes_vulneraveis": 11,
+          "direito_internacional": 9,
+          "filosofia_do_direito": 4,
+          "sociologia_juridica": 3,
+          "ciencia_politica": 4
+        },
+        "evidencia": "Edital nº 1 – DPU (30/12/2026), subitem 8.1: Grupo IV, 50 itens da prova objetiva. A divisão entre as matérias do grupo é estimativa."
+      }
+    ],
+    "nota": "Prova objetiva do Edital nº 1 – DPU (Cebraspe): 200 itens para julgar certo ou errado, em 4 grupos de 50. Acerto vale +0,50, erro vale −0,50 e item em branco vale zero (subitem 9.13.2). É eliminado quem fizer menos de 50,00 pontos no total ou zero ou menos em qualquer grupo (subitem 9.13.4). O edital não divide os itens por matéria dentro do grupo: a repartição usada aqui é hipótese editorial, pela atribuição federal da DPU e pela extensão do programa."
   }
 };

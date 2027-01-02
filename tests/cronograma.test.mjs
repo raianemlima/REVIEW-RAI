@@ -34,10 +34,10 @@ async function pronta(a) {
   assert.equal(a.run('window.__cronogramaInstalado'), true);
 }
 
-test('catálogo tem 19 editais de Defensor (o da DPE/RN pelo Edital 1/2026), os editais de servidor (DPDF e DPE/AM) e sete matérias comuns documentadas', () => {
+test('catálogo tem 20 editais de Defensor (com a DPE/RN e a DPU de 2026), os editais de servidor (DPDF e DPE/AM) e sete matérias comuns documentadas', () => {
   const a = ambiente();
   try {
-    assert.equal(a.run('window.__cronogramaCatalogo.EDITAIS_DPE.length'), 21);
+    assert.equal(a.run('window.__cronogramaCatalogo.EDITAIS_DPE.length'), 22);
     assert.equal(a.run('window.__cronogramaCatalogo.EDITAIS_DPE.filter(x => window.DPE_CONTEUDOS_EDITAIS[x.id]?.cargo !== "servidor" && window.DPE_CONTEUDOS_EDITAIS[x.id]?.relatorio !== false).length'), 19);
     assert.equal(a.run('window.__cronogramaCatalogo.EDITAIS_DPE.find(x => x.id === "rn-2026").subjects.filter(x => window.__cronogramaCatalogo.CORE.includes(x)).length'), 7);
     assert.equal(a.run('window.__cronogramaCatalogo.CORE.length'), 7);
