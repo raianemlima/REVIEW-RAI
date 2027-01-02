@@ -33,8 +33,9 @@ const byId = Object.fromEntries(DECK.cartoes.map(c => [c.id, c]));
 
 function today() { return dayOf(Date.now()); }
 function daysToExam() {
-  if (!S.ajustes.prova) return null;
-  const [y, m, d] = S.ajustes.prova.split("-").map(Number);
+  const prova = provaDoEdital(editalPadrao());
+  if (!prova) return null;
+  const [y, m, d] = prova.split("-").map(Number);
   const n = Math.floor(Date.UTC(y, m - 1, d) / DAY);
   return n - today();
 }
@@ -70,7 +71,7 @@ function agendar(id, prev, g, t) {   // FSRS sem teto na véspera; o que chegari
 // Uma vez por data de prova e por carga dos cartões, devolve esses cartões à regra de agendar(). Só muda o due.
 let _vesp = null;
 function desempilharVespera() {
-  const pr = S.ajustes.prova, dte = daysToExam();
+  const pr = provaDoEdital(editalPadrao()), dte = daysToExam();
   if (S.mode === "loading" || !pr || dte == null || (_vesp && _vesp[0] === pr && _vesp[1] === S.cards)) return;
   _vesp = [pr, S.cards]; if (dte < 2) return;   // na véspera não mexe no que já está para hoje
   const t = today(), ex = t + dte, o = opts(), alvo = Math.min(0.97, o.retention + 0.03), mud = [];
@@ -1682,7 +1683,7 @@ function renderEstudar() {
   const treinar = [
     (() => { const f = provasDados().find(x => x.id === "fcc-defensorias"); return f ? tile({ id: "goFCC", i: "🎯", t: "Questões FCC", d: "Questões reais da FCC em Defensorias, por matéria", n: plural(f.questoes.length, "questão", "questões") }) : ""; })(),
     tile({ tab: "prova", i: "🏛️", t: "Provas", d: "Comentadas, para resolver no app e anteriores", n: plural(provasDados().length + (modoCards("provas").length ? 2 : 0), "prova", "provas") }),
-    simpEstrutura() ? tile({ tab: "simprova", i: "📝", t: "Simulado no formato da prova", d: (e => `${e.total} questões em ${e.grupos.length} grupos, com relógio e nota por grupo`)(simpEstrutura()), n: (h => h ? "último: " + simpNota(h.certas, h.total) : "")(simp().hist.filter(simpVale).pop()) }) : "",
+    simpEstrutura() ? tile({ tab: "simprova", i: "📝", t: "Simulado no formato da prova", d: (e => `${e.total} ${simpCE(e) ? "itens de certo ou errado" : "questões"} em ${e.grupos.length} grupos, com relógio e nota por grupo`)(simpEstrutura()), n: (h => h ? "último: " + simpNota(h.certas, h.total) : "")(simp().hist.filter(simpVale).pop()) }) : "",
     modo("simulado"),
     tile({ id: "goT2F", i: "✍️", t: "Treino de 2ª fase", d: "Escreva a tese, com cronômetro", off: !nTeses, offTxt: "Sem teses ainda" }),
     modo("relampago"), modo("juris"), modo("intercalado"),
@@ -2195,7 +2196,18 @@ function renderProva() {
 // até a entrega (ou com gabarito a cada questão, no modo treino). O andamento fica em S.ajustes.simProva.atual, o
 // resultado vai para .hist (nota e placar por grupo) e cada erro vira revisão pelo mesmo caminho de Provas (erroDeProva).
 const SIMP_MIN_Q = 3, SIMP_META = 0.7;
-const SIMP_REGRA = { "rn-2026": { piso: 0.6, texto: "piso do edital: nota 6,00, e seguem às discursivas os 400 primeiros" } };
+// ce: itens de certo ou errado, com desconto (cada erro anula um acerto); min: minutos por item
+const SIMP_REGRA = { "rn-2026": { piso: 0.6, texto: "piso do edital: nota 6,00, e seguem às discursivas os 400 primeiros" },
+  "dpu-2026": { ce: true, min: 1.5, piso: 0.5, texto: "mínimo do edital: 50,00 pontos líquidos no total e mais de zero em cada grupo; seguem às dissertativas os 300 primeiros da ampla concorrência" } };
+const simpMin = est => (est && est.regra && est.regra.min) || SIMP_MIN_Q;
+const simpCE = est => !!(est && est.regra && est.regra.ce);
+const simpMesmo = (h, est) => (h.ed || est.id) === est.id;   // a evolução só compara simulados do mesmo edital
+const SIMP_CE = { C: "Certo", E: "Errado" };
+// item de certo ou errado: [questão, grupo, matéria, letra da alternativa em julgamento]; sem a letra, é múltipla escolha
+const simpGab = (it, q) => it[3] ? (it[3] === q.gabarito ? "C" : "E") : q.gabarito;
+// nota líquida em pontos de 0 a 100, como no edital da DPU (200 itens, +0,50 e −0,50): só aumenta quando o acerto supera o erro
+const simpLiq = (c, e, t) => (t ? 100 * (c - e) / t : 0).toFixed(2).replace(".", ",").replace("-", "−");
+const simpNotaH = h => h.ce ? simpLiq(h.certas, h.total - h.certas - (h.brancos || 0), h.total) : simpNota(h.certas, h.total);
 // matérias do banco que o edital cobra dentro de outra (meio ambiente, cidade e saúde estão em Difusos e Coletivos)
 const SIMP_ALIAS = { direito_ambiental_urbanistico: "direitos_difusos_e_coletivos" };
 // questões sem disciplina canônica: matérias combinadas das provas ("Direito Penal e Criminologia"); o que é de outro estado ou de outro cargo fica fora
@@ -2203,7 +2215,7 @@ const SIMP_MATERIA_RX = [[/estadual|portuguesa|hist[óo]ria|inform[áa]tica|espe
 // o edital da DPE/RN traz as matérias em maiúsculas: nas telas, "DIREITO PENAL" vira "Direito Penal"
 function nomeMateria(n) {
   const s = String(n || ""); if (s !== s.toUpperCase() || s.length < 4) return s;
-  return s.toLowerCase().replace(/(^|[\s\-\/(])([a-zà-ú])/g, (m, p, l) => p + l.toUpperCase()).replace(/ (Da|Do|Das|Dos|De|E|À|A|O|Em|No|Na) /g, m => m.toLowerCase());
+  return s.toLowerCase().replace(/(^|[\s\-\/(])([a-zà-ú])/g, (m, p, l) => p + l.toUpperCase()).replace(/ (Da|Do|Das|Dos|De|E|À|A|O|Em|No|Na)(?= )/g, m => m.toLowerCase());
 }
 function simpCanon(q) { const d = q.d || ((SIMP_MATERIA_RX.find(([rx]) => rx.test(q.materia || "")) || [])[1] || ""); return SIMP_ALIAS[d] || d; }
 function simp() { ensureAj(); const s = (S.ajustes.simProva ||= {}); s.hist ||= []; s.vistas ||= []; return s; }
@@ -2215,7 +2227,7 @@ function simpEstrutura(id) {
   if (!ed) return null;
   const grupos = P[ed].grupos.map(g => ({
     rotulo: String(g.label).split(":")[0], titulo: g.label, n: Math.round(g.valor),
-    materias: E[ed].disciplinas.filter(d => (d.canonicais || []).some(c => (g.subjects || []).includes(c))).map(d => ({ nome: nomeMateria(d.nome), canon: d.canonicais, peso: (d.topicos || []).length || 1 })),
+    materias: E[ed].disciplinas.filter(d => (d.canonicais || []).some(c => (g.subjects || []).includes(c))).map(d => ({ nome: nomeMateria(d.nome), canon: d.canonicais, peso: (g.partes && g.partes[d.id]) || (d.topicos || []).length || 1 })),
   })).filter(g => g.n > 0 && g.materias.length);
   return grupos.length ? { id: ed, titulo: tituloEditalInc(ed), grupos, total: grupos.reduce((n, g) => n + g.n, 0), regra: SIMP_REGRA[ed] || null } : null;
 }
@@ -2226,6 +2238,7 @@ function simpBanco() {   // canônico → ["prova:n", ...] das questões válida
   for (const P of provasDados()) for (const q of P.questoes || []) {
     if (!q.alternativas || !q.alternativas[q.gabarito]) continue;
     const c = simpCanon(q); if (c) (out[c] ||= []).push(P.id + ":" + q.n);
+    if (q.d && q.d !== c) (out[q.d] ||= []).push(P.id + ":" + q.n);   // edital que cobra a matéria com nome próprio (meio ambiente)
   }
   return (_simpBanco = out);
 }
@@ -2253,7 +2266,14 @@ function simpMontar(tipo, soGrupo) {
     const cotas = simpRepartir(simpAlvo(g, gi, tipo), g.materias.map(m => m.peso), pools.map(p => p.length));
     pools.forEach((p, mi) => p.slice(0, cotas[mi]).forEach(k => { usados.add(k); itens.push([k, gi, mi]); }));
   });
+  if (simpCE(est)) simpEmCE(itens);
   return itens.length ? { est, itens } : null;
+}
+// cada questão vira um item: metade com a alternativa do gabarito (certo) e metade com outra, sorteada (errado)
+function simpEmCE(itens) {
+  const certos = new Set(shuffle(itens.map((_, i) => i)).slice(0, Math.round(itens.length / 2)));
+  itens.forEach((it, i) => { const q = simpQuestao(it[0]).q; it[3] = certos.has(i) ? q.gabarito : shuffle(Object.keys(q.alternativas).filter(l => l !== q.gabarito))[0] || q.gabarito; });
+  return itens;
 }
 let simpTimer = null, _simpAberta = false;
 const simpGasto = a => a.gasto + (a.desde ? Math.max(0, Math.floor((Date.now() - a.desde) / 1000)) : 0);
@@ -2270,21 +2290,22 @@ function simpIniciarMateria(gi, mi, n = 10) {
   const est = simpEstrutura(), m = est && est.grupos[gi] && est.grupos[gi].materias[mi]; if (!m || !simpPodeComecar()) return;
   const vistas = new Set(simp().vistas), itens = shuffle(simpPool(m)).sort((x, y) => vistas.has(x) - vistas.has(y)).slice(0, n).map(k => [k, gi, mi]);
   if (!itens.length) { toast("Ainda não há questões desta matéria no banco."); return; }
-  simp().atual = { id: Date.now(), ed: est.id, tipo: "materia", g: gi, m: mi, fb: true, itens, r: {}, flag: [], pos: 0, gasto: 0, desde: Date.now(), limite: itens.length * SIMP_MIN_Q * 60 };
+  if (simpCE(est)) simpEmCE(itens);
+  simp().atual = { id: Date.now(), ed: est.id, tipo: "materia", g: gi, m: mi, fb: true, itens, r: {}, flag: [], pos: 0, gasto: 0, desde: Date.now(), limite: itens.length * simpMin(est) * 60 };
   _simpAberta = true; S.simpVer = false; queue("ajustes"); go("simprova");
 }
 function simpIniciar(tipo, grupo, fb) {
   if (!simpPodeComecar()) return;
   const m = simpMontar(tipo, grupo); if (!m) { toast("Não há questões para montar este simulado."); return; }
-  simp().atual = { id: Date.now(), ed: m.est.id, tipo, g: tipo === "grupo" ? grupo : null, fb: !!fb, itens: m.itens, r: {}, flag: [], pos: 0, gasto: 0, desde: Date.now(), limite: m.itens.length * SIMP_MIN_Q * 60 };
+  simp().atual = { id: Date.now(), ed: m.est.id, tipo, g: tipo === "grupo" ? grupo : null, fb: !!fb, itens: m.itens, r: {}, flag: [], pos: 0, gasto: 0, desde: Date.now(), limite: m.itens.length * simpMin(m.est) * 60 };
   _simpAberta = true; S.simpVer = false; queue("ajustes"); go("simprova");
 }
 function simpCorrigir(a) {
   const grupos = {}, mats = {}, erradas = []; let certas = 0, brancos = 0;
-  a.itens.forEach(([k, gi, mi], i) => {
-    const x = simpQuestao(k), r = a.r[i], g = (grupos[gi] ||= { gi, certas: 0, total: 0 }), m = (mats[gi + ":" + mi] ||= { gi, mi, certas: 0, total: 0 });
+  a.itens.forEach((it, i) => {
+    const [k, gi, mi, letra] = it, x = simpQuestao(k), r = a.r[i], g = (grupos[gi] ||= { gi, certas: 0, erros: 0, total: 0 }), m = (mats[gi + ":" + mi] ||= { gi, mi, certas: 0, erros: 0, total: 0 });
     g.total++; m.total++;
-    if (!r) brancos++; else if (x && r === x.q.gabarito) { certas++; g.certas++; m.certas++; } else erradas.push({ i, k, r });
+    if (!r) brancos++; else if (x && r === simpGab(it, x.q)) { certas++; g.certas++; m.certas++; } else { g.erros++; m.erros++; erradas.push({ i, k, r: letra ? SIMP_CE[r] + " para a alternativa " + letra : r }); }
   });
   return { total: a.itens.length, certas, brancos, erradas, grupos: Object.values(grupos), mats: Object.values(mats) };
 }
@@ -2293,7 +2314,7 @@ function simpEntregar(porTempo) {
   clearInterval(simpTimer); simpTimer = null;
   a.gasto = Math.min(simpGasto(a), a.limite); a.desde = 0; a.fim = Date.now();
   const R = simpCorrigir(a);
-  s.hist = [...s.hist, { em: a.fim, ed: a.ed, tipo: a.tipo, g: a.g, fb: a.fb, total: R.total, certas: R.certas, brancos: R.brancos, seg: a.gasto, grupos: R.grupos.map(g => [g.gi, g.certas, g.total]) }].slice(-60);
+  s.hist = [...s.hist, { em: a.fim, ed: a.ed, tipo: a.tipo, g: a.g, fb: a.fb, total: R.total, certas: R.certas, brancos: R.brancos, seg: a.gasto, grupos: R.grupos.map(g => a.itens[0][3] ? [g.gi, g.certas, g.total, g.erros] : [g.gi, g.certas, g.total]), ...(a.itens[0][3] ? { ce: 1 } : {}) }].slice(-60);
   s.vistas = [...new Set([...s.vistas, ...a.itens.map(x => x[0])])].slice(-3000);
   let criados = 0, ant = 0;
   if (erroAutoOn()) for (const e of R.erradas) { const x = simpQuestao(e.k); if (!x) continue; const r = erroDeProva(x.P, x.q, e.r); if (r.criou) criados++; ant += r.ant || 0; }
@@ -2303,30 +2324,35 @@ function simpEntregar(porTempo) {
   renderSimProva(); window.scrollTo(0, 0);
 }
 function simpFaixa(c, t) { const p = t ? c / t : 0; return p >= SIMP_META ? "ok" : p >= 0.5 ? "mid" : "bad"; }
+const simpFaixaLiq = g => { const p = g.total ? (g.certas - g.erros) / g.total : 0; return p >= 0.6 ? "ok" : p > 0 ? "mid" : "bad"; };
 function simpTelaInicio(s, est) {
   const banco = g => g.materias.reduce((n, m) => n + simpPool(m).length, 0);
   const cotas = g => simpRepartir(g.n, g.materias.map(m => m.peso), g.materias.map(m => simpPool(m).length));
-  const hist = s.hist.slice().reverse(), validos = hist.filter(simpVale);
+  const ce = simpCE(est), minQ = simpMin(est), cob = est.grupos.map(g => cotas(g).reduce((a, b) => a + b, 0)), semBanco = est.grupos.flatMap(g => g.materias.filter(m => !simpPool(m).length).map(m => m.nome));
+  const hist = s.hist.slice().reverse(), validos = hist.filter(h => simpVale(h) && simpMesmo(h, est));
+  const noBanco = tipo => tipo === "meia" ? est.grupos.reduce((n, g, gi) => n + Math.min(simpAlvo(g, gi, "meia"), banco(g)), 0) : cob.reduce((a, b) => a + b, 0);
   const meia = est.grupos.reduce((n, g, gi) => n + simpAlvo(g, gi, "meia"), 0);
   const data = t => { const d = new Date(t); return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
   $("#main").innerHTML = `
     <h2>Simulado no formato da prova</h2>
-    <p class="sub">${esc(est.titulo)}: ${est.total} questões de múltipla escolha em ${plural(est.grupos.length, "grupo", "grupos")}, ${SIMP_MIN_Q} minutos por questão, sem consulta e sem gabarito até a entrega. São questões reais de provas de Defensoria, e as que você já viu em simulados ficam para o fim da fila.</p>
-    ${validos.length ? `<article class="pv-card simp-ultimo"><h3>Último: ${simpNota(validos[0].certas, validos[0].total)} <small>(${validos[0].certas} de ${validos[0].total})</small></h3>
-      <p class="pv-meta">${validos.length > 1 ? `Evolução: ${validos.slice(0, 5).reverse().map(h => simpNota(h.certas, h.total)).join(" → ")}. ` : ""}Meta de segurança: ${simpNota(SIMP_META, 1)}${est.regra ? `; ${esc(est.regra.texto)}` : ""}.</p>
+    <p class="sub">${ce ? `${esc(est.titulo)}: ${est.total} itens de certo ou errado em ${plural(est.grupos.length, "grupo", "grupos")}, um minuto e meio por item. Cada erro anula um acerto e item em branco vale zero. Os itens saem de questões reais de múltipla escolha de provas de Defensoria: você julga uma alternativa de cada vez.`
+      : `${esc(est.titulo)}: ${est.total} questões de múltipla escolha em ${plural(est.grupos.length, "grupo", "grupos")}, ${SIMP_MIN_Q} minutos por questão, sem consulta e sem gabarito até a entrega. São questões reais de provas de Defensoria, e as que você já viu em simulados ficam para o fim da fila.`}</p>
+    ${ce && semBanco.length ? `<p class="hint" id="simpSemBanco">Sem questões no banco para ${esc(semBanco.join(", "))}: as vagas dessas matérias vão para as outras do mesmo grupo.</p>` : ""}
+    ${validos.length ? `<article class="pv-card simp-ultimo"><h3>Último: ${simpNotaH(validos[0])} <small>(${validos[0].certas} de ${validos[0].total})</small></h3>
+      <p class="pv-meta">${validos.length > 1 ? `Evolução: ${validos.slice(0, 5).reverse().map(simpNotaH).join(" → ")}. ` : ""}Meta de segurança: ${ce ? "60,00 líquidos" : simpNota(SIMP_META, 1)}${est.regra ? `; ${esc(est.regra.texto)}` : ""}.</p>
       ${s.ultimo ? `<div class="pv-acoes"><button class="btn small" id="simpVerUlt">Ver o último resultado</button></div>` : ""}</article>` : ""}
     <div class="simp-tipos">
-      <button class="simp-tipo" data-simp="completa"><b>Prova completa</b><span>${est.total} questões · ${simpDur(est.total * SIMP_MIN_Q * 60)}</span><small>Como no dia da prova. Faça uma por semana na fase de treino.</small></button>
-      <button class="simp-tipo" data-simp="meia"><b>Meia prova</b><span>${meia} questões · ${simpDur(meia * SIMP_MIN_Q * 60)}</span><small>Metade de cada grupo, para um dia mais curto.</small></button>
-      <div class="simp-tipo"><b>Um grupo</b><select id="simpG" aria-label="Grupo">${est.grupos.map((g, i) => `<option value="${i}">${esc(g.rotulo)} · ${g.n} questões</option>`).join("")}</select>
-        <button class="btn small primary" data-simp="grupo">Começar este grupo</button><small>${SIMP_MIN_Q} minutos por questão.</small></div>
+      <button class="simp-tipo" data-simp="completa"><b>Prova completa</b><span>${ce ? `${noBanco("completa")} itens · ${simpDur(noBanco("completa") * minQ * 60)}` : `${est.total} questões · ${simpDur(est.total * minQ * 60)}`}</span><small>Como no dia da prova. Faça uma por semana na fase de treino.</small></button>
+      <button class="simp-tipo" data-simp="meia"><b>Meia prova</b><span>${ce ? `${noBanco("meia")} itens · ${simpDur(noBanco("meia") * minQ * 60)}` : `${meia} questões · ${simpDur(meia * minQ * 60)}`}</span><small>Metade de cada grupo, para um dia mais curto.</small></button>
+      <div class="simp-tipo"><b>Um grupo</b><select id="simpG" aria-label="Grupo">${est.grupos.map((g, i) => `<option value="${i}">${esc(g.rotulo)} · ${g.n} ${ce ? "itens" : "questões"}</option>`).join("")}</select>
+        <button class="btn small primary" data-simp="grupo">Começar este grupo</button><small>${ce ? "Um minuto e meio por item." : `${SIMP_MIN_Q} minutos por questão.`}</small></div>
     </div>
     <label class="ls-lido simp-fb"><input type="checkbox" id="simpFb" ${S.simpFb ? "checked" : ""}> Mostrar o gabarito a cada questão (treino: não entra na evolução)</label>
     <h3 style="margin-top:18px">Estrutura da prova</h3>
-    <table class="pv-tab simp-est">${est.grupos.map(g => { const c = cotas(g); return `<tr><td><b>${esc(g.rotulo)}</b><br><small>${g.materias.map((m, i) => `${esc(m.nome)} ${c[i]}`).join(" · ")}</small></td><td>${g.n} questões<br><small>${banco(g)} no banco</small></td></tr>`; }).join("")}</table>
-    <p class="src">O edital não divide o grupo por matéria: a repartição acima segue a extensão do programa de cada matéria (hipótese), com um mínimo igual para todas.</p>
+    <table class="pv-tab simp-est">${est.grupos.map(g => { const c = cotas(g); return `<tr><td><b>${esc(g.rotulo)}</b><br><small>${g.materias.map((m, i) => `${esc(m.nome)} ${c[i]}`).join(" · ")}</small></td><td>${g.n} ${ce ? "itens" : "questões"}<br><small>${banco(g)} no banco</small></td></tr>`; }).join("")}</table>
+    <p class="src">O edital não divide o grupo por matéria: a repartição acima segue ${ce ? "a estimativa do plano" : "a extensão do programa de cada matéria"} (hipótese), com um mínimo igual para todas.</p>
     ${hist.length ? `<h3 style="margin-top:18px">Seus simulados</h3><table class="pv-tab simp-hist"><tr><th>Dia</th><th>Tipo</th><th>Nota</th><th>Por grupo</th><th>Tempo</th></tr>
-      ${hist.slice(0, 12).map(h => { const e2 = simpEstrutura(h.ed); return `<tr><td>${data(h.em)}</td><td>${esc(SIMP_TIPO[h.tipo] || h.tipo)}${h.fb ? " (treino)" : ""}</td><td><b>${simpNota(h.certas, h.total)}</b> <small>${h.certas}/${h.total}</small></td><td>${h.grupos.map(([gi, c, t]) => `<span class="simp-chip ${simpFaixa(c, t)}">${esc(((e2 && e2.grupos[gi]) || {}).rotulo || "G" + (gi + 1)).replace(/^Grupo /, "")} ${c}/${t}</span>`).join(" ")}</td><td>${simpDur(h.seg)}</td></tr>`; }).join("")}</table>` : ""}`;
+      ${hist.slice(0, 12).map(h => { const e2 = simpEstrutura(h.ed); return `<tr><td>${data(h.em)}</td><td>${esc(SIMP_TIPO[h.tipo] || h.tipo)}${h.fb ? " (treino)" : ""}</td><td><b>${simpNotaH(h)}</b> <small>${h.certas}/${h.total}</small></td><td>${h.grupos.map(([gi, c, t, er]) => `<span class="simp-chip ${simpFaixa(c, t)}">${esc(((e2 && e2.grupos[gi]) || {}).rotulo || "G" + (gi + 1)).replace(/^Grupo /, "")} ${h.ce ? `${c}−${er || 0}` : `${c}/${t}`}</span>`).join(" ")}</td><td>${simpDur(h.seg)}</td></tr>`; }).join("")}</table>` : ""}`;
   document.querySelectorAll("[data-simp]").forEach(b => b.onclick = () => simpIniciar(b.dataset.simp, +($("#simpG") || {}).value || 0, $("#simpFb").checked));
   $("#simpFb").onchange = e => { S.simpFb = e.target.checked; };
   const v = $("#simpVerUlt"); if (v) v.onclick = () => { S.simpVer = true; renderSimProva(); window.scrollTo(0, 0); };
@@ -2343,18 +2369,19 @@ function simpTelaProva(s, est, a) {
     $("#simpDescartar").onclick = () => { if (!confirm("Descartar este simulado? As respostas marcadas serão apagadas.")) return; s.atual = null; queue("ajustes"); renderSimProva(); };
     return;
   }
-  const i = Math.max(0, Math.min(a.pos || 0, n - 1)), [k, gi, mi] = a.itens[i], x = simpQuestao(k), r = a.r[i], g = est.grupos[gi] || { rotulo: "", materias: [] };
+  const i = Math.max(0, Math.min(a.pos || 0, n - 1)), it = a.itens[i], [k, gi, mi, letra] = it, x = simpQuestao(k), r = a.r[i], g = est.grupos[gi] || { rotulo: "", materias: [] };
   if (!x) { a.itens.splice(i, 1); queue("ajustes"); return renderSimProva(); }   // questão que saiu do banco
-  const q = x.q, travada = a.fb && !!r, marcada = a.flag.includes(i);
-  const mapa = est.grupos.map((gg, j) => { const idx = a.itens.map((it, p) => it[1] === j ? p : -1).filter(p => p >= 0); return idx.length ? `<p class="pv-meta simp-mapa-g">${esc(gg.rotulo)}</p><div class="pv-mapa">${idx.map(p => `<button data-simp-ir="${p}" class="${a.r[p] ? (a.fb ? (a.r[p] === (simpQuestao(a.itens[p][0]) || { q: {} }).q.gabarito ? "ok" : "no") : "rs") : ""}${a.flag.includes(p) ? " fl" : ""}${p === i ? " at" : ""}" aria-label="Questão ${p + 1}${a.r[p] ? ", respondida" : ""}${a.flag.includes(p) ? ", marcada para rever" : ""}">${p + 1}</button>`).join("")}</div>` : ""; }).join("");
+  const q = x.q, gab = simpGab(it, q), travada = a.fb && !!r, marcada = a.flag.includes(i);
+  const mapa = est.grupos.map((gg, j) => { const idx = a.itens.map((it, p) => it[1] === j ? p : -1).filter(p => p >= 0); return idx.length ? `<p class="pv-meta simp-mapa-g">${esc(gg.rotulo)}</p><div class="pv-mapa">${idx.map(p => `<button data-simp-ir="${p}" class="${a.r[p] ? (a.fb ? (a.r[p] === simpGab(a.itens[p], (simpQuestao(a.itens[p][0]) || { q: {} }).q) ? "ok" : "no") : "rs") : ""}${a.flag.includes(p) ? " fl" : ""}${p === i ? " at" : ""}" aria-label="Questão ${p + 1}${a.r[p] ? ", respondida" : ""}${a.flag.includes(p) ? ", marcada para rever" : ""}">${p + 1}</button>`).join("")}</div>` : ""; }).join("");
   $("#main").innerHTML = `
     <div class="simp-barra"><span class="simp-relogio" id="simpRel" role="timer" aria-label="Tempo restante">${simpHora(a.limite - simpGasto(a))}</span>
       <span class="simp-onde">${esc(g.rotulo)} · ${esc((g.materias[mi] || {}).nome || "")}</span><span class="simp-cont">${feitas}/${n} respondidas</span>
       <button class="btn small ghost" id="simpPausa">Pausar</button></div>
     <div class="pv-barra"><i style="width:${Math.round(100 * feitas / n)}%"></i></div>
-    <h3>Questão ${i + 1} <small class="pv-meta">de ${n}</small></h3><div class="pv-enun">${pvParas(q.enunciado)}</div>
-    <div class="opts">${Object.entries(q.alternativas).map(([l, v]) => `<button class="opt${travada ? (l === q.gabarito ? " right" : l === r ? " wrong" : "") : l === r ? " sel" : ""}" data-simp-alt="${l}" ${travada ? "disabled" : ""} aria-pressed="${l === r}"><span class="k">${l}</span><span>${esc(v)}</span></button>`).join("")}</div>
-    ${travada ? `<div class="pv-res ${r === q.gabarito ? "ok" : "no"}">${r === q.gabarito ? "✓ Certa!" : `✗ Você marcou ${r}. Gabarito: ${q.gabarito}.`} <small>${esc(x.P.nome)}${q.fonte ? " · " + esc(q.fonte) : ""}</small></div>` : ""}
+    <h3>${letra ? "Item" : "Questão"} ${i + 1} <small class="pv-meta">de ${n}</small></h3><div class="pv-enun">${pvParas(q.enunciado)}</div>
+    ${letra ? `<div class="simp-julgar"><small>Julgue: a alternativa a seguir responde corretamente ao comando da questão.</small><p>${esc(q.alternativas[letra])}</p></div>` : ""}
+    <div class="opts">${Object.entries(letra ? SIMP_CE : q.alternativas).map(([l, v]) => `<button class="opt${travada ? (l === gab ? " right" : l === r ? " wrong" : "") : l === r ? " sel" : ""}" data-simp-alt="${l}" ${travada ? "disabled" : ""} aria-pressed="${l === r}"><span class="k">${l}</span><span>${esc(v)}</span></button>`).join("")}</div>
+    ${travada ? `<div class="pv-res ${r === gab ? "ok" : "no"}">${letra ? `${r === gab ? "✓ Você acertou." : "✗ Você errou: este item anula um acerto."} O item é ${SIMP_CE[gab].toLowerCase()}. ${gab === "E" ? `Resposta da questão: ${esc(q.alternativas[q.gabarito])}` : ""}` : r === q.gabarito ? "✓ Certa!" : `✗ Você marcou ${r}. Gabarito: ${q.gabarito}.`} <small>${esc(x.P.nome)}${q.fonte ? " · " + esc(q.fonte) : ""}</small></div>` : ""}
     <div class="pv-nav"><button class="btn small ghost" id="simpAnt" ${i ? "" : "disabled"}>← Anterior</button>
       <button class="btn small ghost" id="simpFlag" aria-pressed="${marcada}">${marcada ? "⚑ Marcada para rever" : "⚐ Rever depois"}</button>
       ${r && !travada ? `<button class="btn small ghost" id="simpLimpar">Limpar resposta</button>` : ""}
@@ -2370,7 +2397,7 @@ function simpTelaProva(s, est, a) {
   document.querySelectorAll("[data-simp-ir]").forEach(b => b.onclick = () => { a.pos = +b.dataset.simpIr; salvar(); renderSimProva(); window.scrollTo(0, 0); });
   $(".simp-mapa").addEventListener("toggle", e => { S.simpMapa = e.target.open; });
   $("#simpPausa").onclick = () => { simpPausar(); renderSimProva(); };
-  $("#simpEntregarBt").onclick = () => { const br = n - Object.keys(a.r).length; if (confirm(br ? `Entregar a prova com ${plural(br, "questão em branco", "questões em branco")}? Em branco vale zero, e não há desconto por erro.` : "Entregar a prova?")) simpEntregar(false); };
+  $("#simpEntregarBt").onclick = () => { const br = n - Object.keys(a.r).length; if (confirm(br ? `Entregar a prova com ${plural(br, "questão em branco", "questões em branco")}? ${simpCE(est) ? "Em branco vale zero; cada erro anula um acerto." : "Em branco vale zero, e não há desconto por erro."}` : "Entregar a prova?")) simpEntregar(false); };
   simpTimer = setInterval(() => {
     if (S.tab !== "simprova" || !simp().atual) { simpPausar(); return; }
     const resta = a.limite - simpGasto(a), el = $("#simpRel");
@@ -2379,32 +2406,33 @@ function simpTelaProva(s, est, a) {
   }, 1000);
 }
 function simpTelaResultado(s, est, a) {
-  const R = simpCorrigir(a), n = R.total, p = n ? R.certas / n : 0, regra = est.regra;
+  const R = simpCorrigir(a), n = R.total, p = n ? R.certas / n : 0, regra = est.regra, ce = !!(a.itens[0] || [])[3];
   const falta = Math.max(0, Math.ceil(SIMP_META * n) - R.certas);
-  const status = regra && p < regra.piso ? `Abaixo do piso do edital: faltam ${plural(Math.ceil(regra.piso * n) - R.certas, "acerto", "acertos")} para ${simpNota(regra.piso, 1)}.`
+  const erros = R.erradas.length, liq = n ? 100 * (R.certas - erros) / n : 0, zerados = R.grupos.filter(g => g.certas - g.erros <= 0).map(g => (est.grupos[g.gi] || {}).rotulo);
+  const status = ce ? `${R.certas} certas, ${erros} erradas e ${R.brancos} em branco. ${zerados.length && a.tipo !== "materia" ? `Eliminaria: ${zerados.map(esc).join(", ")} com zero ou menos.` : liq < 50 ? `Abaixo do mínimo de 50,00 pontos: faltam ${(50 - liq).toFixed(2).replace(".", ",")}.` : liq < 60 ? "Passa do mínimo de 50,00, mas a margem é curta: busque 60,00." : "Acima da margem de segurança de 60,00."}${erros ? ` Os erros tiraram ${(100 * erros / n).toFixed(2).replace(".", ",")} pontos: compare com o que você ganharia deixando em branco o que era chute.` : ""}` : regra && p < regra.piso ? `Abaixo do piso do edital: faltam ${plural(Math.ceil(regra.piso * n) - R.certas, "acerto", "acertos")} para ${simpNota(regra.piso, 1)}.`
     : falta ? `${regra ? "Atinge o piso do edital. " : ""}Para a meta de segurança (${simpNota(SIMP_META, 1)}) faltam ${plural(falta, "acerto", "acertos")}.` : `Acima da meta de segurança (${simpNota(SIMP_META, 1)}).`;
-  const fracos = R.grupos.filter(g => g.total && g.certas / g.total < 0.5).map(g => (est.grupos[g.gi] || {}).rotulo).filter(Boolean);
+  const fracos = ce ? [] : R.grupos.filter(g => g.total && g.certas / g.total < 0.5).map(g => (est.grupos[g.gi] || {}).rotulo).filter(Boolean);
   const so = S.simpSoErr !== false;
-  const todas = a.itens.map(([k, gi, mi], i) => ({ i, gi, mi, x: simpQuestao(k), r: a.r[i] })).filter(o => o.x);
-  const lista = todas.filter(o => !so || o.r !== o.x.q.gabarito);
+  const todas = a.itens.map((it, i) => { const x = simpQuestao(it[0]); return { i, gi: it[1], mi: it[2], letra: it[3], x, r: a.r[i], gab: x && simpGab(it, x.q) }; }).filter(o => o.x);
+  const lista = todas.filter(o => !so || o.r !== o.gab);
   // Autópsia do erro: as questões erradas e em branco deste simulado
-  const chavesErr = todas.filter(o => o.r !== o.x.q.gabarito).map(o => causaChave(o.x.P, o.x.q));
-  const tempoTxt = `Neste simulado você gastou ${simpHora(a.gasto / (n || 1))} por questão; o tempo dado era de ${simpHora(a.limite / (n || 1))}.`;
+  const chavesErr = todas.filter(o => o.r !== o.gab).map(o => causaChave(o.x.P, o.x.q));
+  const tempoTxt = `Neste simulado você gastou ${simpHora(a.gasto / (n || 1))} por ${ce ? "item" : "questão"}; o tempo dado era de ${simpHora(a.limite / (n || 1))}.`;
   $("#main").innerHTML = `
     <button class="btn small ghost" id="simpInicio">← Simulados</button>
     <h2>Resultado do simulado</h2><p class="sub">${esc(SIMP_TIPO[a.tipo] || "")}${a.fb ? " (treino)" : ""} · ${esc(est.titulo)}</p>
-    <article class="pv-card simp-nota"><h3>${simpNota(R.certas, n)} <small>${R.certas} de ${n} certas</small></h3>
+    <article class="pv-card simp-nota"><h3>${ce ? `${simpLiq(R.certas, erros, n)} <small>pontos líquidos de 100</small>` : `${simpNota(R.certas, n)} <small>${R.certas} de ${n} certas</small>`}</h3>
       <p class="pv-meta">${status}${fracos.length ? ` Abaixo da metade em: ${fracos.map(esc).join(", ")}.` : ""}</p>
-      <p class="pv-meta">Tempo: ${simpDur(a.gasto)} de ${simpDur(a.limite)} · ${simpHora(a.gasto / (n || 1))} por questão${R.brancos ? ` · ${plural(R.brancos, "em branco", "em branco")}` : ""}.</p>
+      <p class="pv-meta">Tempo: ${simpDur(a.gasto)} de ${simpDur(a.limite)} · ${simpHora(a.gasto / (n || 1))} por ${ce ? "item" : "questão"}${R.brancos ? ` · ${plural(R.brancos, "em branco", "em branco")}` : ""}.</p>
       ${R.erradas.length ? `<p class="pv-meta">${a.rev && (a.rev[0] || a.rev[1]) ? `Erros viraram revisão: ${[a.rev[0] ? plural(a.rev[0], "cartão criado", "cartões criados") : "", a.rev[1] ? plural(a.rev[1], "cartão parecido antecipado", "cartões parecidos antecipados") : ""].filter(Boolean).join(" e ")}.` : erroAutoOn() ? "As questões erradas já estavam na revisão." : "A criação automática de cartões a partir de erros está desligada em Ajustes."}</p>` : ""}</article>
     ${chavesErr.length ? `<article class="pv-card aut-resumo" id="autopsiaResumo">${autopsiaResumoHtml(chavesErr, tempoTxt)}</article>` : ""}
     <h3>Por grupo</h3>
-    <div class="simp-grupos">${R.grupos.map(g => `<div class="simp-g ${simpFaixa(g.certas, g.total)}"><span>${esc((est.grupos[g.gi] || {}).rotulo || "")}</span><div class="pv-barra"><i style="width:${Math.round(100 * g.certas / (g.total || 1))}%"></i></div><b>${g.certas}/${g.total}</b></div>`).join("")}</div>
-    <table class="pv-tab">${R.mats.map(m => `<tr><td>${esc(((est.grupos[m.gi] || {}).materias[m.mi] || {}).nome || "")}</td><td>${m.certas}/${m.total}</td></tr>`).join("")}</table>
+    <div class="simp-grupos">${R.grupos.map(g => `<div class="simp-g ${ce ? simpFaixaLiq(g) : simpFaixa(g.certas, g.total)}"><span>${esc((est.grupos[g.gi] || {}).rotulo || "")}</span><div class="pv-barra"><i style="width:${Math.round(100 * Math.max(0, ce ? g.certas - g.erros : g.certas) / (g.total || 1))}%"></i></div><b>${ce ? `${g.certas} − ${g.erros} = ${g.certas - g.erros}`.replace("= -", "= −") : `${g.certas}/${g.total}`}</b></div>`).join("")}</div>
+    <table class="pv-tab">${R.mats.map(m => `<tr><td>${esc(((est.grupos[m.gi] || {}).materias[m.mi] || {}).nome || "")}</td><td>${ce ? `${m.certas} certas, ${m.erros} erradas, ${m.total - m.certas - m.erros} em branco` : `${m.certas}/${m.total}`}</td></tr>`).join("")}</table>
     <h3 style="margin-top:18px">Rever questões</h3>
     <label class="ls-lido"><input type="checkbox" id="simpSoErr" ${so ? "checked" : ""}> só erradas e em branco</label>
-    <div class="simp-rev-lista">${lista.map(o => { const q = o.x.q, ok = o.r === q.gabarito; return `<details class="simp-rev ${ok ? "ok" : o.r ? "no" : "br"}"><summary><b>${o.i + 1}</b> · ${esc(((est.grupos[o.gi] || {}).materias[o.mi] || {}).nome || "")} · ${ok ? "certa" : o.r ? `você marcou ${o.r}, gabarito ${q.gabarito}` : `em branco, gabarito ${q.gabarito}`}</summary>
-      <div class="pv-enun">${pvParas(q.enunciado)}</div><div class="opts">${Object.entries(q.alternativas).map(([l, v]) => `<div class="opt${l === q.gabarito ? " right" : l === o.r ? " wrong" : ""}"><span class="k">${l}</span><span>${esc(v)}</span></div>`).join("")}</div>
+    <div class="simp-rev-lista">${lista.map(o => { const q = o.x.q, ok = o.r === o.gab, nome = v => o.letra ? SIMP_CE[v].toLowerCase() : v; return `<details class="simp-rev ${ok ? "ok" : o.r ? "no" : "br"}"><summary><b>${o.i + 1}</b> · ${esc(((est.grupos[o.gi] || {}).materias[o.mi] || {}).nome || "")} · ${ok ? "certa" : o.r ? `você marcou ${nome(o.r)}, gabarito ${nome(o.gab)}` : `em branco, gabarito ${nome(o.gab)}`}</summary>
+      <div class="pv-enun">${pvParas(q.enunciado)}</div>${o.letra ? `<p class="src">Alternativa em julgamento: ${esc(o.letra)}</p>` : ""}<div class="opts">${Object.entries(q.alternativas).map(([l, v]) => `<div class="opt${l === q.gabarito ? " right" : l === (o.letra || o.r) ? " wrong" : ""}"><span class="k">${l}</span><span>${esc(v)}</span></div>`).join("")}</div>
       <p class="src">${esc(o.x.P.nome)}${q.fonte ? " · " + esc(q.fonte) : ""} · questão ${q.n} · gabarito ${esc(o.x.P.gabarito || "")}</p></details>${ok ? "" : causaBarHtml(causaChave(o.x.P, q), { branco: !o.r, origem: "sim", grupo: (est.grupos[o.gi] || {}).rotulo || "" })}`; }).join("") || `<p class="count">Nenhuma questão errada ou em branco. 🎉</p>`}</div>
     <button class="btn primary" id="simpNovo" style="width:100%;margin-top:14px">Fazer outro simulado</button>`;
   const voltar = () => { S.simpVer = false; renderSimProva(); window.scrollTo(0, 0); };
@@ -5315,8 +5343,10 @@ function temasQueMaisErra() {
 const INC_BANCAS = [["", "Todas"], ["FGV", "FGV"], ["Cebraspe", "Cebraspe"], ["FCC", "FCC"], ["outras", "Outras"]];
 const bancaGrupo = b => /fgv/i.test(b) ? "FGV" : /cebraspe|cespe/i.test(b) ? "Cebraspe" : /fcc/i.test(b) ? "FCC" : "outras";
 const editaisCatalogo = () => (typeof window !== "undefined" && window.DPE_CONTEUDOS_EDITAIS) || {};
+// A DPU é federal e não tem estado: vale enquanto o plano em uso no Cronograma for o dela. Nos outros casos, o estado escolhido.
 function editalPadrao() {
-  const E = editaisCatalogo(), a = S.ajustes || {};
+  const E = editaisCatalogo(), a = S.ajustes || {}, c0 = a.cronograma;
+  if (c0 && c0.ativo && /^dpu-/.test(c0.conteudoId || "") && E[c0.conteudoId]) return c0.conteudoId;
   const uf = String(a.estado || "RN").toLowerCase(), c = Object.keys(E).filter(k => k.startsWith(uf + "-")).sort().pop();
   return c || (E["rn-2026"] ? "rn-2026" : Object.keys(E)[0] || "");
 }
@@ -5328,14 +5358,28 @@ const PLANOS_PROVA = { "rn-2026": { prova: "2027-04-04", pagina: "plano-dpern-20
   ["2027-02-22", "2027-03-21", "Integração e formato", "Uma prova completa por semana e revisão dos artigos em que você erra."],
   ["2027-03-22", "2027-04-03", "Reta final", "Só revisão de erros, prazos e súmulas. Nenhum conteúdo novo na última semana."],
   ["2027-04-05", "2027-05-15", "Discursivas", "Uma peça e duas questões por semana, com consulta à lei seca."],
+] },
+// as mesmas fases de plano-dpu-2027.html
+"dpu-2026": { prova: "2027-03-14", pagina: "plano-dpu-2027.html", fases: [
+  ["2027-01-02", "2027-01-17", "Diagnóstico e núcleo federal", "Meça os quatro grupos e comece pelos assuntos A de Previdenciário, Processo Penal, Processo Civil e Direitos Humanos."],
+  ["2027-01-18", "2027-02-14", "Cobertura dos assuntos A", "Feche os assuntos A dos quatro grupos, com itens de certo ou errado todos os dias."],
+  ["2027-02-15", "2027-03-07", "Integração e formato", "Uma prova completa de 200 itens por semana e os assuntos B que mais rendem."],
+  ["2027-03-08", "2027-03-13", "Reta final", "Só revisão de erros, súmulas e prazos. Nenhum conteúdo novo."],
+  ["2027-03-15", "2027-04-16", "Dissertativas", "Uma peça e três questões de até 10 linhas por semana, só com lei seca."],
 ] } };
 const PROVAS_PREVISTAS = Object.fromEntries(Object.entries(PLANOS_PROVA).map(([k, v]) => [k, v.prova]));
+// Data da prova do edital: a salva em Ajustes, a não ser que ela seja a data prevista de outro concurso (quem estuda para dois
+// tem uma data só em Ajustes; ao trocar de plano, vale a data do edital em uso)
+function provaDoEdital(id) {
+  const salva = (S.ajustes || {}).prova || "", minha = PROVAS_PREVISTAS[id];
+  return minha && salva && salva !== minha && Object.values(PROVAS_PREVISTAS).includes(salva) ? minha : salva;
+}
 const isoLocal = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const brData = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7) + (iso.slice(0, 4) !== String(new Date().getFullYear()) ? "/" + iso.slice(0, 4) : "");
 // O que o Hoje mostra sobre a prova do edital padrão: dias que faltam, fase do plano e a página do plano
 function missaoProva(agora = new Date()) {
   const id = editalPadrao(), pl = PLANOS_PROVA[id]; if (!pl || !editaisCatalogo()[id]) return null;
-  const hoje = isoLocal(agora), prova = (S.ajustes || {}).prova || pl.prova;
+  const hoje = isoLocal(agora), prova = provaDoEdital(id) || pl.prova;
   const dias = Math.round((new Date(prova + "T12:00:00") - new Date(hoje + "T12:00:00")) / 86400000);
   let i = pl.fases.findIndex(f => hoje >= f[0] && hoje <= f[1]);
   if (i < 0 && hoje < pl.fases[0][0]) i = 0;
@@ -5346,14 +5390,14 @@ function missaoProva(agora = new Date()) {
 // Assuntos do edital marcados como estudados, por grupo da objetiva, com o placar do último simulado em cada grupo
 function missaoCobertura() {
   const est = simpEstrutura(); if (!est) return null;
-  const E = editaisCatalogo()[est.id], prog = (S.ajustes || {}).cronogramaProgresso || {}, ult = simp().hist.filter(simpVale).pop();
+  const E = editaisCatalogo()[est.id], prog = (S.ajustes || {}).cronogramaProgresso || {}, ult = simp().hist.filter(h => simpVale(h) && simpMesmo(h, est)).pop();
   const grupos = est.grupos.map((g, gi) => {
     let feitos = 0, total = 0;
     for (const d of E.disciplinas) { if (!g.materias.some(mm => mm.nome === nomeMateria(d.nome))) continue; for (const t of d.topicos || []) { total++; if ((prog[`${est.id}:${d.id}:${t.id}`] || {}).concluido) feitos++; } }
     const s = ult && (ult.grupos || []).find(x => x[0] === gi);
     return { rotulo: g.rotulo, feitos, total, sim: s ? [s[1], s[2]] : null };
   });
-  return { id: est.id, titulo: est.titulo, grupos, feitos: grupos.reduce((n, g) => n + g.feitos, 0), total: grupos.reduce((n, g) => n + g.total, 0), ultimo: ult ? simpNota(ult.certas, ult.total) : "" };
+  return { id: est.id, titulo: est.titulo, grupos, feitos: grupos.reduce((n, g) => n + g.feitos, 0), total: grupos.reduce((n, g) => n + g.total, 0), ultimo: ult ? simpNotaH(ult) : "" };
 }
 // Prática indicada para hoje: retomar o simulado aberto, questões da matéria do assunto do dia e o simulado da semana conforme a fase
 function missaoPratica(agora = Date.now()) {
@@ -5369,7 +5413,7 @@ function missaoPratica(agora = Date.now()) {
   return { retomar: !!s.atual, materia, semanal, motivo };
 }
 function provaPrevista() { const id = editalPadrao(), d = PROVAS_PREVISTAS[id]; return d && editaisCatalogo()[id] ? { id, data: d, titulo: tituloEditalInc(id) } : null; }
-function tituloEditalInc(id) { const p = String(id).split("-"); return p.length === 2 ? `DPE ${p[0].toUpperCase()} ${p[1]}` : id.toUpperCase(); }
+function tituloEditalInc(id) { const p = String(id).split("-"); if (p[0] === "dpu") return `DPU ${p[1]}`; return p.length === 2 ? `DPE ${p[0].toUpperCase()} ${p[1]}` : id.toUpperCase(); }
 let _fontesIncV5 = null;
 function fontesInc() {   // sem as provas: a ligação assunto x questão é feita abaixo, pelo texto da questão
   const ok = f => { try { return f(); } catch (e) { return undefined; } };

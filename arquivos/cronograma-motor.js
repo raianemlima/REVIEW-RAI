@@ -32,13 +32,16 @@
     ] };
   }
   // matérias com percentual e assuntos marcados, e os blocos de conteúdo de uma semana: valem para a agenda e para o replanejamento
+  // Edital com prioridade por assunto (A, B, C): dentro da matéria, o núcleo vem antes; sem prioridade, vale a ordem do edital.
+  const ORDEM = { A: 0, B: 1, C: 2 };
+  const porPrioridade = ts => ts.some(t => t.prioridade) ? ts.slice().sort((a, b) => (ORDEM[a.prioridade] ?? 3) - (ORDEM[b.prioridade] ?? 3)) : ts;
   function materiasElegiveis(p) {
     const unidades = obterDisciplinas(p.conteudoId || p.editalId);
     const byId = new Map(unidades.map(d => [d.id, d]));
     const ids = unique(p.subjects).filter(id => byId.has(id));
     const pesos = p.pesos || {}, filtro = p.topicosSelecionados || {};
     const elegiveis = ids.map(id => {
-      const d = byId.get(id), ts = arr(d.topicos);
+      const d = byId.get(id), ts = porPrioridade(arr(d.topicos));
       const topics = Object.hasOwn(filtro, id) ? ts.filter(t => arr(filtro[id]).includes(t.id)) : ts;
       return { id, d, topics, peso: Math.max(0, finite(pesos[id])) };
     }).filter(x => x.peso > 0 && x.topics.length);
@@ -180,6 +183,16 @@
     }
     return n;
   }
+  // Com prioridade, as vagas vão primeiro para todos os A, depois B e C; em cada nível, repartidas por peso.
+  function repartirPorPrioridade(grupos, vagas) {
+    const niveis = [...new Set(grupos.flatMap(g => g.niveis))].sort((a, b) => a - b), n = new Map(grupos.map(g => [g, 0]));
+    if (niveis.length < 2) return repartirVagas(grupos, vagas);
+    for (const nivel of niveis) {
+      const parte = grupos.map(g => ({ g, peso: g.peso, refs: g.refs.filter((_, i) => g.niveis[i] === nivel) })).filter(x => x.refs.length);
+      for (const [x, q] of repartirVagas(parte, vagas)) { n.set(x.g, n.get(x.g) + q); vagas -= q; }
+    }
+    return n;
+  }
   // Redistribui os assuntos pendentes de hoje até a véspera da prova. "anterior" é o plano em vigor, quando as horas ou as
   // matérias mudaram junto. Devolve null sem data de prova futura ou sem nenhum dia de estudo até ela.
   function replanejar(p, { hoje, prova, feito, anterior = p }) {
@@ -196,11 +209,12 @@
     const reservados = new Set(desde > h ? deHoje : []);
     const novo = { ...p, inicio: paraIso(inicio), replano: { em: hoje, desde: paraIso(desde), ate: paraIso(ate), fila: [], passado } };
     novo.escolhas = Object.fromEntries(Object.entries(escolhas).filter(([id]) => { const m = /^w(\d+)-d(\d)-/.exec(id); return m && inicio + m[1] * 7 + +m[2] - 1 < desde; }));
-    const grupos = materiasElegiveis(p).elegiveis.map(x => ({ peso: x.peso, refs: x.topics.map(t => refTopico(x.id, t.id)).filter(r => !feito(r) && !reservados.has(r)) })).filter(g => g.refs.length);
+    const grupos = materiasElegiveis(p).elegiveis.map(x => ({ peso: x.peso, ts: x.topics.map(t => [refTopico(x.id, t.id), ORDEM[t.prioridade] ?? 3]).filter(([r]) => !feito(r) && !reservados.has(r)) })).filter(g => g.ts.length)
+      .map(g => ({ peso: g.peso, refs: g.ts.map(t => t[0]), niveis: g.ts.map(t => t[1]) }));
     const vagas = desde > ate ? 0 : vagasDaFila(novo, blocosDaSemana(p).slots);
     if (!vagas) return null;
-    const n = repartirVagas(grupos, vagas);
-    // espalha cada matéria pelo período inteiro; dentro dela vale a ordem do edital
+    const n = repartirPorPrioridade(grupos, vagas);
+    // espalha cada matéria pelo período inteiro; dentro dela vale a prioridade (se houver) e a ordem do edital
     novo.replano.fila = grupos.flatMap((g, i) => g.refs.slice(0, n.get(g)).map((ref, k) => ({ ref, i, pos: (k + .5) / n.get(g), peso: g.peso })))
       .sort((a, b) => a.pos - b.pos || b.peso - a.peso || a.i - b.i).map(x => x.ref);
     return { plano: novo, vagas, pendentes: grupos.reduce((s, g) => s + g.refs.length, 0), fora: grupos.flatMap(g => g.refs.slice(n.get(g))) };

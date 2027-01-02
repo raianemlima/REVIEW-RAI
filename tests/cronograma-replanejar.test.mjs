@@ -132,8 +132,9 @@ const html = ler("index.html"), app = ler("app-src.txt").replace(/\nboot\(\);\s*
 const fsrs = html.slice(html.indexOf("// Motor de revisão:"), html.indexOf("</script>", html.indexOf("// Motor de revisão:")));
 const fontes = ["cronograma-pesos.js", "cronograma-taxonomia.js", "cronograma-conteudo.js", "cronograma-motor.js", "cronograma.js"].map(f => ler("arquivos/" + f));
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const emDias = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return iso(d); };
-const segunda = semanas => emDias(-((new Date().getDay() + 6) % 7) - 7 * semanas);
+const agoraApp = () => new Date(Date.now() - 4 * 3600000);   // o dia do app vira às 4h
+const emDias = n => { const d = agoraApp(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return iso(d); };
+const segunda = semanas => emDias(-((agoraApp().getDay() + 6) % 7) - 7 * semanas);
 function ambiente({ horas = 15, prova = emDias(70), semanas = 3 } = {}) {
   const dom = new JSDOM('<!doctype html><html><body><header><button id="goBusca"></button><button id="goAjustes"></button><span id="save"></span><nav id="tabs"></nav></header><main id="main"></main></body></html>', { url: "https://fixture.invalid/", runScripts: "outside-only" });
   dom.window.scrollTo = () => {}; dom.window.fetch = () => { throw Error("Rede bloqueada"); };

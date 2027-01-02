@@ -28,7 +28,7 @@ test("fases do plano da DPE/RN seguem as datas da página do plano, e os dias co
     assert.equal(hoje.id, "rn-2026"); assert.equal(hoje.dias, 104); assert.equal(hoje.prova, "2027-04-04"); assert.equal(hoje.pagina, "plano-dpern-2027.html"); assert.equal(hoje.dataSalva, false);
     assert.deepEqual([hoje.fase.n, hoje.fase.total, hoje.fase.nome], [1, 5, "Diagnóstico e base"], "antes do início vale a primeira fase");
     assert.deepEqual([em(2027, 1, 10).fase.n, em(2027, 1, 11).fase.n, em(2027, 2, 21).fase.n, em(2027, 2, 22).fase.n, em(2027, 3, 22).fase.n, em(2027, 4, 3).fase.n], [1, 2, 2, 3, 4, 4]);
-    assert.equal(em(2027, 1, 15).fase.nome, "Cobertura por grupos"); assert.equal(em(2027, 1, 15).fase.ate, "21/02/2027");
+    assert.equal(em(2027, 1, 15).fase.nome, "Cobertura por grupos"); assert.match(em(2027, 1, 15).fase.ate, /^21\/02(\/2027)?$/, "o ano só aparece quando não é o corrente");
     assert.equal(em(2027, 4, 4).diaDaProva, true); assert.equal(em(2027, 4, 4).fase, null); assert.equal(em(2027, 4, 4).dias, 0);
     assert.equal(em(2027, 4, 10).fase.nome, "Discursivas"); assert.equal(em(2027, 6, 1).fase, null); assert.equal(em(2027, 6, 1).dias, -58);
     // as fases do app são as mesmas datas da página do plano

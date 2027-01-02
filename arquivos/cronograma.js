@@ -14,9 +14,11 @@
   // O Edital nº 01/2026 – DPE/AM (VI Concurso de servidores, FCC; cargo R, Analista Jurídico – Ciência Jurídica) também.
   // O III Concurso da DPE/RN entra pelo Edital nº 1/2026 (Cebraspe, 1º/12/2026), item 17.2: 12 matérias em 4 blocos,
   // prova objetiva em 4/4/2027. Substituiu o regulamento (Res. nº 344/2025), que era incompleto.
+  // O VII Concurso da DPU (federal) entra pelo Edital nº 1, de 30/12/2026 (Cebraspe), item 18.2: 25 matérias em 4 grupos.
   // Provas discursivas isoladas, caderno de prova, outros concursos de servidores e edital de 2014 ficaram fora.
   const EDITAIS_DPE = [
     ["ac-2024","AC",2024,"DPE/AC · VI Concurso"],
+    ["dpu-2026","DPU",2026,"DPU · VII Concurso · Defensor Público Federal · Edital 1/2026 (Cebraspe)"],
     ["ap-2022","AP",2022,"DPE/AP · II Concurso"],
     ["am-2025","AM",2025,"DPE/AM · V Concurso"],
     ["ce-2022","CE",2022,"DPE/CE · Edital 01/2022"],
@@ -70,6 +72,8 @@
     if(!perfil?.grupos?.length)return pesosIguais(ids);
     for(const g of perfil.grupos) for(const id of g.subjects||[]) bases[id]=(bases[id]||0)+g.valor/Math.max(1,g.subjects.length);
     const vals={};
+    // quadro com a parte de cada matéria no grupo (estimativa editorial): vale a parte, não a média do grupo
+    if(perfil.grupos.every(g=>g.partes)) { const partes=Object.assign({},...perfil.grupos.map(g=>g.partes)); if(ids.every(id=>partes[id]>0)) return normalizarPercentuais(ids,partes); }
     for(const id of ids) {
       const d=dados.find(x=>x.id===id), refs=d?.canonicais||[id];
       vals[id]=refs.reduce((n,c)=>n+(bases[c]||0),0);
@@ -245,7 +249,7 @@
     const Q = r?.questoes, qp = Q?.itens?.find(x => x.fonte === 'prova'), qc = Q?.itens?.find(x => x.fonte === 'cartao');
     if (qp) out.push({ ico: '❓', txt: `Questões (${Q.total})`, ir: { v: 'prova', id: qp.prova.id, mat: qp.item.materia || '', n: qp.item.n }, tipo: 'questoes' });
     else if (qc) out.push({ ico: '❓', txt: `Questões (${Q.total})`, ir: { v: 'lib', disc: qc.item.disc || '', tipo: 'multipla_escolha', q: '', tema: '' }, tipo: 'questoes' });
-    if (!out.length) out.push({ ico: '🔎', txt: 'Buscar o assunto no app', ir: { v: 'busca', q: (b.objeto?.titulo || b.topico || '').replace(/^\s*\d+(?:\.\d+)*\s*/, '').replace(/[.;:]+$/, '').slice(0, 60) }, tipo: 'busca' });
+    if (!out.length || (b.objeto?.prioridade && !(t && t.n))) out.push({ ico: '🔎', txt: 'Buscar o assunto no app', ir: { v: 'busca', q: (b.objeto?.titulo || b.topico || '').replace(/^\s*\d+(?:\.\d+)*\s*/, '').replace(/[.;:]+$/, '').slice(0, 60) }, tipo: 'busca' });
     return { acoes: out, resumo: t };
   }
   function acoesHtml(p, b) {
@@ -264,8 +268,39 @@
       if (Number.isInteger(ci) && Number.isInteger(k) && e.caps?.[ci]) return { id: e.id, titulo: e.titulo, cap: e.caps[ci].t, ci, k, n: 1 };
       semResumo ||= { id: e.id, titulo: e.titulo, n: 0 };
     }
-    return semResumo;
+    return resumoIndicado(b.objeto) || resumoEquivalente(b.objeto) || semResumo;
   }
+  // assunto.resumo = [e-book, início do título da seção]: a seção é achada pelo título (âncora = ordem do título no capítulo, como no leitor)
+  function resumoIndicado(t) {
+    if (!Array.isArray(t?.resumo)) return null;
+    const e = (globalOu(() => DECK.ebooks, []) || []).find(x => x?.id === t.resumo[0]), alvo = normLocal(t.resumo[1]);
+    for (let ci = 0; alvo && ci < (e?.caps?.length || 0); ci++) {
+      let k = 0;
+      for (const l of String(e.caps[ci].md || '').split('\n')) {
+        const m = /^(#{2,6})\s+(.*)$/.exec(l); if (!m) continue;
+        if (m[1].length === 2 && normLocal(m[2]).startsWith(alvo)) return { id: e.id, titulo: e.titulo, cap: e.caps[ci].t, ci, k, n: 1 };
+        k++;
+      }
+    }
+    return null;
+  }
+  // assunto.equiv = ["edital:disciplina:assunto", ...]: o resumo já ligado ao mesmo tema em outro edital
+  function resumoEquivalente(t) {
+    for (const ref of Array.isArray(t?.equiv) ? t.equiv : []) {
+      const [ed, , id] = ref.split(':');
+      for (const e of globalOu(() => DECK.ebooks, []) || []) {
+        const [ci, k] = e?.editais?.[ed]?.[id] || [];
+        if (Number.isInteger(ci) && Number.isInteger(k) && e.caps?.[ci]) return { id: e.id, titulo: e.titulo, cap: e.caps[ci].t, ci, k, n: 1, via: ed };
+      }
+    }
+    return null;
+  }
+  // o mesmo tema já marcado como estudado no programa de outro edital
+  function estudadoEmOutro(t) {
+    const ref = (Array.isArray(t?.equiv) ? t.equiv : []).find(r => registros()[r]?.concluido);
+    return ref ? EDITAIS_DPE.find(e => e.id === ref.split(':')[0]) || null : null;
+  }
+  const selosHtml = t => { const o = estudadoEmOutro(t); return `${t?.prioridade ? `<span class="cr-pri cr-pri-${t.prioridade.toLowerCase()}">Prioridade ${escLocal(t.prioridade)}</span>` : ''}${o ? `<p class="cr-ja" data-cr-ja>Você já marcou um assunto equivalente no plano da ${escLocal(o.nome.split(' · ')[0])}. Aqui, vá direto às questões e ao que é próprio deste edital.</p>` : ''}`; };
   function resumoHtml(p, b) {
     const t = resumoDoAssunto(p, b);
     if (!t) return '';
@@ -330,8 +365,8 @@
     if(!b.disciplinaId)return `<article class="cr-bloco cr-revisao"><b>Revisão complementar · ${b.minutos} min</b><p>Revisar não substitui ler o assunto. A fila e o FSRS continuam independentes.</p></article>`;
     const feito=!!registros()[chave(p,b)]?.concluido;
     const disponiveis=disciplina(b.disciplinaId,p).topicos||[];
-    if(ativo)return `<article class="cr-bloco cr-tarefa ${feito?'cr-feito':''}" data-cr-bloco="${b.id}"><small>${escLocal(b.nome)} · ${b.minutos} min${b.tipo==='revisita'?' · revisita':''}</small><h4>${escLocal(b.topico)}</h4>${acoesHtml(p,b)}<label class="cr-concluir cr-concluir-btn"><input type="checkbox" data-cr-concluir="${escLocal(chave(p,b))}" ${feito?'checked':''}> ${feito?'Assunto estudado':'Marcar como estudado'}</label>${liberaHtml(p,b)}${materialHtml(p,b,true)}</article>`;
-    return `<article class="cr-bloco ${feito?'cr-feito':''}" data-cr-bloco="${b.id}"><small>${escLocal(b.nome)} · ${b.minutos} min${b.tipo==='revisita'?' · revisita após percorrer os assuntos':''}</small><h4>${escLocal(b.topico)}</h4>${resumoHtml(p,b)}${resumoRelacionado(conteudoRelacionado(p,b))}${materialHtml(p,b)}<label class="cr-concluir"><input type="checkbox" data-cr-concluir="${escLocal(chave(p,b))}" ${feito?'checked':''}> Estudei este assunto</label>${liberaHtml(p,b)}${ativo?'':`<label class="field cr-trocar"><span>Escolher outro assunto deste bloco</span><select data-cr-trocar="${b.id}">${disponiveis.filter(t=>t.id===b.topicoId||!registros()[motor().chaveTopico(p.conteudoId,b.disciplinaId,t.id)]?.concluido).map(t=>`<option value="${escLocal(t.id)}" ${t.id===b.topicoId?'selected':''}>${escLocal(t.titulo)}</option>`).join('')}</select></label>`}</article>`;
+    if(ativo)return `<article class="cr-bloco cr-tarefa ${feito?'cr-feito':''}" data-cr-bloco="${b.id}"><small>${escLocal(b.nome)} · ${b.minutos} min${b.tipo==='revisita'?' · revisita':''}</small><h4>${escLocal(b.topico)}</h4>${selosHtml(b.objeto)}${acoesHtml(p,b)}<label class="cr-concluir cr-concluir-btn"><input type="checkbox" data-cr-concluir="${escLocal(chave(p,b))}" ${feito?'checked':''}> ${feito?'Assunto estudado':'Marcar como estudado'}</label>${liberaHtml(p,b)}${materialHtml(p,b,true)}</article>`;
+    return `<article class="cr-bloco ${feito?'cr-feito':''}" data-cr-bloco="${b.id}"><small>${escLocal(b.nome)} · ${b.minutos} min${b.tipo==='revisita'?' · revisita após percorrer os assuntos':''}</small><h4>${escLocal(b.topico)}</h4>${selosHtml(b.objeto)}${resumoHtml(p,b)}${resumoRelacionado(conteudoRelacionado(p,b))}${materialHtml(p,b)}<label class="cr-concluir"><input type="checkbox" data-cr-concluir="${escLocal(chave(p,b))}" ${feito?'checked':''}> Estudei este assunto</label>${liberaHtml(p,b)}${ativo?'':`<label class="field cr-trocar"><span>Escolher outro assunto deste bloco</span><select data-cr-trocar="${b.id}">${disponiveis.filter(t=>t.id===b.topicoId||!registros()[motor().chaveTopico(p.conteudoId,b.disciplinaId,t.id)]?.concluido).map(t=>`<option value="${escLocal(t.id)}" ${t.id===b.topicoId?'selected':''}>${escLocal(t.titulo)}</option>`).join('')}</select></label>`}</article>`;
   }
   function semanaPreview(p,w=0) {
     if(!motor()||!unidades(p).length)return dias.map(([id,n])=>`<div class="cr-dia ${p.dias.includes(id)?'':'off'}"><b>${n}</b><small>${p.dias.includes(id)?minutosPorDia(p)+' min disponíveis':'dia livre'}</small>${p.dias.includes(id)?'<p>Escolha o edital de conteúdo para montar os assuntos.</p>':''}</div>`).join('');
@@ -341,14 +376,15 @@
   function programaHtml(p) {
     const ds=unidades(p), escolhidas=new Set(p.subjects);
     if(!ds.length)return '<p class="hint">Selecione uma referência de conteúdo. O núcleo comum compara matérias, mas não atribui um programa genérico a todos os estados.</p>';
-    return ds.filter(d=>escolhidas.has(d.id)).map(d=>`<details class="cr-programa"><summary>${escLocal(d.nome)} · ${d.topicos.length} assuntos</summary>${d.observacao?`<p class="hint">${escLocal(d.observacao)}</p>`:''}<div class="cr-assuntos">${d.topicos.map(t=>`<label data-cr-assunto-linha><input type="checkbox" data-cr-topico="${escLocal(t.id)}" data-cr-disc="${escLocal(d.id)}" ${!Object.hasOwn(p.topicosSelecionados,d.id)||p.topicosSelecionados[d.id].includes(t.id)?'checked':''}><span>${escLocal(t.titulo)} <small>· ${escLocal(/^\d+$/.test(t.pagina)?'p. '+t.pagina:t.pagina)}</small></span></label>`).join('')}</div></details>`).join('');
+    const comPri=ds.some(d=>d.topicos.some(t=>t.prioridade));
+    return (comPri?`<div class="cr-pri-escolha"><p class="hint">Cada assunto tem prioridade A (núcleo), B (recorrente) ou C (cauda longa). É hipótese editorial, não é dado da banca. O plano sempre começa pelos A de cada matéria.</p><div class="row"><button type="button" class="btn small" data-cr-pri="A">Só A</button><button type="button" class="btn small" data-cr-pri="AB">A e B</button><button type="button" class="btn small" data-cr-pri="ABC">Todos</button></div></div>`:'')+ds.filter(d=>escolhidas.has(d.id)).map(d=>`<details class="cr-programa"><summary>${escLocal(d.nome)} · ${d.topicos.length} assuntos</summary>${d.observacao?`<p class="hint">${escLocal(d.observacao)}</p>`:''}<div class="cr-assuntos">${d.topicos.map(t=>`<label data-cr-assunto-linha><input type="checkbox" data-cr-topico="${escLocal(t.id)}" data-cr-disc="${escLocal(d.id)}" ${!Object.hasOwn(p.topicosSelecionados,d.id)||p.topicosSelecionados[d.id].includes(t.id)?'checked':''}><span>${t.prioridade?`<b class="cr-pri cr-pri-${t.prioridade.toLowerCase()}">${t.prioridade}</b> `:''}${escLocal(t.titulo)} <small>· ${escLocal(/^\d+$/.test(t.pagina)?'p. '+t.pagina:t.pagina)}</small></span></label>`).join('')}</div></details>`).join('');
   }
   // ---- dias perdidos: o que passou sem ser estudado volta para os dias que faltam até a prova (motor: replanejar) ----
   const isoDia = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const dataCurta = iso => iso.slice(8,10)+'/'+iso.slice(5,7);
   const estudado = p => ref => !!registros()[`${p.conteudoId}:${ref}`]?.concluido;
   // data salva em Ajustes; sem ela (ou se já passou), a prevista no edital do plano
-  function dataDaProva(p) { const hoje=isoDia(dataApp());return [S.ajustes.prova,globalOu(()=>PROVAS_PREVISTAS[p.conteudoId],'')].find(d=>d&&d>hoje)||''; }
+  function dataDaProva(p) { const hoje=isoDia(dataApp());return [globalOu(()=>provaDoEdital(p.conteudoId),S.ajustes.prova),globalOu(()=>PROVAS_PREVISTAS[p.conteudoId],'')].find(d=>d&&d>hoje)||''; }
   const opcoesReplano = p => ({hoje:isoDia(dataApp()),prova:dataDaProva(p),feito:estudado(p)});
   const replanejavel = p => !!(p.ativo&&p.v===2&&p.conteudoId&&motor()&&unidades(p).length);
   const atrasadosDo = p => replanejavel(p)?motor().atrasados(p,isoDia(dataApp()),estudado(p)):[];
@@ -374,7 +410,7 @@
     const fora=refeito?semDia:r?r.fora:[];
     if(!r)partes.push(`<p class="hint">${o.prova?'Não há dia de estudo livre até a prova para redistribuir.':'Informe a data da prova em Ajustes para redistribuir os assuntos até ela.'}</p>`);
     else if(!refeito&&r.pendentes)partes.push(`<p class="hint">Ao replanejar, ${r.fora.length?`${r.pendentes-r.fora.length} dos ${r.pendentes} assuntos que faltam entram`:r.pendentes===1?'o assunto que falta entra':`os ${r.pendentes} assuntos que faltam entram`} nos dias de estudo até ${vespera}, conforme o peso de cada matéria. O que você já estudou não muda.</p>`);
-    if(fora.length){const h=motor().horasParaCaber(p,o);partes.push(`<div class="cr-aviso"><b>${nAssuntos(fora.length)} não ${fora.length===1?'cabe':'cabem'} até ${vespera||dataCurta(p.replano.ate)}.</b><p>${h?`Para caber tudo, reserve cerca de ${String(h).replace('.',',')} h por semana (hoje são ${String(p.horasSemana).replace('.',',')} h).`:'Nem com mais horas nos dias marcados cabe tudo: acrescente dias de estudo ou desmarque assuntos.'} Dentro de cada matéria, entram primeiro os assuntos que vêm antes no edital.</p>${foraHtml(p,fora)}</div>`);}
+    if(fora.length){const h=motor().horasParaCaber(p,o);partes.push(`<div class="cr-aviso"><b>${nAssuntos(fora.length)} não ${fora.length===1?'cabe':'cabem'} até ${vespera||dataCurta(p.replano.ate)}.</b><p>${h?`Para caber tudo, reserve cerca de ${String(h).replace('.',',')} h por semana (hoje são ${String(p.horasSemana).replace('.',',')} h).`:'Nem com mais horas nos dias marcados cabe tudo: acrescente dias de estudo ou desmarque assuntos.'} Dentro de cada matéria, entram primeiro os assuntos ${unidades(p).some(d=>d.topicos.some(t=>t.prioridade))?'de prioridade A, depois B e C':'que vêm antes no edital'}.</p>${foraHtml(p,fora)}</div>`);}
     const botoes=[r&&r.pendentes?`<button type="button" class="btn ${n?'primary':'small'}" id="crReplanejar">${refeito?'Replanejar de novo':'Replanejar até a prova'}</button>`:'',o.prova?'':'<button type="button" class="btn small" id="crDataProva">Informar a data da prova</button>',p.replano?'<button type="button" class="btn small ghost" id="crReplanoDesfazer">Voltar ao rodízio comum</button>':''].join('');
     return partes.join('')+(botoes?`<div class="row">${botoes}</div>`:'');
   }
@@ -385,7 +421,7 @@
     const selected=draft.subjects.filter(id=>offered.includes(id));draft.subjects=selected;draft.topicosSelecionados=draft.topicosSelecionados||{};
     let w=semanaAtual(draft);
     const opcoes=selecionado=>EDITAIS_DPE.map(e=>`<option value="${e.id}" ${e.id===selecionado?'selected':''}>${escLocal(e.nome)}</option>`).join('');
-    $('#main').innerHTML=`<button class="btn small ghost cr-back" id="crBack">← Hoje</button><section class="cr-hero"><span class="cr-eyebrow">Do edital ao estudo</span><h2>Seu cronograma por assuntos</h2><p>Escolha conteúdo, horas e dias. Estude um assunto de cada vez, com rodízio de disciplinas, lei e jurisprudência. Cartões ficam como revisão complementar.</p>${salvo.ativo?`<div class="cr-status"><b>Plano ativo</b><span>${resumoPlano(salvo)}</span></div>${salvo.v!==2?'<p class="hint">Seu plano anterior permanece salvo. Ative esta versão para trocar a prévia repetitiva por assuntos.</p>':''}`:''}</section>${replanejavel(salvo)?'<section class="panel cr-replano" id="crReplano" role="status"></section>':''}
+    $('#main').innerHTML=`<button class="btn small ghost cr-back" id="crBack">← Hoje</button><section class="cr-hero"><span class="cr-eyebrow">Do edital ao estudo</span><h2>Seu cronograma por assuntos</h2><p>Escolha conteúdo, horas e dias. Estude um assunto de cada vez, com rodízio de disciplinas, lei e jurisprudência. Cartões ficam como revisão complementar.</p>${salvo.ativo?`<div class="cr-status"><b>Plano ativo</b><span>${resumoPlano(salvo)}</span></div>${salvo.v!==2?'<p class="hint">Seu plano anterior permanece salvo. Ative esta versão para trocar a prévia repetitiva por assuntos.</p>':''}`:''}</section>${replanejavel(salvo)?'<section class="panel cr-replano" id="crReplano" role="status"></section>':''}${planosHtml(salvo)}${duasHtml(salvo)}
     <form class="cr-form" id="crForm"><section class="panel"><div class="ph"><h3>1. Conteúdo de referência</h3><span class="count">${EDITAIS_DPE.length} editais</span></div><label class="field"><span>Referência para disciplinas e pesos</span><select id="crEdital"><option value="comum" ${draft.editalId==='comum'?'selected':''}>Núcleo comum dos editais</option>${opcoes(draft.editalId)}</select></label><label class="field"><span>Programa que fornece os assuntos</span><select id="crConteudo"><option value="">Escolha o edital de conteúdo</option>${opcoes(draft.conteudoId)}</select><small class="hint">Use o programa da sua prova. No núcleo comum, você escolhe de qual edital serão os assuntos; não misturamos conteúdos locais.</small></label>${source?`<p class="hint">${escLocal(source.fonte)} · ${ds.length} rubricas · ${ds.reduce((n,d)=>n+d.topicos.length,0)} assuntos${source.fonteUrl?` · <a href="${escLocal(source.fonteUrl)}" target="_blank" rel="noopener noreferrer">Fonte oficial complementar</a>`:''}${planoSeguro(source.plano)?` · <a class="cr-plano" href="${escLocal(source.plano)}" target="_blank" rel="noopener">Plano estratégico deste edital</a>`:''}</p>`:''}</section>
     <section class="panel"><div class="ph"><h3>2. Tempo que cabe na semana</h3></div><div class="cr-grid"><label class="field"><span>Horas por semana</span><input id="crHoras" type="number" min="1" max="60" step="0.5" required value="${draft.horasSemana}"></label><label class="field"><span>Bloco preferido (min)</span><input id="crBloco" type="number" min="15" max="180" step="5" required value="${draft.blocoMin}"><small class="hint">Restos pequenos são incorporados ao bloco, não viram sessões de 3 minutos.</small></label></div><fieldset class="field cr-days"><legend>Dias de estudo</legend><div>${dias.map(([id,n])=>`<label><input type="checkbox" data-cr-dia="${id}" ${draft.dias.includes(id)?'checked':''}> ${n}</label>`).join('')}</div></fieldset><label class="field"><span>Revisão complementar por dia (min)</span><input type="number" id="crRevisao" min="0" max="60" step="5" value="${draft.revisaoMin}"><small class="hint">Opcional. Este tempo sai do orçamento acima; não é uma carga extra. Zero mantém suas preferências atuais de cartões.</small></label></section>
     <section class="panel"><div class="ph"><h3>3. Disciplinas e assuntos</h3><span class="count" id="crSelecionadas">${selected.length} selecionadas</span></div><div class="row"><button type="button" class="btn small" id="crTodos">Selecionar todas do programa</button><button type="button" class="btn small" id="crComuns">Apenas núcleo comum</button></div><div class="cr-subjects">${offered.map(id=>{const d=disciplina(id,draft);return `<label class="cr-subject"><input type="checkbox" data-cr-subject="${escLocal(id)}" ${selected.includes(id)?'checked':''}><span><b>${escLocal(d.nome)}</b><small>${ds.length?d.topicos.length+' assuntos no programa':escLocal(d.cobertura)}</small></span></label>`;}).join('')}</div><p class="hint">Disciplinas sem cartões também entram. Títulos combinados mantêm os assuntos completos do edital.</p><label class="field"><span>Buscar assunto no programa</span><input id="crBuscaAssunto" type="search" placeholder="Ex.: alimentos, execução, português"></label><div id="crPrograma">${programaHtml(draft)}</div></section>
@@ -407,6 +443,8 @@
       $('#crReplanejar')?.addEventListener('click',()=>{const r=motor().replanejar(p,opcoesReplano(p));if(!r)return;gravarReplano(r.plano);if(typeof toast==='function')toast(`${nAssuntos(r.pendentes-r.fora.length)} ${r.pendentes-r.fora.length===1?'redistribuído':'redistribuídos'} até ${dataCurta(r.plano.replano.ate)}.`);});
       $('#crReplanoDesfazer')?.addEventListener('click',()=>{const {replano,...resto}=p;gravarReplano(resto);});
       $('#crDataProva')?.addEventListener('click',()=>go('ajustes'));};
+    bindDuas();
+    document.querySelectorAll('[data-cr-retomar]').forEach(b=>b.onclick=()=>{if(!retomarPlano(b.dataset.crRetomar))return;if(typeof toast==='function')toast('Plano trocado. O outro continua guardado.');renderCronograma();});
     $('#crBack').onclick=()=>{delete S.cronogramaDraft;go('hoje');};
     $('#crEdital').onchange=e=>trocarConteudo(e.target.value==='comum'?draft.conteudoId:e.target.value,e.target.value);
     $('#crConteudo').onchange=e=>trocarConteudo(e.target.value);
@@ -417,6 +455,9 @@
     $('#crSugerir').onclick=()=>preencher(sugerirPesos(draft.editalId,ids()),'edital');$('#crIgual').onclick=()=>preencher(pesosIguais(ids()),'igual');
     $('#crSemanaAnterior').onclick=()=>{w=Math.max(0,w-1);previa();};$('#crSemanaProxima').onclick=()=>{w=Math.min(51,w+1);previa();};
     $('#crBuscaAssunto').oninput=e=>{const q=normLocal(e.target.value);document.querySelectorAll('[data-cr-assunto-linha]').forEach(l=>l.hidden=!normLocal(l.textContent).includes(q));if(q)document.querySelectorAll('.cr-programa').forEach(d=>d.open=!!d.querySelector('[data-cr-assunto-linha]:not([hidden])'));};
+    $('#crPrograma').addEventListener('click',e=>{const b=e.target.closest('[data-cr-pri]');if(!b)return;
+      for(const d of ds)draft.topicosSelecionados[d.id]=d.topicos.filter(t=>b.dataset.crPri.includes(t.prioridade||'A')).map(t=>t.id);
+      if(b.dataset.crPri==='ABC')draft.topicosSelecionados={};$('#crPrograma').innerHTML=programaHtml(draft);previa();});
     $('#crForm').addEventListener('input',e=>{if(e.target.id!=='crBuscaAssunto'&&!e.target.matches('[data-cr-trocar],[data-cr-concluir]'))previa();});
     $('#crForm').addEventListener('change',e=>{const f=e.target;
       if(f.matches('[data-cr-topico]')){const id=f.dataset.crDisc;draft.topicosSelecionados[id]=[...document.querySelectorAll('[data-cr-topico]')].filter(x=>x.dataset.crDisc===id&&x.checked).map(x=>x.dataset.crTopico);previa();return;}
@@ -431,7 +472,7 @@
       const next=comReplano({...draft,v:2,ativo:true,subjects:s,pesos:normalizarPercentuais(s,l.pesos),inicio,desdeDia:continua?emVigor.desdeDia:isoDia(dataApp()),atualizadoEm:Date.now()},emVigor);
       if(next.revisaoMin>Math.max(0,Math.floor(next.horasSemana*60/next.dias.length)-15))return msg('A revisão não cabe neste orçamento. Reduza a revisão ou aumente as horas, mantendo ao menos 15 minutos de conteúdo por dia.');
       const a=motor().gerarAgenda(next);if(!a.totalConteudoMin||a.naoAlocado)return msg('Marque assuntos e confira disciplinas com percentual positivo.');
-      S.ajustes.cronograma=JSON.parse(JSON.stringify(next));
+      gravarPlano(next);
       if(next.aplicarMetas&&next.revisaoMin>0){const minRev=Math.min(...a.dias.filter(d=>d.minutos).map(d=>d.revisaoMin));S.ajustes.minutos=minRev;S.ajustes.metaDiaria=clamp(Math.round(minRev/4),5,50);const linked=disciplinasDoBaralho(s);if(linked.length)S.ajustes.disciplinas=linked.length===(DECK.disciplinas||[]).length?null:linked;}
       queue('ajustes');delete S.cronogramaDraft;msg('Cronograma por assuntos salvo. A revisão permanece separada.');setTimeout(()=>go('hoje'),550);
     };
@@ -447,12 +488,89 @@
   function bindHoje() { $('#goCronograma')?.addEventListener('click',()=>go('cronograma'));$('#crIrReplano')?.addEventListener('click',()=>go('cronograma'));bindBiblioteca($('#cronogramaHoje')||document);$('#cronogramaHoje')?.addEventListener('change',e=>{if(!e.target.matches('[data-cr-concluir]'))return;registrarEstudo(e.target.dataset.crConcluir,e.target.checked);renderHoje();}); }
   function instalar() {
     if(window.__cronogramaInstalado)return;window.__cronogramaInstalado=true;window.renderCronograma=renderCronograma;
-    if(typeof mesclar==='function'){const anterior=mesclar;mesclar=function(L,R){const out=anterior.apply(this,arguments),l=L.ajustes?.cronogramaProgresso||{},r=R.ajustes?.cronogramaProgresso||{},merged={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const a=l[k],b=r[k];merged[k]=!a?b:!b?a:(b.em||0)>(a.em||0)?b:a;}out.ajustes.cronogramaProgresso=merged;return out;};}
+    if(typeof mesclar==='function'){const anterior=mesclar;mesclar=function(L,R){const out=anterior.apply(this,arguments),l=L.ajustes?.cronogramaProgresso||{},r=R.ajustes?.cronogramaProgresso||{},merged={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const a=l[k],b=r[k];merged[k]=!a?b:!b?a:(b.em||0)>(a.em||0)?b:a;}out.ajustes.cronogramaProgresso=merged;
+      // planos guardados nos dois aparelhos: vale o mais recente de cada edital; o que está em uso não fica também guardado
+      const lg=L.ajustes?.cronogramasGuardados||{},rg=R.ajustes?.cronogramasGuardados||{};
+      if(Object.keys(lg).length||Object.keys(rg).length){const g={...lg};for(const k of Object.keys(rg))if(!g[k]||(rg[k].atualizadoEm||0)>(g[k].atualizadoEm||0))g[k]=rg[k];
+        for(const c of [L.ajustes?.cronograma,R.ajustes?.cronograma])if(c?.v===2&&c.conteudoId&&c.conteudoId!==out.ajustes.cronograma?.conteudoId&&(!g[c.conteudoId]||(c.atualizadoEm||0)>(g[c.conteudoId].atualizadoEm||0)))g[c.conteudoId]=c;
+        delete g[out.ajustes.cronograma?.conteudoId];out.ajustes.cronogramasGuardados=g;}
+      return out;};}
     const antesHoje=renderHoje;renderHoje=function(){const r=antesHoje.apply(this,arguments),hero=$('#main .hero'),grade=$('#main .rd-dashboard');if(hero&&!$('#cronogramaHoje'))(grade||hero).insertAdjacentHTML(grade?'beforebegin':'afterend',hojeCard());bindHoje();return r;};
     const antesAjustes=renderAjustes;renderAjustes=function(){const r=antesAjustes.apply(this,arguments);if(!$('#ajCronograma')){{const crT=$('#main > h2');crT?crT.insertAdjacentHTML('afterend','<section class="panel cr-aj" id="ajCronograma"><div><b>Planejamento por assuntos do edital</b><p>Conteúdo, materiais e rodízio; revisão é complementar.</p></div><button class="btn small" id="ajCrGo">Abrir cronograma</button></section>'):$('#main').insertAdjacentHTML('afterbegin','<section class="panel cr-aj" id="ajCronograma"><div><b>Planejamento por assuntos do edital</b><p>Conteúdo, materiais e rodízio; revisão é complementar.</p></div><button class="btn small" id="ajCrGo">Abrir cronograma</button></section>');}$('#ajCrGo').onclick=()=>go('cronograma');}return r;};
   }
   // Plano em um toque (Hoje): edital, horas por semana e dias. Todos os assuntos, pesos sugeridos pelo edital e metas de
   // revisão como estão; o formulário do Cronograma continua valendo para quem quiser ajustar.
+  // Mais de um concurso: ao ativar o plano de outro edital, o anterior fica guardado inteiro e volta com um toque.
+  // O que foi marcado como estudado é por edital (cronogramaProgresso) e nunca muda na troca.
+  const guardados = () => S.ajustes.cronogramasGuardados || {};
+  function gravarPlano(novo) {
+    const atual=S.ajustes.cronograma, out={...guardados()};
+    if(atual&&atual.v===2&&atual.conteudoId&&atual.conteudoId!==novo.conteudoId)out[atual.conteudoId]=JSON.parse(JSON.stringify(atual));
+    delete out[novo.conteudoId];S.ajustes.cronogramasGuardados=out;S.ajustes.cronograma=JSON.parse(JSON.stringify(novo));
+  }
+  function retomarPlano(id) {
+    const p=guardados()[id];if(!p||!programas()[id])return false;
+    gravarPlano({...p,ativo:true,atualizadoEm:Date.now()});queue('ajustes');delete S.cronogramaDraft;return true;
+  }
+  function planosHtml(salvo) {
+    const outros=Object.entries(guardados()).filter(([id])=>programas()[id]&&id!==salvo.conteudoId);if(!outros.length)return '';
+    const feitos=id=>Object.entries(registros()).filter(([k,v])=>k.startsWith(id+':')&&v?.concluido).length;
+    return `<section class="panel cr-planos" id="crPlanos"><div class="ph"><h3>Seus outros planos</h3></div><p class="hint">Trocar de plano não apaga nada: horas, pesos e assuntos estudados de cada concurso ficam guardados.</p>${outros.map(([id,p])=>`<div class="cr-plano-guardado"><div><b>${escLocal(editalSelecionado({editalId:id})?.nome||id)}</b><small>${String(p.horasSemana).replace('.',',')} h/semana · ${nAssuntos(feitos(id))} ${feitos(id)===1?'estudado':'estudados'}</small></div><button type="button" class="btn small" data-cr-retomar="${escLocal(id)}">Estudar por este</button></div>`).join('')}</section>`;
+  }
+  // Duas provas ao mesmo tempo: o plano principal fica com a maior parte dos dias; o segundo, com os dias dele e só com os
+  // assuntos que o principal não cobre (se o edital tem prioridade, só os A). Pesos e progresso de cada plano são mantidos.
+  const DUAS = ['rn-2026','dpu-2026'];
+  const provaFutura = id => { const d=globalOu(()=>provaDoEdital(id),'')||globalOu(()=>PROVAS_PREVISTAS[id],'');return !!d&&d>isoDia(dataApp()); };
+  function assuntosProprios(id, principal) {
+    const cobre=new Set((programas()[principal]?.disciplinas||[]).flatMap(d=>d.topicos.flatMap(t=>t.equiv||[]))),out={};
+    for(const d of programas()[id]?.disciplinas||[])out[d.id]=d.topicos.filter(t=>(t.prioridade||'A')==='A'&&!cobre.has(`${id}:${d.id}:${t.id}`)&&!(t.equiv||[]).some(r=>r.startsWith(principal+':'))).map(t=>t.id);
+    return out;
+  }
+  function planoDuplo({principal, segundo, horasDia=3, diasSegundo=[], revisaoMin=0}) {
+    const horas=Number(horasDia),rev=Math.max(0,Number(revisaoMin)||0),ds=normalizarDias(diasSegundo),dp=[1,2,3,4,5,6,7].filter(d=>!ds.includes(d));
+    if(!motor()||principal===segundo||![principal,segundo].every(id=>programas()[id]))return {ok:false,msg:'Escolha duas provas diferentes.'};
+    if(!(diasSegundo||[]).length||!dp.length)return {ok:false,msg:'Deixe ao menos um dia para cada prova.'};
+    if(!(horas>=1&&horas<=12)||rev>horas*60-15)return {ok:false,msg:'Confira as horas por dia e o tempo de revisão.'};
+    const montar=(id,dias,selecao)=>{
+      const atual=[S.ajustes.cronograma,guardados()[id]].find(p=>p?.v===2&&p.conteudoId===id),base=atual||prepararDraft({...novoPlano(id),pesosModo:'edital'});
+      const p={...JSON.parse(JSON.stringify(base)),v:2,ativo:true,horasSemana:horas*dias.length,dias,revisaoMin:rev,inicio:base.inicio||inicioSemana(),desdeDia:atual?base.desdeDia:isoDia(dataApp()),atualizadoEm:Date.now()};
+      if(selecao){p.topicosSelecionados=selecao;p.subjects=unidades(p).map(d=>d.id).filter(x=>selecao[x]?.length);if(!atual)p.pesos=base.pesos;}
+      p.pesos=normalizarPercentuais(p.subjects,p.pesos);
+      const r=motor().replanejar(p,{...opcoesReplano(p),...(atual?{anterior:atual}:{})});
+      return {plano:r?r.plano:p,fora:r?r.fora.length:0,total:r?r.pendentes:0};
+    };
+    const b=montar(segundo,ds,assuntosProprios(segundo,principal)),a=montar(principal,dp);
+    const segundoHoje=ds.includes(dataApp().getDay()||7);
+    for(const x of segundoHoje?[a,b]:[b,a])gravarPlano(x.plano);
+    queue('ajustes');delete S.cronogramaDraft;
+    return {ok:true,principal:{total:a.total,fora:a.fora},segundo:{total:b.total,fora:b.fora}};
+  }
+  // o plano em uso não tem estudo hoje e outro plano guardado tem: o Hoje oferece a troca
+  function planoDoDia() {
+    const d=dataApp().getDay()||7,p=planoAtual();if(!p.ativo||p.dias.includes(d))return null;
+    const id=Object.keys(guardados()).find(k=>programas()[k]&&guardados()[k].dias?.includes(d)&&provaFutura(k));
+    return id?{id,nome:(editalSelecionado({editalId:id})?.nome||id).split(' · ')[0]}:null;
+  }
+  function duasHtml(salvo) {
+    if(!DUAS.every(id=>programas()[id]&&provaFutura(id)))return '';
+    const g=guardados(),tem=id=>salvo.conteudoId===id||!!g[id],aberto=tem('dpu-2026')&&!tem('rn-2026')||tem('rn-2026')&&!tem('dpu-2026');
+    const nome=id=>escLocal((editalSelecionado({editalId:id})?.nome||id).split(' · ')[0]);
+    return `<section class="panel cr-duas" id="crDuas"><details ${aberto&&salvo.conteudoId==='dpu-2026'?'open':''}><summary>Vai fazer a DPE/RN e a DPU? Dividir a semana</summary>
+      <p class="hint">A prova principal fica com os outros dias da semana. Nos dias da segunda, entram só os assuntos que a principal não cobre (na DPU, só os de prioridade A). O que você já estudou e os pesos de cada matéria não mudam.</p>
+      <div class="cr-grid"><label class="field"><span>Prova principal</span><select id="crDuasFoco">${DUAS.map(id=>`<option value="${id}">${nome(id)}</option>`).join('')}</select></label>
+      <label class="field"><span>Horas por dia</span><input id="crDuasHoras" type="number" min="1" max="12" step="0.5" value="3"></label>
+      <label class="field"><span>Desse tempo, revisão por dia (minutos)</span><input id="crDuasRev" type="number" min="0" max="120" step="5" value="20"></label></div>
+      <div class="cr-duas-dias" role="group" aria-label="Dias da segunda prova"><span>Dias da segunda prova</span>${dias.map(([n,t])=>`<label><input type="checkbox" data-cr-duas-dia="${n}" ${n===2||n===6?'checked':''}> ${t}</label>`).join('')}</div>
+      <button type="button" class="btn primary" id="crDuasMontar">Montar os dois planos</button><p class="hint" id="crDuasMsg" role="status"></p></details></section>`;
+  }
+  function bindDuas() {
+    $('#crDuasMontar')?.addEventListener('click',()=>{
+      const principal=$('#crDuasFoco').value,segundo=DUAS.find(x=>x!==principal);
+      const r=planoDuplo({principal,segundo,horasDia:$('#crDuasHoras').value,revisaoMin:$('#crDuasRev').value,diasSegundo:[...document.querySelectorAll('[data-cr-duas-dia]:checked')].map(x=>Number(x.dataset.crDuasDia))});
+      if(!r.ok){$('#crDuasMsg').textContent=r.msg;return;}
+      renderCronograma();if(typeof toast==='function')toast('Dois planos montados. O Hoje avisa quando for dia da outra prova.');
+    });
+  }
   function planoRapido(editalId, o={}) {
     if(!programas()[editalId]||!motor())return {ok:false,msg:'Este edital não tem o programa no catálogo.'};
     const d=prepararDraft({...novoPlano(editalId),horasSemana:clamp(Number(o.horasSemana)||15,1,60),dias:normalizarDias(o.dias),pesosModo:'edital'});
@@ -460,7 +578,7 @@
     if(next.horasSemana*60/next.dias.length<15)return {ok:false,msg:'Reserve pelo menos 15 minutos por dia de estudo.'};
     if(next.horasSemana*60/next.dias.length>720)return {ok:false,msg:'Distribua as horas em mais dias: o limite é de 12 horas por dia.'};
     const a=motor().gerarAgenda(next);if(!a.totalConteudoMin||a.naoAlocado)return {ok:false,msg:'Não foi possível distribuir os assuntos neste tempo.'};
-    S.ajustes.cronograma=JSON.parse(JSON.stringify(next));queue('ajustes');delete S.cronogramaDraft;return {ok:true};
+    gravarPlano(next);queue('ajustes');delete S.cronogramaDraft;return {ok:true};
   }
   // Assuntos de hoje do plano ativo, para o roteiro do Hoje e para as questões da matéria do dia
   function agendaHoje() {
@@ -470,7 +588,7 @@
     return {ativo:true,edital:p.conteudoId,minutos:dia.minutos,conteudoMin:dia.conteudoMin,revisaoMin:dia.revisaoMin,
       blocos:bs.map(b=>({chave:chave(p,b),disciplinaId:b.disciplinaId,canonicais:disciplina(b.disciplinaId,p).canonicais||[],nome:b.nome,topico:b.topico,minutos:b.minutos,feito:!!registros()[chave(p,b)]?.concluido}))};
   }
-  window.DPE_PLANO_RAPIDO=planoRapido;window.DPE_AGENDA_HOJE=agendaHoje;
+  window.DPE_PLANO_RAPIDO=planoRapido;window.DPE_RETOMAR_PLANO=retomarPlano;window.DPE_AGENDA_HOJE=agendaHoje;window.DPE_PLANO_DUPLO=planoDuplo;window.DPE_PLANO_DO_DIA=planoDoDia;
   window.__cronogramaCatalogo={CORE,DISC_MAP,EDITAIS_DPE,novoPlano,minutosPorDia,metaCartoesPorDia,disciplinasDoBaralho,normalizarPercentuais,sugerirPesos,lerPercentual};
   (function esperar(){try{if(typeof S==='object'&&typeof renderHoje==='function'&&typeof renderAjustes==='function'&&typeof go==='function')instalar();else setTimeout(esperar,150);}catch(_){setTimeout(esperar,150);}})();
 })();

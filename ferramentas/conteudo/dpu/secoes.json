@@ -1,0 +1,106 @@
+{
+"direito_civil:5": [
+"pdp-pessoa-com-deficiencia",
+"capacidade civil"
+],
+"direito_civil:15": [],
+"direito_civil:30": [
+"pdp-civil",
+"sucessao testamentaria"
+],
+"direito_processual_civil:3": [
+"pdp-processo-civil-geral",
+"jurisdicao, acao e processo"
+],
+"direito_processual_civil:5": [
+"pdp-processo-civil-geral",
+"jurisdicao, acao e processo"
+],
+"direito_processual_civil:6a": [
+"pdp-processo-civil-geral",
+"honorarios"
+],
+"direito_processual_civil:6b": [
+"pdp-processo-civil-geral",
+"litisconsorcio"
+],
+"direito_processual_civil:12": [
+"pdp-processo-civil-geral",
+"sentenca"
+],
+"direito_do_consumidor:4": [
+"pdp-consumidor",
+"elementos da relacao"
+],
+"direito_do_consumidor:8": [
+"pdp-consumidor",
+"responsabilidade pelo fato"
+],
+"direito_do_consumidor:13": [],
+"direito_do_consumidor:14": [],
+"direito_do_consumidor:19a": [],
+"direito_do_consumidor:19b": [],
+"tutela_processual_coletiva:19": [],
+"direito_penal:1": [
+"pdp-penal",
+"nocoes e principios"
+],
+"direito_penal:12": [
+"pdp-penal",
+"teoria do crime"
+],
+"direito_penal:26": [
+"pdp-penal",
+"crimes contra a pessoa"
+],
+"direito_penal:27": [
+"pdp-penal",
+"crimes contra a pessoa"
+],
+"direito_penal:29": [
+"pdp-penal",
+"crimes contra a pessoa"
+],
+"direito_penal:41": [
+"pdp-penal",
+"dignidade sexual"
+],
+"direito_penal:42": [
+"pdp-penal",
+"dignidade sexual"
+],
+"direito_penal:43": [],
+"direito_penal:56": [],
+"criminologia:1": [
+"pdp-criminologia",
+"conceito e caracteristicas"
+],
+"criminologia:2": [
+"pdp-criminologia",
+"quadro comparativo"
+],
+"criminologia:3": [
+"pdp-criminologia",
+"escola de chicago"
+],
+"criminologia:4": [
+"pdp-criminologia",
+"labelling approach"
+],
+"criminologia:5": [
+"pdp-criminologia",
+"criminologia critica"
+],
+"criminologia:9": [],
+"direito_administrativo:7": [],
+"direito_administrativo:16": [
+"pdp-administrativo",
+"bens publicos"
+],
+"direito_administrativo:17": [],
+"direito_tributario:6": [
+"pdp-tributario",
+"legislacao tributaria"
+],
+"direito_tributario:12": []
+}

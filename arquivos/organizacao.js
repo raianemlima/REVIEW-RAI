@@ -208,7 +208,12 @@
       rot.insertAdjacentHTML("beforeend", `<ol class="hd-trilho" aria-label="Roteiro de hoje">${passos.map(p => `<li class="${p.est}" title="${escO(p.tit)}"><span class="hd-no" aria-hidden="true">${p.est === "feito" ? ic("check") : p.est === "agora" ? ic("bolt") : ""}</span><span class="hd-rot">${escO(p.rot)}</span><span class="rd-sr">${p.est === "feito" ? " (feito)" : p.est === "agora" ? " (agora)" : ""}</span></li>`).join("")}</ol>`);
     }
     const atraso = guia.querySelector("#crAtraso"); if (atraso) rot.appendChild(atraso);   // à vista: "O dia inteiro" vem recolhido
-    if (m && m.diaDaProva) rot.insertAdjacentHTML("beforeend", `<p class="hd-fase"><b>Hoje é o dia da prova.</b> <span>Confira o local, leve caneta preta de material transparente e não deixe questão em branco.</span></p>`);
+    const outro = typeof window.DPE_PLANO_DO_DIA === "function" ? window.DPE_PLANO_DO_DIA() : null;
+    if (outro) {
+      rot.insertAdjacentHTML("beforeend", `<div class="cr-atraso" id="hdOutroPlano"><span><b>Hoje é dia de ${escO(outro.nome)} no seu plano.</b> O plano em uso não tem estudo marcado para hoje.</span><button type="button" class="btn small">Estudar por ${escO(outro.nome)}</button></div>`);
+      rot.querySelector("#hdOutroPlano button").onclick = () => { if (window.DPE_RETOMAR_PLANO(outro.id)) go("hoje"); };
+    }
+    if (m && m.diaDaProva) rot.insertAdjacentHTML("beforeend", `<p class="hd-fase"><b>Hoje é o dia da prova.</b> <span>Confira o local, leve caneta preta de material transparente e ${m.id === "dpu-2026" ? "só marque o que tiver mais chance de acertar: cada erro anula um acerto" : "não deixe questão em branco"}.</span></p>`);
     else if (m && m.fase) rot.insertAdjacentHTML("beforeend", `<p class="hd-fase"><b>Fase ${m.fase.n} de ${m.fase.total} · ${escO(m.fase.nome)}</b> <span>até ${escO(m.fase.ate)}. ${escO(m.fase.foco)}</span></p>`);
     if (!ag.ativo && m && typeof window.DPE_PLANO_RAPIDO === "function") {
       const dias = [["S", "segunda"], ["T", "terça"], ["Q", "quarta"], ["Q", "quinta"], ["S", "sexta"], ["S", "sábado"], ["D", "domingo"]];
@@ -250,9 +255,9 @@
       <form class="hd-busca" id="hdBusca" role="search">${ic("search")}<input type="search" placeholder="Buscar artigo, julgado, súmula…" aria-label="Pesquisar em toda a base" autocomplete="off"></form>
       <div class="hd-chips">${nEb ? `<button type="button" data-hd-lib="ebooks">Aprofundamento (${nEb})</button>` : ""}${nGl ? `<button type="button" data-hd-lib="gloss">Glossário (${nGl})</button>` : ""}${nQd ? `<button type="button" data-hd-lib="quadros">Quadros (${nQd})</button>` : ""}<button type="button" data-hd-ir="informativos">Informativos</button><button type="button" data-hd-ir="tesesstj">Teses do STJ</button></div></section>`;
     const modoN = k => { try { return modoCards(k).length; } catch (e) { return 0; } };
-    let est = null, ult = null; try { est = typeof simpEstrutura === "function" ? simpEstrutura() : null; ult = est ? simp().hist.filter(simpVale).pop() : null; } catch (e) {}
+    let est = null, ult = null; try { est = typeof simpEstrutura === "function" ? simpEstrutura() : null; ult = est ? simp().hist.filter(h => simpVale(h) && (typeof simpMesmo !== "function" || simpMesmo(h, est))).pop() : null; } catch (e) {}
     const tiles = [];
-    if (est) tiles.push(`<button type="button" class="hd-t destaque" data-hd-ir="simprova">${ic("clipboard")}<span><b>Simulado no formato da prova</b><small>${pr && pr.retomar ? "Em andamento: toque para retomar" : ult ? `Último: ${simpNota(ult.certas, ult.total)} · ${est.total} questões` : `${est.total} questões em ${est.grupos.length} grupos, com relógio`}</small></span></button>`);
+    if (est) tiles.push(`<button type="button" class="hd-t destaque" data-hd-ir="simprova">${ic("clipboard")}<span><b>Simulado no formato da prova</b><small>${pr && pr.retomar ? "Em andamento: toque para retomar" : ult ? `Último: ${typeof simpNotaH === "function" ? simpNotaH(ult) : simpNota(ult.certas, ult.total)} · ${est.total} questões` : `${est.total} questões em ${est.grupos.length} grupos, com relógio`}</small></span></button>`);
     const nErr = modoN("errados");
     tiles.push(`<button type="button" class="hd-t erro" data-hd-modo="errados" ${nErr ? "" : "disabled"}>${ic("undo")}<span><b>Só errados</b><small>${nErr ? `${nErr} ${nErr === 1 ? "cartão que você esqueceu" : "cartões que você esqueceu"}` : "Libera quando você errar"}</small></span></button>`);
     if (pr && pr.materia) tiles.push(`<button type="button" class="hd-t" data-hd-q>${ic("target")}<span><b>${pr.materia.n} questões de ${escO(curto(pr.materia.nome))}</b><small>A matéria do assunto de hoje, com gabarito</small></span></button>`);

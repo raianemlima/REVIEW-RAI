@@ -33,5 +33,12 @@ window.DPE_DISCIPLINAS_CANONICAS = [
   { id: "medicina_legal", nome: "Medicina Legal", cobertura: "opcional e específica do edital do Tocantins", aliases: ["medicina legal"], nucleoComum: false },
   { id: "direito_urbanistico_fundiario", nome: "Direito Urbanístico e Fundiário", cobertura: "opcional; título conjunto do edital de Rondônia", aliases: ["urbanístico e fundiário"], nucleoComum: false },
   { id: "direito_sociologia_estado", nome: "Sociologia Jurídica e Teoria Geral do Estado", cobertura: "opcional; título conjunto de alguns editais", aliases: ["sociologia jurídica e teoria geral do estado"], nucleoComum: false },
+  { id: "direito_processual_do_trabalho", nome: "Direito Processual do Trabalho", cobertura: "opcional e específico do edital da DPU", aliases: ["processual do trabalho"], nucleoComum: false },
+  { id: "direito_penal_militar", nome: "Direito Penal Militar", cobertura: "opcional e específico do edital da DPU", aliases: ["penal militar"], nucleoComum: false },
+  { id: "direito_processual_penal_militar", nome: "Direito Processual Penal Militar", cobertura: "opcional e específico do edital da DPU", aliases: ["processual penal militar"], nucleoComum: false },
+  { id: "direito_eleitoral", nome: "Direito Eleitoral", cobertura: "opcional e específico do edital da DPU", aliases: ["direito eleitoral"], nucleoComum: false },
+  { id: "direito_internacional", nome: "Direito Internacional", cobertura: "opcional e específico do edital da DPU", aliases: ["direito internacional"], nucleoComum: false },
+  { id: "direito_populacoes_vulneraveis", nome: "Direito das Populações Vulneráveis", cobertura: "opcional e específico do edital da DPU", aliases: ["populações vulneráveis"], nucleoComum: false },
+  { id: "ciencia_politica", nome: "Ciência Política", cobertura: "opcional e específico do edital da DPU", aliases: ["ciência política"], nucleoComum: false },
   { id: "direito_saude_local", nome: "Direito à Saúde e legislação local", cobertura: "opcional; não substitui o edital do aluno", aliases: ["direito à saúde e legislação"], nucleoComum: false, somenteUI: true }
 ];

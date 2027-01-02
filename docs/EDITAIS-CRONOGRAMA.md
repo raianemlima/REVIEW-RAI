@@ -46,7 +46,7 @@ O rodízio segue o calendário: um assunto que passou do dia sem ser marcado com
 - O que já foi estudado, os cartões e o FSRS não mudam. Os dias passados ficam registrados como estavam.
 - As trocas manuais de assunto em blocos futuros são desfeitas ao replanejar; as feitas depois valem.
 - Mudar horas, dias, matérias ou percentuais e salvar refaz a distribuição. **Voltar ao rodízio comum** desfaz o replanejamento.
-- A data é a de Ajustes ou, sem ela, a prevista no edital (hoje só a DPE/RN). Sem data, o quadro pede que ela seja informada.
+- A data é a de Ajustes ou, sem ela, a prevista no edital (DPE/RN e DPU). Sem data, o quadro pede que ela seja informada.
 
 O plano salvo ganha `replano` (`em`, `desde`, `ate`, `fila`, `passado`) e `desdeDia`, a data de ativação. Planos antigos, sem esses campos, continuam iguais. Testes: `tests/cronograma-replanejar.test.mjs`.
 
